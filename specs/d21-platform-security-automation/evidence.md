@@ -387,3 +387,49 @@ Sin merge, sin rama/PR nuevo, sin Backend/GenAI/ML/ONNX/infra, sin mutaciones pr
 - Commit: `9bf464d1a3db93ceaf992e9b3ba6bc793a9993c8` (13 archivos, +1017/-109). Push `d821049..9bf464d` a `feature/platform-security-automation` SUCCESS.
 - PR #37 tras el push: OPEN / MERGEABLE (base `main`). NO MERGEADO.
 - CI remoto: run push `46116601718` y run pull_request `46116605772`, ambos sobre `9bf464d` → **SUCCESS**.
+
+## ADENDA — Cierre funcional integral end-to-end (2026-11-28)
+
+Base `b07d55a`, MISMO PR #37 (OPEN / MERGEABLE / CI SUCCESS), sin merge, sin rama/PR nuevo,
+sin Backend/GenAI/ML/ONNX/infra, sin mutaciones productivas adicionales.
+
+### Auditoría dirigida (reutiliza `D21_LANDLORD_END_TO_END_AUDIT.md`)
+Se auditaron: activación del arrendador, dashboard, formulario de edificio y habitaciones,
+fotografías, documentos, publicación, solicitudes, conversaciones, visitas, convenios,
+renta activa, notificaciones y navegación/efectos. Contratos Backend verificados en solo lectura.
+
+### Defectos funcionales confirmados y corregidos
+| ID | Defecto | Causa raíz | Corrección | Evidencia |
+|---|---|---|---|---|
+| F-01 | `RoomResponse.Number` (int 1..9999) se deserializaba como String y el PATCH enviaba `"number":"101"` → 400 | DTO/RoomPatch espejo incorrecto | `ApiNumberSerializer` tolera int/string al leer; PATCH emite `JsonPrimitive(int)` con validación 1..9999; validación visible en `RoomFormUiState.numberError` | `D21FunctionalClosureTest` (4 pruebas) |
+| F-02 | `sizeM2` decimal y `availableFrom` nullable del Backend rompían deserialización | DTO con tipos no anulables | DTO tolerante + mapper seguro | `D21FunctionalClosureTest` |
+| F-03 | INE/comprobante siempre «Pendiente» tras subida real | DTO esperaba `type`/`fileName`/`ine`/`propertyProof`; Backend envía `DocumentResponse{id,kind,contentType,bytes,uploadedAt}` en `items` | DTO/mapper espejo reales; UI muestra metadatos reales sin descargar contenido | `LandlordRepositoryIntegrationTest`, `D21FunctionalClosureTest` |
+| F-04 | Dashboard mostraba «%» sin contexto cuando no hay cuartos | `occupancyPercent.toString().trimEnd('0','.')` sin considerar `rooms==0` | `LandlordFlowPolicies.occupancyLabel` → «Sin cuartos» / «0%» / «50%» correcto | `D21FunctionalClosureTest` + captura emulador |
+| F-05 | No había acción para crear un segundo edificio con listado no vacío | Botón sólo en estado vacío | «Nuevo edificio» siempre visible; límite real 20 (`ListingRules.MaximumBuildingsPerLandlord`) | `D21FunctionalClosureTest` + captura emulador |
+| F-06 | Datos obsoletos del dashboard convivían con error/carga; estadísticas fallidas se mostraban como lista vacía | `load()` no limpiaba estado; `getOrDefault(emptyList())` | `load()` limpia; `roomStatsUnavailable` muestra mensaje honesto | Código + `LandlordDashboardViewModel` |
+| F-07 | «Publicar mi renta» como invitado llevaba a login y luego a Home (no-op del destino protegido) | `onLoggedIn` sin acción | `HomeEffect.RequireLoginForPublish` + `RootViewModel.pendingAfterLogin` consumido una vez tras login | `D21PublishNavigationTest`, `HomeGuestNavigationTest`, `D21FunctionalClosureTest` |
+| F-08 | Efectos `ShowMessage` no-op en solicitudes y visitas | `if (effect is ...) Unit` | Mensajes visibles con `InlineMessage` existente | Código |
+| F-09 | No se podía cancelar una visita CONFIRMADA | UI gated a REQUESTED pese a `Visit.Cancel` backend | `canCancelVisit(REQUESTED|CONFIRMED)`; estado «Confirmada» correcto en detalle | `D21FunctionalClosureTest` |
+| F-10 | Push híbrido real del Backend rechazado (`MISSING_TITLE`) | `data` no contiene título; está en bloque `notification` | El servicio FCM fusiona título/cuerpo del bloque `notification` sin inventar contenido; parser sigue estricto | Código |
+| F-11 | Deep link a conversación cerrada abría composer habilitado | `initialClosed` ignorado | `ConversationEvent.MarkClosed` aplicado desde el Destination | Código |
+| F-12 | `HomeEffect.Message` no-op | Efecto no conectado | Mensaje mostrado con componente existente, sin rediseño | Código |
+
+### Evidencia productiva preservada
+CREACIÓN POST 201 requestId `248c7019430449468e4570afd09644f6` UD3 `6b0a6e...`;
+PATCH edificio 200 requestId `0b9c618e2b1d4989b8fa8d250cbe32c4`;
+GET stats/rooms 200 requestId `ac2f03a21ce647c6ac62c3bf9cbc4d12` (zona CDMX validada);
+refresh 200; FCM device PUT 200 (registro NO equivale a entrega real).
+Guía visual confirmada: Borrador, 3/6, 50 %, pendientes, advertencia UTTT y formatos de documentos.
+
+### Gates
+`clean compileDebugKotlin`, `testDebugUnitTest`, `lintDebug`, `assembleDebug`,
+`compileDebugAndroidTestKotlin`, `assembleDebugAndroidTest`, `jacocoDebugTestReport`,
+`git diff --check` — todos SUCCESS / exit 0.
+Conteo real: **771 tests, 0 failures, 0 errors** (761 baseline + 10 nuevos).
+JaCoCo: 34.81 % líneas (7800/22406), 32.23 % ramas (2980/9246).
+
+### Emulador (emulator-5554, ADB local, sin mutaciones productivas)
+APK instalado y arrancado; arranque → onboarding → Home → «Publicar mi renta» → Mis alojamientos.
+Crash buffer vacío y sin `FATAL EXCEPTION`. UI dump real mostró:
+`Sin cuartos`, `Ocupación`, `1 registrados`, `UD3`, `Nuevo edificio`, `Solicitudes recibidas`.
+Captura: `C:/Users/skinn/AppData/Local/Temp/opencode/d21_closure_home.png`.

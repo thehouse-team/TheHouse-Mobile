@@ -23,6 +23,8 @@ data class LandlordDashboardUiState(
     val buildings: List<Building> = emptyList(),
     val summary: DashboardSummary? = null,
     val roomStats: List<LandlordRoomStats> = emptyList(),
+    /** true cuando la consulta de estadísticas falló: nunca se muestra lista vacía ficticia. */
+    val roomStatsUnavailable: Boolean = false,
     val errorCode: LandlordErrorCode? = null,
     val errorMessage: String? = null,
 )
@@ -56,7 +58,17 @@ class LandlordDashboardViewModel(
 
     fun load() {
         updateState {
-            it.copy(isLoading = true, notLandlord = false, errorCode = null, errorMessage = null)
+            // No mostrar datos obsoletos junto al estado de error/carga.
+            it.copy(
+                isLoading = true,
+                notLandlord = false,
+                buildings = emptyList(),
+                roomStats = emptyList(),
+                roomStatsUnavailable = false,
+                summary = null,
+                errorCode = null,
+                errorMessage = null,
+            )
         }
         launch {
             val profile = getProfile()
@@ -83,14 +95,15 @@ class LandlordDashboardViewModel(
 
             buildingsResult.fold(
                 onSuccess = { page ->
-                    val roomStats = roomStatsResult.getOrDefault(emptyList())
+                    val stats = roomStatsResult.getOrNull()
                     updateState {
                         it.copy(
                             isLoading = false,
                             buildingCount = page.totalItems.toInt(),
                             buildings = page.items,
                             summary = page.summary,
-                            roomStats = roomStats,
+                            roomStats = stats.orEmpty(),
+                            roomStatsUnavailable = stats == null,
                         )
                     }
                 },

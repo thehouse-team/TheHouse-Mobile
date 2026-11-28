@@ -44,3 +44,8 @@ Todas las tasks están autorizadas por instrucción humana explícita (FASE C, 2
 - [x] D21-T39 — Contrato real de documentos: validación previa, formatos/tamaño, 413/415, privacidad, fixtures sintéticos
 - [x] D21-T40 — Diagnóstico y corrección de `GET /landlord/stats/rooms` 400 + pruebas MockWebServer
 - [x] D21-T41 — Gates completos, documentación D21, memoria, commit/push a PR #37, CI remoto (sin merge)
+- [x] D21-T42 — Auditoría funcional integral (pantallas/acciones/endpoints/estados) con matriz de defectos
+- [x] D21-T43 — Contrato RoomResponse/DocumentResponse y correcciones de dashboard (ocupación, segundo edificio)
+- [x] D21-T44 — Activación arrendador tras login, efectos no-op y cancelación de visitas confirmadas
+- [x] D21-T45 — Payload FCM híbrido y estado inicial de conversación cerrada
+- [x] D21-T46 — Pruebas de regresión, gates, evidencia/emulador, commit/push y CI del PR #37 (sin merge)

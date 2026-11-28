@@ -41,13 +41,13 @@ class D21PublishNavigationTest {
     }
 
     @Test
-    fun `guest publicar emite RequireLogin y no OpenLandlord`() = runTest {
+    fun `guest publicar emite RequireLoginForPublish y no OpenLandlord`() = runTest {
         val auth = FakeAuth()
         val vm = HomeViewModel(LogoutUseCase(auth), sessionState = auth.state)
         vm.onEvent(HomeEvent.PublishClicked)
         advanceUntilIdle()
         val effect = vm.effects.first()
-        assertTrue(effect is HomeEffect.RequireLogin)
+        assertTrue(effect is HomeEffect.RequireLoginForPublish)
     }
 
     @Test

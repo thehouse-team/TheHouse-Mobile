@@ -527,12 +527,17 @@ class LandlordRepositoryIntegrationTest {
         server.enqueue(
             jsonResponse(
                 200,
-                """{"items":[{"type":"ine","id":"d1","fileName":"ine.pdf"},{"type":"property_proof","id":"d2","fileName":"proof.jpg"}]}""",
+                // Contrato REAL: DocumentResponse { id, kind, contentType, bytes, uploadedAt }.
+                """{"items":[{"id":"d1","kind":"ine","contentType":"application/pdf","bytes":2048,"uploadedAt":"2026-11-28T10:00:00+00:00"},{"id":"d2","kind":"property_proof","contentType":"image/jpeg","bytes":4096,"uploadedAt":"2026-11-28T10:05:00+00:00"}]}""",
             ),
         )
         val docs = repository.getBuildingDocuments("b1").getOrThrow()
         assertEquals("ine", docs.ine?.type)
+        assertEquals("d1", docs.ine?.id)
+        assertEquals("application/pdf", docs.ine?.contentType)
+        assertEquals(2048L, docs.ine?.bytes)
         assertEquals("property_proof", docs.propertyProof?.type)
+        assertEquals(4096L, docs.propertyProof?.bytes)
     }
 
     @Test

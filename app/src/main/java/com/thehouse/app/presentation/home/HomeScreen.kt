@@ -66,6 +66,8 @@ fun HomeScreen(
     displayName: String,
     onLoggedOut: () -> Unit,
     onRequireLogin: () -> Unit,
+    /** Publicar como invitado: navega a login recordando el destino del arrendador. */
+    onRequireLoginForPublish: () -> Unit = onRequireLogin,
     onNavigateToExplore: () -> Unit,
     onNavigateToSmartMatch: () -> Unit = {},
     onPropertyClick: (String) -> Unit,
@@ -90,14 +92,16 @@ fun HomeScreen(
     val viewModel: HomeViewModel = viewModel(factory = factory)
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var showUniversityPicker by remember { mutableStateOf(false) }
+    var message by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(Unit) {
         viewModel.effects.collect { effect ->
             when (effect) {
                 HomeEffect.LoggedOut -> onLoggedOut()
                 HomeEffect.RequireLogin -> onRequireLogin()
+                HomeEffect.RequireLoginForPublish -> onRequireLoginForPublish()
                 HomeEffect.OpenLandlord -> onOpenLandlord()
-                is HomeEffect.Message -> Unit
+                is HomeEffect.Message -> message = effect.text
             }
         }
     }
@@ -146,6 +150,10 @@ fun HomeScreen(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+            }
+
+            message?.let {
+                com.thehouse.app.presentation.components.InlineMessage(text = it)
             }
 
             TheHouseSearchBar(

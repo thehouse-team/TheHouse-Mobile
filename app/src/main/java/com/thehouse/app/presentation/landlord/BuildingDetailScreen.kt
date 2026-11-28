@@ -743,6 +743,27 @@ private fun DocumentRow(
                 tone = if (document != null) StatusTone.Success else StatusTone.Warning,
             )
         }
+        document?.let { doc ->
+            // Sólo metadatos reales del Backend; nunca se muestra ni descarga el contenido.
+            val detail = buildString {
+                doc.contentType?.let { append(it) }
+                doc.bytes?.let {
+                    if (isNotEmpty()) append(" · ")
+                    append("${it / 1024} KB")
+                }
+                doc.uploadedAt?.let {
+                    if (isNotEmpty()) append(" · ")
+                    append("Cargado: ${it.take(10)}")
+                }
+            }
+            if (detail.isNotBlank()) {
+                Text(
+                    text = detail,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
         TheHouseSecondaryButton(
             text = when {
                 isBusy -> "Subiendo…"

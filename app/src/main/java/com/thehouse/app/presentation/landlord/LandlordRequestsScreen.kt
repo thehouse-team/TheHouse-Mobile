@@ -16,6 +16,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
@@ -28,6 +31,7 @@ import com.thehouse.app.domain.model.RoomRequest
 import com.thehouse.app.presentation.components.Avatar
 import com.thehouse.app.presentation.components.EmptyStateView
 import com.thehouse.app.presentation.components.ErrorStateView
+import com.thehouse.app.presentation.components.InlineMessage
 import com.thehouse.app.presentation.components.LoadingView
 import com.thehouse.app.presentation.components.StatusChip
 import com.thehouse.app.presentation.components.StatusTone
@@ -53,13 +57,15 @@ fun LandlordRequestsDestination(
 ) {
     val viewModel: LandlordRequestsViewModel = viewModel(factory = factory)
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    var message by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(viewModel) {
         viewModel.effects.collect { effect ->
-            if (effect is LandlordRequestsEffect.ShowMessage) Unit
+            if (effect is LandlordRequestsEffect.ShowMessage) message = effect.text
         }
     }
     LandlordRequestsScreen(
         state = state,
+        message = message,
         onBack = onBack,
         onFilterChanged = { viewModel.onEvent(LandlordRequestsEvent.FilterChanged(it)) },
         onAccept = { viewModel.onEvent(LandlordRequestsEvent.Accept(it)) },
@@ -71,6 +77,7 @@ fun LandlordRequestsDestination(
 @Composable
 fun LandlordRequestsScreen(
     state: LandlordRequestsUiState,
+    message: String? = null,
     onBack: () -> Unit,
     onFilterChanged: (RequestStatus?) -> Unit,
     onAccept: (String) -> Unit,
@@ -91,6 +98,7 @@ fun LandlordRequestsScreen(
                 .padding(horizontal = Spacing.xl, vertical = Spacing.md),
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
+            message?.let { InlineMessage(text = it, tone = StatusTone.Success) }
             LazyRow(
                 horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
                 contentPadding = PaddingValues(vertical = Spacing.xs),

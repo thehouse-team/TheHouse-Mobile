@@ -40,6 +40,7 @@ import java.time.format.DateTimeFormatter
 @Composable
 fun VisitsScreen(
     state: VisitsUiState,
+    message: String? = null,
     onFilterChanged: (VisitStatus?) -> Unit,
     onCancel: (String) -> Unit,
     onVisitClick: (String) -> Unit,
@@ -61,6 +62,7 @@ fun VisitsScreen(
                 title = "Mis visitas",
                 subtitle = "Agenda y da seguimiento a tus recorridos.",
             )
+            message?.let { com.thehouse.app.presentation.components.InlineMessage(text = it) }
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
@@ -179,7 +181,10 @@ private fun VisitCard(
                     color = MaterialTheme.colorScheme.onSurface,
                 )
             }
-            if (visit.status == VisitStatus.REQUESTED) {
+            // Backend permite cancelar Requested y Confirmed antes del horario.
+            if (com.thehouse.app.domain.landlord.LandlordFlowPolicies
+                .canCancelVisit(visit.status)
+            ) {
                 TheHouseSecondaryButton(
                     text = if (cancelling) "Cancelando…" else "Cancelar visita",
                     onClick = onCancel,

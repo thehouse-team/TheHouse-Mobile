@@ -67,8 +67,16 @@ data class RoomFormUiState(
     } else {
         "Fecha YYYY-MM-DD."
     }
+    /** Backend: UpdateRoomRequest.Number es int? en 1..9999 (RoomService.UpdateAsync). */
+    val numberError: String? = if (!isEdit || number.isBlank()) {
+        null
+    } else {
+        val parsed = number.trim().toIntOrNull()
+        if (parsed == null || parsed !in 1..9999) "Número entero entre 1 y 9999." else null
+    }
     val isValid: Boolean = floorsError == null && roomsPerFloorError == null &&
         priceError == null && sizeError == null && availableFromError == null &&
+        numberError == null &&
         (isEdit.not() || (number.isNotBlank() && floor.toIntOrNull() != null))
 }
 

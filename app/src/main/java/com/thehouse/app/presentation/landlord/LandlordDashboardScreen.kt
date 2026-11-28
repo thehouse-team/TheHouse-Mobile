@@ -154,8 +154,14 @@ fun LandlordDashboardScreen(
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(Spacing.lg),
                 ) {
-                    if (state.roomStats.isNotEmpty()) {
-                        Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                    when {
+                        state.roomStatsUnavailable -> InlineMessage(
+                            text = "Las estadísticas no están disponibles ahora. Intenta recargar.",
+                            tone = StatusTone.Warning,
+                        )
+                        state.roomStats.isNotEmpty() -> Column(
+                            verticalArrangement = Arrangement.spacedBy(Spacing.sm),
+                        ) {
                             SectionHeader(
                                 title = "Estadísticas por cuarto",
                                 subtitle = "Rendimiento de tus espacios",
@@ -227,10 +233,26 @@ fun LandlordDashboardScreen(
                                 }
                             }
                             item {
-                                TheHouseSecondaryButton(
-                                    text = "Solicitudes recibidas",
-                                    onClick = onOpenLandlordRequests,
-                                )
+                                Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                                    // Backend permite hasta 20 edificios por arrendador
+                                    // (ListingRules.MaximumBuildingsPerLandlord = 20).
+                                    // La acción debe seguir visible aunque ya exista al menos uno.
+                                    val canCreate = com.thehouse.app.domain.landlord.LandlordFlowPolicies
+                                        .canCreateAnotherBuilding(state.buildingCount)
+                                    TheHousePrimaryButton(
+                                        text = if (canCreate) {
+                                            "Nuevo edificio"
+                                        } else {
+                                            "Límite de 20 edificios alcanzado"
+                                        },
+                                        onClick = onCreateBuilding,
+                                        enabled = canCreate,
+                                    )
+                                    TheHouseSecondaryButton(
+                                        text = "Solicitudes recibidas",
+                                        onClick = onOpenLandlordRequests,
+                                    )
+                                }
                             }
                         }
                     }
@@ -275,7 +297,8 @@ private fun SummaryGrid(
             )
             SummaryTile(
                 label = "Ocupación",
-                value = "${summary.occupancyPercent.toString().trimEnd('0', '.')}%",
+                value = com.thehouse.app.domain.landlord.LandlordFlowPolicies
+                    .occupancyLabel(summary.rooms, summary.occupancyPercent),
                 modifier = Modifier.weight(1f),
             )
         }

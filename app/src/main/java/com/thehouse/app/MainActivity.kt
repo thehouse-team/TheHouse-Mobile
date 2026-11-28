@@ -26,8 +26,10 @@ import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -95,6 +97,7 @@ import com.thehouse.app.presentation.visits.VisitDetailScreen
 import com.thehouse.app.presentation.visits.VisitDetailViewModel
 import com.thehouse.app.presentation.visits.VisitsEvent
 import com.thehouse.app.presentation.visits.VisitsScreen
+import com.thehouse.app.presentation.visits.VisitsEffect
 import com.thehouse.app.presentation.visits.VisitsViewModel
 import com.thehouse.app.presentation.welcome.WelcomeScreen
 import com.thehouse.app.ui.theme.TheHouseTheme
@@ -274,8 +277,14 @@ fun TheHouseRoot(factory: U2ViewModelFactory, modifier: Modifier = Modifier) {
                             navController.navigate(AppRoutes.register.route)
                         },
                         onLoggedIn = {
-                            // La sesión activa dispara la decisión de root
-                            // (onboarding pendiente → onboarding; completado → home).
+                            // Si el invitado pulsó "Publicar mi renta", el destino del
+                            // arrendador se recupera aquí; si no, decide root (home/onboarding).
+                            rootViewModel.consumePendingAfterLogin()?.let { target ->
+                                navController.navigate(target) {
+                                    popUpTo(AppRoutes.login.route) { inclusive = true }
+                                    launchSingleTop = true
+                                }
+                            }
                         },
                         factory = factory,
                     )
@@ -372,6 +381,10 @@ fun TheHouseRoot(factory: U2ViewModelFactory, modifier: Modifier = Modifier) {
                         },
                         onOpenLandlord = {
                             navController.navigate(AppRoutes.landlordDashboard.route) { launchSingleTop = true }
+                        },
+                        onRequireLoginForPublish = {
+                            rootViewModel.setPendingAfterLogin(AppRoutes.landlordDashboard.route)
+                            navController.navigate(AppRoutes.login.route) { launchSingleTop = true }
                         },
                         onOpenMyRental = {
                             navController.navigate(AppRoutes.myRental.route) { launchSingleTop = true }
@@ -586,8 +599,15 @@ fun TheHouseRoot(factory: U2ViewModelFactory, modifier: Modifier = Modifier) {
                     } else {
                         val visitsVm: VisitsViewModel = viewModel(factory = factory)
                         val visitsState by visitsVm.uiState.collectAsStateWithLifecycle()
+                        var visitsMessage by remember { mutableStateOf<String?>(null) }
+                        LaunchedEffect(visitsVm) {
+                            visitsVm.effects.collect { effect ->
+                                if (effect is VisitsEffect.ShowMessage) visitsMessage = effect.text
+                            }
+                        }
                         VisitsScreen(
                             state = visitsState,
+                            message = visitsMessage,
                             onFilterChanged = { visitsVm.onEvent(VisitsEvent.FilterChanged(it)) },
                             onCancel = { visitsVm.onEvent(VisitsEvent.Cancel(it)) },
                             onVisitClick = { visitId ->

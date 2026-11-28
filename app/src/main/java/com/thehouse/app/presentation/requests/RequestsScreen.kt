@@ -16,6 +16,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -26,6 +29,7 @@ import com.thehouse.app.domain.model.RequestStatus
 import com.thehouse.app.domain.model.RoomRequest
 import com.thehouse.app.presentation.components.EmptyStateView
 import com.thehouse.app.presentation.components.ErrorStateView
+import com.thehouse.app.presentation.components.InlineMessage
 import com.thehouse.app.presentation.components.LoadingView
 import com.thehouse.app.presentation.components.StatusChip
 import com.thehouse.app.presentation.components.StatusTone
@@ -50,13 +54,15 @@ fun RequestsDestination(
 ) {
     val viewModel: RequestsViewModel = viewModel(factory = factory)
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    var message by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(viewModel) {
         viewModel.effects.collect { effect ->
-            if (effect is RequestsEffect.ShowMessage) Unit
+            if (effect is RequestsEffect.ShowMessage) message = effect.text
         }
     }
     RequestsScreen(
         state = state,
+        message = message,
         onBack = onBack,
         onFilterChanged = { viewModel.onEvent(RequestsEvent.FilterChanged(it)) },
         onCancel = { viewModel.onEvent(RequestsEvent.Cancel(it)) },
@@ -68,6 +74,7 @@ fun RequestsDestination(
 @Composable
 fun RequestsScreen(
     state: RequestsUiState,
+    message: String? = null,
     onBack: () -> Unit,
     onFilterChanged: (RequestStatus?) -> Unit,
     onCancel: (String) -> Unit,
@@ -87,6 +94,7 @@ fun RequestsScreen(
                 .padding(horizontal = Spacing.xl, vertical = Spacing.md),
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
+            message?.let { InlineMessage(text = it, tone = StatusTone.Success) }
             LazyRow(
                 horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = Spacing.xs),

@@ -232,7 +232,13 @@ class LandlordRepositoryImpl(
         safeCall {
             val body = buildJsonObject {
                 put("version", version)
-                patch.number?.let { put("number", it) }
+                patch.number?.let { value ->
+                    // Backend: UpdateRoomRequest.Number es int? (1..9999). Nunca enviar String.
+                    val numeric = value.trim().toIntOrNull()
+                        ?: throw IllegalArgumentException("number debe ser entero 1..9999")
+                    require(numeric in 1..9999) { "number debe ser entero 1..9999" }
+                    put("number", JsonPrimitive(numeric))
+                }
                 patch.floor?.let { put("floor", it) }
                 patch.price?.let { put("price", it) }
                 patch.sizeM2?.let { put("sizeM2", it) }

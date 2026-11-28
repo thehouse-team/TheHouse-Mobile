@@ -38,6 +38,8 @@ sealed interface ConversationEvent : UiEvent {
     data object StopPolling : ConversationEvent
     data class ComposerChanged(val value: String) : ConversationEvent
     data object Send : ConversationEvent
+    /** Estado cerrado informado por la navegación (deep link de notificación). */
+    data class MarkClosed(val closed: Boolean) : ConversationEvent
 }
 
 sealed interface ConversationEffect : UiEffect {
@@ -89,6 +91,7 @@ class ConversationViewModel(
                 it.copy(composerText = event.value.take(1000), errorMessage = null)
             }
             ConversationEvent.Send -> send()
+            is ConversationEvent.MarkClosed -> updateState { it.copy(isClosed = event.closed) }
         }
     }
 

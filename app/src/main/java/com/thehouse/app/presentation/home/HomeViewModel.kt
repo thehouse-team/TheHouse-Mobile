@@ -82,6 +82,8 @@ sealed interface HomeEffect : UiEffect {
     data object RequireLogin : HomeEffect
     /** D21 hotfix: publicar abre el flujo de arrendador existente. */
     data object OpenLandlord : HomeEffect
+    /** Publicar como invitado: pedir login y recordar el destino del arrendador. */
+    data object RequireLoginForPublish : HomeEffect
     data class Message(val text: String) : HomeEffect
 }
 
@@ -488,7 +490,7 @@ class HomeViewModel(
         val isAuthenticated = sessionState.value is SessionState.Active
         updateState { it.copy(isGuest = !isAuthenticated, isAuthenticated = isAuthenticated) }
         if (AccessPolicy.shouldRedirectToLogin(ProtectedAction.Publish, isAuthenticated)) {
-            sendEffect(HomeEffect.RequireLogin)
+            sendEffect(HomeEffect.RequireLoginForPublish)
             return
         }
         sendEffect(HomeEffect.OpenLandlord)
