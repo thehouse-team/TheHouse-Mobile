@@ -103,3 +103,13 @@
 - [x] Runbook operativo y matriz de escenarios pendientes preparados (NO ejecutados).
 - [ ] Validación runtime humana (emulador/dispositivo/backend/producción) - PENDIENTE.
 - [ ] Merge de PR #37 - NO AUTORIZADO.
+
+## Hotfix automatización (2026-11-30)
+
+- [x] `sdk.dir=C\:\\...` resuelto a ruta Windows válida (RED real reproducido).
+- [x] `ANDROID_SERIAL` respetado; múltiples dispositivos sin selección bloquean.
+- [x] 15/15 pruebas deterministas; RED→GREEN contra la versión anterior.
+- [x] Emulador `emulator-5554` detectado; ADB real resuelto.
+- [x] Consumidores verificados: check-device, build-and-install, run-unit-tests, collect-runtime-evidence.
+- [ ] connectedDebugAndroidTest 10/10 - NO: 8 PASS / 2 FAIL por Espresso 3.5.1 vs API 37 (fuera de alcance, documentado).
+- [ ] Merge de PR #37 - NO AUTORIZADO.

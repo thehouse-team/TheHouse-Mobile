@@ -8,7 +8,7 @@ param([int]$LogLines = 300, [switch]$RequirePhysical)
 try {
     $adb = Resolve-Adb
     $device = Assert-OneDevice -Adb $adb -RequirePhysical:$RequirePhysical
-    $serial = @('-s', $device.Serial)
+    $serial = Get-AdbSerialArgs -Serial $device.Serial
 
     $log = & $adb @serial logcat -d -t $LogLines 2>&1
     $allowed = $log | Where-Object {

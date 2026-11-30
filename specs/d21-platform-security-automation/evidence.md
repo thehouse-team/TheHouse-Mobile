@@ -651,3 +651,14 @@ individual (SPEC/PLAN/TASK actualizados). Reporte:
 - Re-lectura: enforcement active, 2 checks requeridos, strict=true, deletion, non_fast_forward, bypass_actors=[] sin cambios.
 - PR #37: OPEN / MERGEABLE; checks SUCCESS sobre `9aeb7cb`; sin merge.
 - Métricas: OWASP 15/17 = 88.24 % total; 15/16 = 93.75 % aplicables; DevSecOps 10/10.
+
+## Hotfix de automatización (2026-11-30, HEAD inicial 357a25b)
+
+- RED real: `check-device.ps1` falló con `DriveNotFoundException ... 'C\'`; RED2: `ANDROID_SERIAL` ignorado con 2 dispositivos.
+- GREEN: `automation-regression-tests.ps1` RESULT total=15 passed=15 failed=0 (PowerShell 5.1).
+- Dispositivo real: `emulator-5554` (`sdk_gphone64_x86_64`, device). `evidence/runtime/device-check.json`.
+- `build-and-install.ps1` EXIT=0, `adb install -r`, sin borrado (`evidence/runtime/install.json`).
+- `run-unit-tests.ps1` EXIT=0, 847/0/0 (`evidence/runtime/unit-tests.json`).
+- `collect-runtime-evidence.ps1` EXIT=0, 33 líneas filtradas (`evidence/runtime/runtime-evidence.json`).
+- `run-instrumented-tests.ps1` EJECUTADO: 10 tests, 8 PASS, 2 FAIL (`NoSuchMethodException: InputManager.getInstance`, Espresso 3.5.1/API 37). Evidencia `evidence/runtime/androidtest-execution.json`. NO se afirma éxito.
+- `git diff --check` exit 0. Sin cambios en Kotlin/dependencias/Rulesets.

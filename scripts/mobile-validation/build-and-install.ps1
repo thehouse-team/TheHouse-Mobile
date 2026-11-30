@@ -13,7 +13,7 @@ try {
         Sort-Object LastWriteTime -Descending | Select-Object -First 1
     if (-not $apk) { throw 'No se generó APK debug.' }
 
-    $serial = @('-s', $device.Serial)
+    $serial = Get-AdbSerialArgs -Serial $device.Serial
     & $adb @serial install -r $apk.FullName
     if ($LASTEXITCODE -ne 0) { throw 'adb install -r falló.' }
 

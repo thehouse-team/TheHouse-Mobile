@@ -170,7 +170,16 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\mobile-validation\ru
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\mobile-validation\run-instrumented-tests.ps1 -CompileOnly
 # Resultados:
 Get-ChildItem app\build\reports\androidTests\connected\debug -Recurse -File
+# Pruebas deterministas de los scripts (15/15):
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\mobile-validation\tests\automation-regression-tests.ps1
 ```
+
+**Resultado real registrado (2026-11-30, emulador `emulator-5554`):**
+`connectedDebugAndroidTest` ejecutó 10 tests con 2 fallos por
+`NoSuchMethodException: android.hardware.input.InputManager.getInstance`
+(Espresso 3.5.1 vs API 37). Causa de entorno/toolchain, no de la app; la corrección
+requeriría cambiar dependencias y no está autorizada en este hotfix. No se declara
+ejecución instrumentada exitosa. Detalle en `D21_MOBILE_AUTOMATION_HOTFIX.md`.
 
 **Verificación de seguridad previa:** se revisaron los 6 archivos de
 `app/src/androidTest` y no contienen llamadas Retrofit/OkHttp, repositorios,

@@ -100,3 +100,9 @@ sin Backend/GenAI/ML/ONNX/infra, sin Docker, sin costos, sin cambios en Kotlin n
 - [x] D21-T71 - Actualización mínima del ruleset `Main Protection`: segundo check requerido, sin sobrescribir reglas
 - [x] D21-T72 - Corrección de métricas: OWASP 15 PASS/1 WARN/1 N/A (88.24 % total, 93.75 % aplicables), DevSecOps 10/10
 - [x] D21-T73 - Runbook de validación humana y matriz de escenarios; documentación, commit/push, CI remoto (sin merge)
+
+## Hotfix de automatización PowerShell (2026-11-30)
+
+- [x] D21-T74 - Corregir `Resolve-Adb`: desescapado Java Properties en una pasada, PATH/env/local.properties/LOCALAPPDATA, rutas inválidas sin DriveNotFound
+- [x] D21-T75 - Corregir `Assert-OneDevice`: ANDROID_SERIAL, serial inexistente/offline/unauthorized, RequirePhysical sobre la selección, ANDROID_SERIAL en ámbito Process
+- [x] D21-T76 - Pruebas 15/15 con RED→GREEN, verificación en emulador real, evidencia runtime, documentación, commit/push (sin merge)

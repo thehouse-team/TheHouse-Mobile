@@ -269,3 +269,12 @@ Contratos verificados en Backend (solo lectura): `MessagingEndpoint.cs`,
 | D21-L08 | 10 pruebas nuevas (labels, mÃ¡x 5, payload HTTP real, moderaciÃ³n, conversationId, toggle) | LOCAL_TEST_PASS |
 
 **Estado:** D21-LANDLORD-END-TO-END-CODE-READY. RUNTIME_PENDING. SIN MERGE.
+
+## ADENDA — Hotfix de automatización PowerShell (2026-11-30)
+
+Autorización humana individual sobre el MISMO PR #37 (HEAD `357a25b`), sin merge.
+Alcance exclusivo: `scripts/mobile-validation/*.ps1`, pruebas deterministas,
+evidencia runtime y documentación. Sin Kotlin, Backend, infra, dependencias,
+estética ni Rulesets. Corrige (1) el desescapado Java Properties de `sdk.dir`
+(`C\:` ? `C:`) en `Resolve-Adb` y (2) la selección explícita por `ANDROID_SERIAL`
+en `Assert-OneDevice`.

@@ -84,3 +84,11 @@ global; sin mejoras por iniciativa propia; esperar aprobación humana de la vali
 | P31 | D21-T71 | Agregar `SCA inventory and blocking gate` al ruleset activo conservando el resto | Re-lectura API: enforcement active, 2 checks, strict, deletion, non_fast_forward |
 | P32 | D21-T72 | Corregir métricas OWASP (15/17 y 15/16) y DevSecOps 10/10 con protección efectiva | Matrices actualizadas |
 | P33 | D21-T73 | Runbook operativo y matriz de escenarios pendientes; commit/push y CI (sin merge) | Docs + CI remoto del HEAD final |
+
+## HOTFIX AUTOMATIZACIÓN (misma rama / PR #37)
+
+| Fase | Task | Descripción | Verificación |
+|---|---|---|---|
+| P34 | D21-T74 | Java Properties unescape y cadena de resolución de ADB segura | 6 pruebas + `check-device.ps1` real |
+| P35 | D21-T75 | Selección por ANDROID_SERIAL, estados y RequirePhysical | 9 pruebas + RED→GREEN |
+| P36 | D21-T76 | Regresión en consumidores, evidencia runtime y documentación | 15/15, 847 unit tests, CI remoto |

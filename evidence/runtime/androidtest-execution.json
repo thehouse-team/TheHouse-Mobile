@@ -1,0 +1,11 @@
+﻿{
+    "commit":  "357a25b23b4bc7d6d410587f1fac3966e309cfa7",
+    "serial":  "emulator-5554",
+    "physical":  false,
+    "selectedVia":  "ANDROID_SERIAL",
+    "result":  "TEST_EXECUTION_FAILED",
+    "tests":  10,
+    "failures":  2,
+    "error":  "Gradle fallÃ³: connectedDebugAndroidTest",
+    "collectedAtUtc":  "2026-11-30T08:48:29.7511527Z"
+}
