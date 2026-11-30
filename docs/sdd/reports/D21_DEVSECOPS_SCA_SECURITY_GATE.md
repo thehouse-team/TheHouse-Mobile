@@ -32,8 +32,11 @@ Java: escanearlos no resuelve el grafo de dependencias transitivas. Por tanto,
   - Lockfile único por proyecto, versionado, con `group:artifact:version=configurations`.
   - Las entradas se escriben resolviendo configuraciones reales con `--write-locks`.
 
-**SCA_TOOL_SELECTED:** Trivy `v0.76.2` (fijado en CI vía `aquasecurity/setup-trivy@v0.2.0`)
+**SCA_TOOL_SELECTED:** Trivy `v0.76.2` (fijado en CI vía `aquasecurity/setup-trivy@v0.3.1`)
 sobre `app/gradle.lockfile`, con SBOM CycloneDX derivado del mismo inventario.
+Nota de corrección real: el primer push usó `@v0.2.0` (tag inexistente según GitHub
+API; el README de trivy-action está desactualizado) y el CI falló en 2 s con
+`Unable to resolve action`. Se corrigió al tag vigente `v0.3.1` en el mismo PR.
 Alternativa mínima, verificable y gratuita ($0). No se agregó otra herramienta SCA.
 
 ## 3. Inventario real de Gradle

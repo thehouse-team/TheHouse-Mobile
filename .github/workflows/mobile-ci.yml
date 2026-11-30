@@ -120,8 +120,10 @@ jobs:
       - name: Verify real Gradle dependency inventory
         run: ./gradlew :app:verifyDependencyInventory --stacktrace
 
+      # NOTA: el README de trivy-action menciona v0.2.0, pero ese tag NO existe
+      # (verificado con GitHub API). El tag vigente es v0.3.1.
       - name: Setup Trivy (pinned)
-        uses: aquasecurity/setup-trivy@v0.2.0
+        uses: aquasecurity/setup-trivy@v0.3.1
         with:
           version: v0.76.2
           cache: true
