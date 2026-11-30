@@ -57,8 +57,16 @@ Tarea `:app:verifyDependencyInventory` falla si el archivo falta o no tiene coor
 - **SCANNER_SCOPE:** Producción (debug + release runtime classpath). Dependencias de
   compilación/prueba/androidTest quedan FUERA del gate porque Trivy las excluye por
   defecto y no se pasa `--include-dev-deps`. Limitación documentada, no afirmada como limpia.
-- **COMPONENTS_ANALYZED:** se verifica en CI que el JSON de Trivy contiene
-  `Results[].Packages[]` no vacío; el gate falla con `EMPTY_REPORT` si no hay componentes.
+- **COMPONENTS_ANALYZED:** 228 — evidencia real del log remoto del job
+  `SCA inventory and blocking gate` (run `46363117145`):
+  `SCA_GATE_INFO components_analyzed=228 lockfile_components=228 findings=0`,
+  `SCA_GATE_PASS components_analyzed=228 high_critical_confirmed=0`.
+  El gate falla con `EMPTY_REPORT` si el JSON no contiene paquetes.
+- Nota honesta sobre `direct=0 indirect=0`: Trivy NO informó el campo `Relationship`
+  para este ecosistema (dependency-tree experimental, documentado arriba). Por tanto
+  el gate verifica cobertura total del inventario (228/228), pero **no puede
+  afirmar** haber distinguido directas de transitivas dentro del reporte. La
+  separación production/dev sí se aplica por configuración (solo runtime classpaths).
 - **SCA_REPORT_ARTIFACT:** `sca-evidence` (`app/gradle.lockfile`,
   `sca/trivy-report.json`, `sca/sbom.cdx.json`).
 
@@ -79,21 +87,30 @@ No se introdujo ninguna dependencia vulnerable en el aplicativo.
 
 - **EMPTY_REPORT_PROTECTION:** PASS (`EMPTY_REPORT`, reporte con 0 paquetes bloquea).
 - **SCANNER_FAILURE_PROTECTION:** PASS (`SCANNER_FAILURE`, `Results[].Error` bloquea).
-- **BLOCKING_GATE_STATUS:** Configurado como paso obligatorio del job `sca` del workflow
-  `.github/workflows/mobile-ci.yml`. El gate no se ejecutó localmente sobre datos de
-  producción porque Trivy NO está instalado en el host; la evidencia válida será el
-  CI remoto del HEAD final.
+- **BLOCKING_GATE_STATUS:** PASS en CI remoto (run `46363117145`, job
+  `SCA inventory and blocking gate`, HEAD `6f771f9`):
+  `SCA_GATE_PASS components_analyzed=228 high_critical_confirmed=0`, exit 0,
+  sin `continue-on-error`. El gate local se validó con 5 fixtures controlados.
+- **CI_REMOTE:** `46363117145` → `Mobile CI` SUCCESS; ambos jobs
+  (`Android quality gates`, `SCA inventory and blocking gate`) SUCCESS sobre
+  `6f771f901c27d56b70fb410d1f5a10fde2a287c9`. Correcciones reales requeridas por
+  CI durante esta adenda: tag inexistente `setup-trivy@v0.2.0` → `v0.3.1`, y
+  `chmod +x gradlew` (exit 126) en el job `sca`.
 
 ## 5. Hallazgos y remediación
 
-**SCA_HIGH_FINDINGS / SCA_CRITICAL_FINDINGS:** PENDIENTE del CI remoto del HEAD final.
-No se afirma 0 hallazgos antes de esa ejecución. El reporte local anterior con
-Report Summary vacía **no se cuenta** como análisis.
+**SCA_HIGH_FINDINGS = 0 / SCA_CRITICAL_FINDINGS = 0** en el alcance analizado
+(228 componentes de producción de `app/gradle.lockfile`, run `46363117145`).
+No se afirma ausencia global de vulnerabilidades fuera de ese alcance: quedan
+fuera las dependencias de compilación/prueba y el runtime en dispositivo.
 
-**DEPENDENCY_FIXES:** Ninguna ejecutada en esta adenda (no hay hallazgo confirmado
-local que corregir; no se actualizan Kotlin/AGP/Gradle/Compose por motivos ajenos).
-**UNRESOLVED_VULNERABILITIES:** Ninguna identificada con evidencia hasta el momento;
-se reportará honestamente lo que devuelva el CI remoto.
+**DEPENDENCY_FIXES:** Ninguna ejecutada (no hay hallazgo confirmado que corregir;
+no se actualizan Kotlin/AGP/Gradle/Compose por motivos ajenos).
+**UNRESOLVED_VULNERABILITIES:** Ninguna confirmada en el alcance analizado.
+Riesgos residuales documentados: dev dependencies fuera del gate, dependencias
+no corregidas informadas por el advisories (política no usa `ignore-unfixed`
+indiscriminado; el gate reportaría cualquier HIGH/CRITICAL con `FixedVersion`),
+y API key Firebase pendiente de verificación externa.
 
 ## 6. Seguridad del pipeline
 
@@ -152,15 +169,15 @@ IP a una app móvil). MASVS-CODE-1 permanece **WARN** hasta contar con esa evide
 
 ## 9. Métricas honestas
 
-- **OWASP_PASS:** 15 (MASVS-CODE-3 pasa a PASS solo si el CI remoto demuestra gate
-  efectivo; antes del CI remoto: 14).
-- **OWASP_WARN:** 1 (MASVS-CODE-1).
-- **OWASP_APPLICABLE_PASS_RATE:** 15/17 aplicables = 88.2 % si CODE-3 PASS; 14/17 = 82.4 %
-  mientras el gate remoto no esté verificado. No se declara certificación oficial OWASP.
-- **DEVSECOPS_PERCENTAGE:** 100 % (10/10) solo cuando el CI remoto del HEAD final
-  muestre el job `sca` SUCCESS con componentes analizados > 0; de lo contrario
-  90 % (9/10), con la cobertura efectiva de SCA como única brecha. No se preserva
-  10/10 automáticamente.
+- **OWASP_PASS:** 15 (14 anteriores + MASVS-CODE-3, ahora con evidencia real de
+  228 componentes analizados y gate PASS).
+- **OWASP_WARN:** 1 (MASVS-CODE-1, API key pública pendiente de verificación externa).
+- **OWASP_APPLICABLE_PASS_RATE:** 15/17 aplicables = **88.2 %**. No se declara
+  certificación oficial OWASP ni ausencia global de vulnerabilidades.
+- **DEVSECOPS_PERCENTAGE:** **100 % (10/10)** con evidencia del run `46363117145`
+  (SCA ejecutado SBOM + gate con 228 componentes). No se preservó automáticamente:
+  se recalculó desde 9/10 porque el SCA anterior era informativo e insuficiente.
+  Conclusión del gate para el run indicado: D21-DEVSECOPS-SCA-SECURITY-GATE-VERIFIED.
 
 Separación exigida:
 
@@ -168,9 +185,9 @@ Separación exigida:
 |---|---|
 | Herramienta ejecutada | Trivy fs sobre `app/gradle.lockfile` (CI remoto) |
 | Dependencias realmente analizadas | 228 coordenadas del inventario (directas + transitivas de producción); verificado por `Packages[]` no vacío |
-| Hallazgos detectados | PENDIENTE del CI remoto del HEAD final |
-| Política de bloqueo | HIGH/CRITICAL confirmados (`FixedVersion`) → exit 1 |
-| Check obligatorio | `SCA inventory and blocking gate` (requiere configuración admin de branch protection) |
+| Hallazgos detectados | 0 HIGH / 0 CRITICAL en 228 componentes de producción (run `46363117145`) |
+| Política de bloqueo | HIGH/CRITICAL confirmados (`FixedVersion`) → exit 1 (5/5 pruebas controladas) |
+| Check obligatorio | `SCA inventory and blocking gate` PASS; **no es required check** porque `main` no está protegida (requiere operación admin documentada) |
 | Riesgos residuales | Dev deps fuera del gate; dependency-tree experimental; API key sin verificación externa; sin dispositivo |
 
 ## 10. Gates ejecutados localmente

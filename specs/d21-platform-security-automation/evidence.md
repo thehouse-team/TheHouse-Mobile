@@ -633,3 +633,11 @@ individual (SPEC/PLAN/TASK actualizados). Reporte:
 
 - JaCoCo: líneas 35.48 % (8288/23359), ramas 33.75 % (3214/9524).
 - Branch protection (`main`): 404 "Branch not protected" — documentado, no modificado.
+
+### CI remoto final (verificación de cobertura efectiva del SCA)
+- Correcciones reales por fallos de CI: `setup-trivy@v0.2.0` (tag inexistente) -> `@v0.3.1`; `chmod +x gradlew` en el job `sca` (exit 126).
+- Run `46363117145` sobre HEAD `6f771f901c27d56b70fb410d1f5a10fde2a287c9`: **SUCCESS** en `Android quality gates` y en `SCA inventory and blocking gate`.
+- Log real del gate: `SCA_GATE_INFO components_analyzed=228 lockfile_components=228 findings=0`; `SCA_GATE_PASS components_analyzed=228 high_critical_confirmed=0`.
+- Trivy log real: `Number of language-specific files num=1`, `[gradle] Detecting vulnerabilities...` (antes: `[pom]` con Report Summary vacía).
+- Artefacto `sca-evidence` publicado (lockfile + JSON + SBOM CycloneDX).
+- PR #37: OPEN / MERGEABLE, SIN MERGE.

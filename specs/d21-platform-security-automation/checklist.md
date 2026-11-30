@@ -90,3 +90,4 @@
 - [x] Branch protection consultada en lectura: `main` NO protegida; operación admin documentada.
 - [ ] CI remoto del HEAD final con job `sca` SUCCESS y componentes analizados > 0 (pendiente de push).
 - [ ] Merge de PR #37 - NO AUTORIZADO.
+- [x] CI remoto del HEAD final con job `sca` SUCCESS y 228 componentes analizados (run 46363117145).
