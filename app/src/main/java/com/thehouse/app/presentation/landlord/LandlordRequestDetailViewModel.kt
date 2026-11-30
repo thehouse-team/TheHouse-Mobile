@@ -31,7 +31,7 @@ sealed interface LandlordRequestDetailEffect : UiEffect {
 
 class LandlordRequestDetailViewModel(
     private val requestId: String,
-    private val getRequest: GetRequestUseCase,
+    private val getLandlordRequest: com.thehouse.app.domain.usecase.GetLandlordRequestUseCase,
     private val acceptRequest: AcceptRequestUseCase,
     private val rejectRequest: RejectRequestUseCase,
 ) : BaseViewModel<LandlordRequestDetailUiState, LandlordRequestDetailEvent,
@@ -52,7 +52,7 @@ class LandlordRequestDetailViewModel(
     fun load() {
         updateState { it.copy(isLoading = true, errorCode = null, errorMessage = null) }
         launch {
-            getRequest(requestId).fold(
+            getLandlordRequest(requestId).fold(
                 onSuccess = { request ->
                     updateState { it.copy(isLoading = false, request = request) }
                 },

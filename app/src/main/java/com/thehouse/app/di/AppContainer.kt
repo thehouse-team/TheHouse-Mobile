@@ -439,6 +439,10 @@ class AppContainer(context: Context) {
         com.thehouse.app.domain.usecase.GetLandlordRequestsUseCase(requestsRepository)
     }
 
+    val getLandlordRequest: com.thehouse.app.domain.usecase.GetLandlordRequestUseCase by lazy {
+        com.thehouse.app.domain.usecase.GetLandlordRequestUseCase(requestsRepository)
+    }
+
     val acceptRequest: com.thehouse.app.domain.usecase.AcceptRequestUseCase by lazy {
         com.thehouse.app.domain.usecase.AcceptRequestUseCase(requestsRepository)
     }
