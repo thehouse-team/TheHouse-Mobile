@@ -551,3 +551,49 @@ Informe completo: `docs/sdd/reports/D21_FINAL_HARDENING_REPORT.md`.
 - PR #37 tras el push: OPEN / MERGEABLE (base `main`). NO MERGEADO.
 - CI remoto: dos runs sobre `abbccf2` → **SUCCESS**
   (`46353304146` 4m14s y `46353309658` 5m5s; `head_sha` verificado por API).
+- CI remoto del HEAD final `974371d`: dos runs → **SUCCESS**
+  (`46353919541` 4m57s y `46353924677` 4m17s; `head_sha` verificado por API).
+
+---
+
+## ADENDA H-02 — Aislamiento integral entre cuentas (2026-11-29)
+
+Base `974371d4ceaf36f877da0c7abd95a5dd6eb31e7d`. MISMO PR #37, sin merge, sin
+Backend/GenAI/ML/ONNX/infra, sin cambios HTTP ni visuales. Autorización humana
+individual (SPEC/PLAN/TASK actualizados). Reporte:
+`docs/sdd/reports/D21_H02_CROSS_ACCOUNT_ISOLATION.md`.
+
+### RED → GREEN
+- `D21H02CrossAccountIsolationTest` **falló 4/7 en el baseline**: perfil de A visible
+  en B, preferencias de A visibles en B, respuesta tardía de A sobrescribiendo B y
+  publicación de perfil tras logout.
+- Tras el fix: **12/12** pruebas H-02 pasan (incluye `D21H02AccountTransitionTest`).
+
+### Fix
+- `stateOwner` (userId de sesión, NUNCA token) en `ProfileRepositoryImpl` y
+  `PreferenceRepositoryImpl`; invalidación antes de HTTP y filtrado por identidad
+  al aplicar resultados (descarta respuestas tardías, logout y eliminación).
+- `clearProfileState()` / `clearPreferenceState()` añadidos al contrato interno
+  (default no-op para fakes) y cableados en `AppContainer.observePushSession()`
+  (todo cambio de userId) y `LocalUserDataPurgerImpl.purge()`.
+- `GUEST_PREFERENCES` dejó de recibir preferencias autenticadas.
+- Sin cambios en contratos HTTP ni en el fix de `SmartMatchRepository` de `abbccf2`.
+
+### Gates
+| Comando | Resultado |
+|---|---|
+| `clean testDebugUnitTest jacocoDebugTestReport` | SUCCESS — **845 / 0 / 0** (833 + 12) |
+| `lintDebug` | SUCCESS — 0 errores SARIF |
+| `assembleDebug` | SUCCESS |
+| `compileDebugAndroidTestKotlin` + `assembleDebugAndroidTest` | SUCCESS |
+| `compileReleaseKotlin` + `assembleRelease` | SUCCESS (sin credenciales privadas) |
+| `git diff --check` | exit 0 |
+
+- JaCoCo: líneas **35.47 %** (8189/23086), ramas **33.69 %** (3200/9498).
+- Trivy remoto (job `141633468929`, run `46353919541`): `INPUT_SEVERITY=HIGH,CRITICAL`,
+  `INPUT_SCAN_TYPE=fs`, `[pom] Detecting vulnerabilities...` + Report Summary vacía:
+  dependencias Gradle **NO escaneadas**. `exit-code=0` NO prueba ausencia de
+  vulnerabilidades; WARN conservado, se requiere NV-02/NV-18 + lockfile Gradle.
+- Firebase: `google-services.json` intacto; MASVS-CODE-1 sigue WARN (verificación
+  externa de restricciones por package/SHA pendiente).
+- SIN MERGE. REMOTE_CI del HEAD final: pendiente de verificar tras el push.

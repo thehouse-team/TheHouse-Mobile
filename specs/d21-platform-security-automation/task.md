@@ -67,3 +67,14 @@ sin rama/PR nuevo, sin Backend/GenAI/ML/ONNX/infra, sin cambios visuales.
 - [x] D21-T56 — Suite HTTP de SmartMatch: taxonomía 422/4xx/5xx y fix de `checkProfileCompleteness` (missing real)
 - [x] D21-T57 — Suite de ProfileRepository: fallback 503 etiquetado, aislamiento de caché entre cuentas, error de programación no disfrazado
 - [x] D21-T58 — Gates completos (833 tests, lint, assemble, androidTest, JaCoCo, release, diff-check), matriz OWASP, trazabilidad y memoria (sin merge)
+
+## Adenda H-02 — Aislamiento integral entre cuentas (2026-11-29)
+
+Autorización humana individual sobre el MISMO PR #37 (HEAD `974371d`), sin merge, sin
+Backend/GenAI/ML/ONNX/infra, sin cambios HTTP ni visuales.
+
+- [x] D21-T59 — RED determinista: A → logout → B → fallo; perfil/preferencias/respuesta tardía/logout fallan 4/7 en baseline
+- [x] D21-T60 — Guard de identidad (userId, nunca token) en `ProfileRepositoryImpl`/`PreferenceRepositoryImpl`; `clearProfileState`/`clearPreferenceState` en contratos internos
+- [x] D21-T61 — Invalidación central en `AppContainer.observePushSession()` y `LocalUserDataPurgerImpl.purge()`; GUEST_PREFERENCES ya no mezcla cuentas
+- [x] D21-T62 — Auditoría dirigida de estados por cuenta (11 clases) y corrección de los defectos demostrados de la misma familia
+- [x] D21-T63 — Trivy remoto en lectura, matriz OWASP, reporte H-02, gates (845 tests), commit/push (sin merge)

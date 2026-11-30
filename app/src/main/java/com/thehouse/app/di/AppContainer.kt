@@ -677,6 +677,10 @@ class AppContainer(context: Context) {
             localSessionCleaner = localSessionCleaner,
             dispatchers = dispatchers,
             offlineCacheStore = offlineCacheStore,
+            // D21 H-02: la eliminación de cuenta invalida el estado en memoria
+            // aunque la sesión aún no haya emitido el cambio a Anonymous.
+            profileRepository = profileRepository,
+            preferenceRepository = preferencesRepository,
         )
     }
 
@@ -867,8 +871,20 @@ class AppContainer(context: Context) {
             var previous: SessionState? = null
             sessionStore.state.collect { current ->
                 val wasActive = previous is SessionState.Active
+                // D21 H-02: cualquier cambio de identidad (incluido
+                // Active→Active con otro userId, logout, suspensión o
+                // eliminación) invalida TODOS los estados privados en memoria.
+                // La rotación de token de la MISMA cuenta NO cambia userId.
+                val previousUserId = (previous as? SessionState.Active)?.session?.userId
+                val currentUserId = (current as? SessionState.Active)?.session?.userId
+                if (previousUserId != currentUserId) {
+                    profileRepository.clearProfileState()
+                    preferencesRepository.clearPreferenceState()
+                    favoriteStateStore.clear()
+                    favoriteIdsStore.clear()
+                    if (previousUserId != null) deviceSyncCoordinator.clearForAccountSwitch()
+                }
                 if (wasActive && current !is SessionState.Active) {
-                    val previousUserId = (previous as? SessionState.Active)?.session?.userId
                     if (!previousUserId.isNullOrBlank()) {
                         runCatching {
                             OfflineCacheStore.Keys.privateKeysFor(previousUserId).forEach { key ->

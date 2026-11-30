@@ -10,6 +10,13 @@
 | Constitución | 1.0.0 VIGENTE |
 | COST-001 | $0 — FCM free tier, sin tarjeta, sin recursos cloud nuevos, sin servicios pagados |
 
+> **ESTADO AUTORIZADO (2026-11-29, adenda H-02):** APROBADO por instrucción humana
+> individual para corregir el aislamiento entre cuentas dentro del MISMO PR #37:
+> contrato interno de `ProfileRepository`/`PreferenceRepository`, implementaciones,
+> casos de uso y consumidores estrictamente necesarios. Sin Backend, HTTP, GenAI,
+> ML, ONNX, infra, secretos, costos, cambios visuales ni merge. El resto de la spec
+> D21 conserva su alcance original.
+
 ## 1. Problema
 
 La Fase A y B cerraron funcionalmente (602 tests locales, 23 integraciones HTTP, CI verde), pero persisten brechas de plataforma:

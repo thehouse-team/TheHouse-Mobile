@@ -116,10 +116,8 @@ class D21HardeningProfileRepositoryTest {
         } catch (_: retrofit2.HttpException) {
             // Sin caché propia: se propaga el error en vez de aplicar el perfil ajeno.
         }
-        // NOTA (riesgo residual documentado): el StateFlow en memoria conserva
-        // el último valor hasta que un nuevo 'loadProfile()' exitoso lo sustituya.
-        // No se agrega un método de limpieza al contrato sin spec autorizada.
-        assertEquals("Ana", repository.profileState.first()?.name)
+        // D21 H-02 FIX: el cambio de identidad invalidó el estado en memoria.
+        assertNull(repository.profileState.first())
     }
 
     @Test

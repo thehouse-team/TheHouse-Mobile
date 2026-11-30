@@ -13,6 +13,18 @@
 | P8 | D21-T08 | Scripts PowerShell + CI preventivo | Scripts ejecutables (sintaxis), workflow actualizado |
 | P9 | D21-T09 | Gates completos, trazabilidad, memoria, commit/push/PR | 8 gates, PR OPEN/MERGEABLE, sin merge |
 
+## ADENDA H-02 — Aislamiento integral entre cuentas (misma spec, 2026-11-29)
+
+Autorización humana individual sobre el MISMO PR #37; sin merge, sin rama/PR nuevo.
+
+| Fase | Task | Descripción | Verificación |
+|---|---|---|---|
+| PH1 | D21-T59 | RED: prueba determinista del recorrido A → logout → B → fallo; ningún observable de B contiene A | Test falla en baseline (4 casos) |
+| PH2 | D21-T60 | Guard de identidad en `ProfileRepositoryImpl` y `PreferenceRepositoryImpl` (userId, nunca token); `clearProfileState`/`clearPreferenceState` en el contrato interno | Tests GREEN + regresión tardía/logout |
+| PH3 | D21-T61 | Invalidación central en `AppContainer.observePushSession()` y en `LocalUserDataPurgerImpl.purge()` | Tests de transición, suspensión y purga |
+| PH4 | D21-T62 | Auditoría dirigida de estados por cuenta y corrección de defectos demostrados de la misma familia | Reporte H-02 + matriz |
+| PH5 | D21-T63 | Trivy remoto en modo lectura, evidencia CI, matrices, gates, commit/push (sin merge) | 845 tests, lint, assemble, androidTest, release, CI SUCCESS |
+
 ## Reglas de ejecución
 
 - Un solo ciclo de implementación; máximo 2 correcciones si hay inconsistencia (AGENTS §2).
