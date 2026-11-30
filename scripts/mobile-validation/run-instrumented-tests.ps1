@@ -22,6 +22,7 @@ try {
     if ($env:ANDROID_SERIAL -ne $device.Serial) {
         throw 'ANDROID_SERIAL no coincide con el dispositivo autorizado.'
     }
+    $startedUtc = (Get-Date).ToUniversalTime()
     $executionError = $null
     try {
         Invoke-Gradle -Tasks @('connectedDebugAndroidTest')
@@ -31,16 +32,29 @@ try {
         $result = 'TEST_EXECUTION_FAILED'
     }
 
-    # Evidencia REAL incluso si fallan tests: se parsea el resumen HTML de Gradle.
-    $summaryPath = Join-Path (Get-RepoRoot) 'app\build\reports\androidTests\connected\debug\index.html'
-    $tests = $null; $failures = $null
-    if (Test-Path -LiteralPath $summaryPath) {
-        $html = Get-Content -LiteralPath $summaryPath -Raw
-        $text = $html -replace '<[^>]+>', ' ' -replace '\s+', ' '
-        if ($text -match '(\d+)\s+tests\s+(\d+)\s+failures') {
-            $tests = [int]$Matches[1]
-            $failures = [int]$Matches[2]
+    # Evidencia REAL incluso si fallan tests. Se lee el XML de instrumentation
+    # (fuente canonica) y se exige que su timestamp sea de ESTA ejecucion:
+    # un XML antiguo NUNCA certifica una corrida nueva.
+    $tests = $null; $failures = $null; $skipped = $null; $xmlFresh = $false
+    $xmlPath = Get-ChildItem -LiteralPath (Join-Path (Get-RepoRoot) 'app\build\outputs\androidTest-results\connected\debug') `
+        -Filter 'TEST-*.xml' -File -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($xmlPath) {
+        [xml]$xml = Get-Content -LiteralPath $xmlPath.FullName -Raw
+        $suite = $xml.testsuites
+        if ($null -ne $suite -and $null -ne $suite.timestamp) {
+            $stamp = [datetime]::Parse($suite.timestamp, [cultureinfo]::InvariantCulture,
+                [System.Globalization.DateTimeStyles]::AssumeUniversal -bor [System.Globalization.DateTimeStyles]::AdjustToUniversal)
+            if ($stamp -ge $startedUtc.AddSeconds(-2)) {
+                $tests = [int]$suite.tests
+                $failures = [int]$suite.failures
+                $skipped = [int]$suite.skipped
+                $xmlFresh = $true
+            }
         }
+    }
+    if (-not $xmlFresh) {
+        $result = 'TEST_EXECUTION_FAILED'
+        if (-not $executionError) { $executionError = 'STALE_OR_MISSING_INSTRUMENTATION_XML' }
     }
     Write-Evidence -Name 'androidtest-execution' -Data ([pscustomobject]@{
         commit = Get-CommitUnderTest
@@ -50,6 +64,8 @@ try {
         result = $result
         tests = $tests
         failures = $failures
+        skipped = $skipped
+        xmlFresh = $xmlFresh
         error = $executionError
         collectedAtUtc = (Get-Date).ToUniversalTime().ToString('o')
     })

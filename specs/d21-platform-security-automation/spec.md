@@ -278,3 +278,12 @@ evidencia runtime y documentación. Sin Kotlin, Backend, infra, dependencias,
 estética ni Rulesets. Corrige (1) el desescapado Java Properties de `sdk.dir`
 (`C\:` ? `C:`) en `Resolve-Adb` y (2) la selección explícita por `ANDROID_SERIAL`
 en `Assert-OneDevice`.
+
+## ADENDA — Hotfix final AndroidTest API 37 (2026-11-30)
+
+Autorización humana individual sobre el MISMO PR #37 (HEAD `3783dd2`), sin merge.
+Alcance exclusivo: dependencias de instrumentación (Espresso), scripts de
+automatización y documentación. Sin Kotlin productivo, pantallas, Backend,
+GenAI, ML, ONNX, infra, Rulesets ni Docker. Corrige el
+`NoSuchMethodException: InputManager.getInstance` de Espresso 3.5.1 en Android 17
+usando Espresso 3.7.0 stable (fix oficial documentado).

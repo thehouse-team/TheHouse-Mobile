@@ -113,3 +113,14 @@
 - [x] Consumidores verificados: check-device, build-and-install, run-unit-tests, collect-runtime-evidence.
 - [ ] connectedDebugAndroidTest 10/10 - NO: 8 PASS / 2 FAIL por Espresso 3.5.1 vs API 37 (fuera de alcance, documentado).
 - [ ] Merge de PR #37 - NO AUTORIZADO.
+
+## Hotfix AndroidTest API 37 (2026-11-30)
+
+- [x] Espresso resuelto 3.7.0 stable; fix oficial `getSystemService` documentado.
+- [x] RED preservado: 8/10 con 2 `NoSuchMethodException` en HEAD 3783dd2.
+- [x] GREEN: 2 pruebas targeted PASS; suite 10/10 en tres ejecuciones consecutivas.
+- [x] XML fresco exigido por el script; ningún resultado antiguo certifica una ejecución nueva.
+- [x] `Gradle fallÃ³` corregido a ASCII en `Invoke-Gradle`; PS 15/15 PASS.
+- [x] Lockfile runtime sin cambios (228); Both CI checks verificados en HEAD final.
+- [ ] Certificación en dispositivo físico - PENDIENTE (solo emulador).
+- [ ] Merge de PR #37 - NO AUTORIZADO.

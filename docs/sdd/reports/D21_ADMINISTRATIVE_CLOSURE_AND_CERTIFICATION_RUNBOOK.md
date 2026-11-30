@@ -174,12 +174,13 @@ Get-ChildItem app\build\reports\androidTests\connected\debug -Recurse -File
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\mobile-validation\tests\automation-regression-tests.ps1
 ```
 
-**Resultado real registrado (2026-11-30, emulador `emulator-5554`):**
-`connectedDebugAndroidTest` ejecutó 10 tests con 2 fallos por
-`NoSuchMethodException: android.hardware.input.InputManager.getInstance`
-(Espresso 3.5.1 vs API 37). Causa de entorno/toolchain, no de la app; la corrección
-requeriría cambiar dependencias y no está autorizada en este hotfix. No se declara
-ejecución instrumentada exitosa. Detalle en `D21_MOBILE_AUTOMATION_HOTFIX.md`.
+**Resultado real actualizado (2026-11-30, emulador `emulator-5554`, Android 17):**
+tras actualizar Espresso a 3.7.0 (fix oficial de `getSystemService`),
+`connectedDebugAndroidTest` ejecuta **10/10 PASS, 0 failures, 0 skipped** en tres
+ejecuciones consecutivas; XML verificado como fresco. El resultado RED 8/10 se
+conserva en `evidence/runtime/androidtest-execution-RED-8of10.json`. Detalle en
+`D21_ANDROIDTEST_API37_FIX.md`. Sigue pendiente la certificación en dispositivo
+físico.
 
 **Verificación de seguridad previa:** se revisaron los 6 archivos de
 `app/src/androidTest` y no contienen llamadas Retrofit/OkHttp, repositorios,

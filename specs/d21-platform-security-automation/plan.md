@@ -92,3 +92,12 @@ global; sin mejoras por iniciativa propia; esperar aprobación humana de la vali
 | P34 | D21-T74 | Java Properties unescape y cadena de resolución de ADB segura | 6 pruebas + `check-device.ps1` real |
 | P35 | D21-T75 | Selección por ANDROID_SERIAL, estados y RequirePhysical | 9 pruebas + RED→GREEN |
 | P36 | D21-T76 | Regresión en consumidores, evidencia runtime y documentación | 15/15, 847 unit tests, CI remoto |
+
+## HOTFIX ANDROIDTEST API 37 (misma rama / PR #37)
+
+| Fase | Task | Descripción | Verificación |
+|---|---|---|---|
+| P37 | D21-T77 | Diagnosticar versión declarada/resuelta de Espresso y fix oficial 3.7.0 | dependencyInsight + release notes |
+| P38 | D21-T78 | Actualizar espressoCore a 3.7.0 sin tocar dependencias productivas | Resuelto 3.7.0; lockfile runtime sin cambios (228) |
+| P39 | D21-T79 | RED→GREEN de las 2 pruebas y suite completa 10/10 en dos ejecuciones | XML 10 tests / 0 failures / 0 skipped |
+| P40 | D21-T80 | Endurecer script: XML fresco, conteo real, encoding ASCII, evidencia | 15/15 PowerShell, 3 ejecuciones 10/10 |

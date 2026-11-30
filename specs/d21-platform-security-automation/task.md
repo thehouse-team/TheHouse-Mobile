@@ -106,3 +106,10 @@ sin Backend/GenAI/ML/ONNX/infra, sin Docker, sin costos, sin cambios en Kotlin n
 - [x] D21-T74 - Corregir `Resolve-Adb`: desescapado Java Properties en una pasada, PATH/env/local.properties/LOCALAPPDATA, rutas inválidas sin DriveNotFound
 - [x] D21-T75 - Corregir `Assert-OneDevice`: ANDROID_SERIAL, serial inexistente/offline/unauthorized, RequirePhysical sobre la selección, ANDROID_SERIAL en ámbito Process
 - [x] D21-T76 - Pruebas 15/15 con RED→GREEN, verificación en emulador real, evidencia runtime, documentación, commit/push (sin merge)
+
+## Hotfix final AndroidTest API 37 (2026-11-30)
+
+- [x] D21-T77 - dependencyInsight: Espresso declarado/resuelto 3.5.1, causa NoSuchMethodException en API 37
+- [x] D21-T78 - `espressoCore=3.7.0` en libs.versions.toml; runner transitivo 1.7.0; lockfile productivo intacto
+- [x] D21-T79 - 2 pruebas fallidas → PASS; suite completa 10/10 en 3 ejecuciones; aserciones originales intactas
+- [x] D21-T80 - Script: XML fresco, conteo real, fix encoding `Gradle fallÃ³`, evidencia; 15/15 PS tests

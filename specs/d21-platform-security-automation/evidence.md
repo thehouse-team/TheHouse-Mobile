@@ -662,3 +662,12 @@ individual (SPEC/PLAN/TASK actualizados). Reporte:
 - `collect-runtime-evidence.ps1` EXIT=0, 33 líneas filtradas (`evidence/runtime/runtime-evidence.json`).
 - `run-instrumented-tests.ps1` EJECUTADO: 10 tests, 8 PASS, 2 FAIL (`NoSuchMethodException: InputManager.getInstance`, Espresso 3.5.1/API 37). Evidencia `evidence/runtime/androidtest-execution.json`. NO se afirma éxito.
 - `git diff --check` exit 0. Sin cambios en Kotlin/dependencias/Rulesets.
+
+## Hotfix AndroidTest API 37 (2026-11-30, HEAD inicial 3783dd2)
+
+- dependencyInsight antes: espresso-core 3.5.1 (3.5.0 -> 3.5.1 por conflicto), runner 1.5.2.
+- Fix: `espressoCore=3.7.0`; después: espresso-core 3.7.0, runner transitivo 1.7.0; `app/gradle.lockfile` sin diff, 228 componentes.
+- RED: 10 tests / 2 failures (`InputManager.getInstance`) — `evidence/runtime/androidtest-execution-RED-8of10.json`.
+- Targeted 2/2 PASS (XML `TEST-Medium_Phone(AVD) - 17.xml`, 0 failures, 0 skipped).
+- Suite completa: 10/10 PASS en tres ejecuciones (10:15, 10:18, 10:20 UTC), `xmlFresh=true`.
+- Gates: compileDebugKotlin, testDebugUnitTest 847/0/0, lintDebug, assembleDebug, compile/assemble androidTest, jacoco, diff-check exit 0; PowerShell 15/15 PASS.

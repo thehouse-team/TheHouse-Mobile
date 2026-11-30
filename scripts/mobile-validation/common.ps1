@@ -229,6 +229,8 @@ function Invoke-Gradle {
     Push-Location $repo
     try {
         & .\gradlew.bat @Tasks --no-daemon
-        if ($LASTEXITCODE -ne 0) { throw "Gradle falló: $($Tasks -join ' ')" }
+        # ASCII-only: Windows PowerShell 5.1 can mojibake accented text when
+        # propagated through native stderr ("falló" -> "fallÃ³").
+        if ($LASTEXITCODE -ne 0) { throw "Gradle failed: $($Tasks -join ' ')" }
     } finally { Pop-Location }
 }
