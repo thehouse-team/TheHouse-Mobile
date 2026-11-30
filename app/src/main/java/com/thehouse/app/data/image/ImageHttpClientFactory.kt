@@ -24,9 +24,13 @@ object ImageHttpClientFactory {
         val interceptor = Interceptor { chain ->
             val request = chain.request()
             val url = request.url
-            val isPrivateMedia = url.encodedPath.contains("/media/") &&
-                url.encodedPath.contains("/private")
-            val isApiHost = apiHost != null && url.host.equals(apiHost, ignoreCase = true)
+            val isPrivateMedia = url.encodedPath.matches(Regex(".*/media/[^/]+/private/?")) ||
+                url.encodedPath.matches(Regex(".*/media/[^/]+/private"))
+            val apiUri = runCatching { java.net.URI(apiBaseUrl) }.getOrNull()
+            val isApiHost = apiUri != null &&
+                url.scheme.equals(apiUri.scheme, ignoreCase = true) &&
+                url.host.equals(apiUri.host, ignoreCase = true) &&
+                url.port == apiUri.port
             val newRequest = if (isPrivateMedia && isApiHost) {
                 val token = accessTokenProvider()
                 if (!token.isNullOrBlank() && request.header("Authorization") == null) {

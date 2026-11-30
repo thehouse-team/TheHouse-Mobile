@@ -18,9 +18,12 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import coil3.compose.AsyncImagePainter
+import coil3.request.ImageRequest
+import coil3.request.crossfade
 import com.thehouse.app.BuildConfig
 import com.thehouse.app.data.image.ImageUrlResolver
 import com.thehouse.app.perf.Perf
@@ -48,8 +51,17 @@ fun TheHouseImage(
 
     Box(modifier = modifier, contentAlignment = Alignment.Center) {
         if (resolved != null) {
+            val imageModel = if (resolved.contains("/private")) {
+                ImageRequest.Builder(LocalContext.current)
+                    .data(resolved)
+                    .memoryCachePolicy(coil3.request.CachePolicy.DISABLED)
+                    .diskCachePolicy(coil3.request.CachePolicy.DISABLED)
+                    .build()
+            } else {
+                resolved
+            }
             AsyncImage(
-                model = resolved,
+                model = imageModel,
                 contentDescription = "Foto de $title",
                 contentScale = contentScale,
                 onState = { state ->
