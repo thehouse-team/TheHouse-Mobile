@@ -54,3 +54,16 @@ Todas las tasks están autorizadas por instrucción humana explícita (FASE C, 2
 - [x] D21-T49 — Códigos de error de visitas y efecto del detalle conectado
 - [x] D21-T50 — HTTP MockWebServer + VM tests de visitas arrendador y convenios
 - [x] D21-T51 — Gates, documentación, memoria, commit/push y CI del PR #37 (sin merge)
+
+## Adenda D21 HARDENING FINAL — calidad, seguridad y cobertura (2026-11-29)
+
+Autorización humana individual sobre el MISMO PR #37 (HEAD inicial `52ce349`), sin merge,
+sin rama/PR nuevo, sin Backend/GenAI/ML/ONNX/infra, sin cambios visuales.
+
+- [x] D21-T52 — Auditoría de cobertura JaCoCo por categorías (Domain/Data/UI-Infra) y ranking de clases JVM-testables
+- [x] D21-T53 — Suite de validaciones de dominio (AccessPolicy, filtros, DocumentUploadPolicy, LandlordFlowPolicies, MediaValidation, CoordinateParser, VisitValidator)
+- [x] D21-T54 — Suite de contratos de datos: ModerationErrorParser, PreferencesContract, PushPayload/Resolver, DataErrorMapper
+- [x] D21-T55 — Suite HTTP de sesión: TokenRefresher single-flight, 200/rotación, 401, 403 `account_suspended`, 503, sin secretos
+- [x] D21-T56 — Suite HTTP de SmartMatch: taxonomía 422/4xx/5xx y fix de `checkProfileCompleteness` (missing real)
+- [x] D21-T57 — Suite de ProfileRepository: fallback 503 etiquetado, aislamiento de caché entre cuentas, error de programación no disfrazado
+- [x] D21-T58 — Gates completos (833 tests, lint, assemble, androidTest, JaCoCo, release, diff-check), matriz OWASP, trazabilidad y memoria (sin merge)

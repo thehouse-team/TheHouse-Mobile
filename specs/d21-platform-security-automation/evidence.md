@@ -157,114 +157,114 @@ Conteo real: **645 tests, 0 failures, 0 errors** (baseline preservado).
 
 ---
 
-## HOTFIX D21 ó Regresiones visuales, Publicar mi renta y carga real de fotografÌas (2026-11-27)
+## HOTFIX D21 ÔøΩ Regresiones visuales, Publicar mi renta y carga real de fotografÔøΩas (2026-11-27)
 
-AutorizaciÛn humana individual sobre el MISMO PR #37 (verificado OPEN / MERGEABLE / CI SUCCESS
-antes de tocar cÛdigo), rama `feature/platform-security-automation`, HEAD inicial `a71ada3`.
+AutorizaciÔøΩn humana individual sobre el MISMO PR #37 (verificado OPEN / MERGEABLE / CI SUCCESS
+antes de tocar cÔøΩdigo), rama `feature/platform-security-automation`, HEAD inicial `a71ada3`.
 Sin merge, sin rama/PR nuevo, sin Backend/GenAI/ML/ONNX/infra, sin Nuevo edificio.
 
 ### VISUAL_BASELINE_COMPARISON
-- `git diff 54ece77..735a697` sobre `presentation/home|favorites|chat` = **0 lÌneas**: la estÈtica de `735a697` es BYTE-ID…NTICA a D20.
-- `git diff 735a697..a71ada3` = cambios visuales NO aprobados ˙nicamente en `HomeScreen.kt`, `FavoritesScreen.kt`, `ConversationScreen.kt`.
-- Cambios indirectos revisados: `NotificationsScreen.kt` (iconos NV-20) y `SmartMatchRecommendationCard.kt` (explicaciÛn GenAI) son funcionales D21, NO estÈticos; se preservan.
+- `git diff 54ece77..735a697` sobre `presentation/home|favorites|chat` = **0 lÔøΩneas**: la estÔøΩtica de `735a697` es BYTE-IDÔøΩNTICA a D20.
+- `git diff 735a697..a71ada3` = cambios visuales NO aprobados ÔøΩnicamente en `HomeScreen.kt`, `FavoritesScreen.kt`, `ConversationScreen.kt`.
+- Cambios indirectos revisados: `NotificationsScreen.kt` (iconos NV-20) y `SmartMatchRecommendationCard.kt` (explicaciÔøΩn GenAI) son funcionales D21, NO estÔøΩticos; se preservan.
 
 ### UNAUTHORIZED_VISUAL_CHANGES_FOUND
-- Home: tarjeta CTA nueva y jerarquÌa alterada (24a0686), reubicaciÛn del botÛn con nuevo estilo (a71ada3).
+- Home: tarjeta CTA nueva y jerarquÔøΩa alterada (24a0686), reubicaciÔøΩn del botÔøΩn con nuevo estilo (a71ada3).
 - Favoritos: `titleLarge`, `Alignment.Top`, `spacedBy(md/xs)` en `FavoriteCard` (24a0686 + a71ada3).
-- ConversaciÛn: `labelMedium`, `widthIn(min=96)`, padding vertical extra, alpha 0.85 en hora, `N / 1000`, botÛn enviar relleno (24a0686 + a71ada3).
+- ConversaciÔøΩn: `labelMedium`, `widthIn(min=96)`, padding vertical extra, alpha 0.85 en hora, `N / 1000`, botÔøΩn enviar relleno (24a0686 + a71ada3).
 - NO se declara aprobada la adenda visual.
 
 ### VISUAL_RESTORATION / FAVORITES / CONVERSATION
 - `git checkout 735a697 -- <3 archivos>` (sin reset --hard, sin force push, sin reescribir historial).
-- Favoritos y ConversaciÛn: byte-idÈnticos a `735a697` salvo etiquetas en espaÒol solicitadas en Favoritos.
-- Home: solo 3 bloques frente a `735a697`: (1) tarjeta de Privacidad eliminada ó PASS humano conservado; (2) botÛn original `TheHouseSecondaryButton("Publicar mi renta")` antes de recomendados ó requisito explÌcito; (3) `HomeEffect.OpenLandlord -> onOpenLandlord()` ó fix P0 funcional. Sin cambios de tipografÌa, espaciado, color ni componentes compartidos.
+- Favoritos y ConversaciÔøΩn: byte-idÔøΩnticos a `735a697` salvo etiquetas en espaÔøΩol solicitadas en Favoritos.
+- Home: solo 3 bloques frente a `735a697`: (1) tarjeta de Privacidad eliminada ÔøΩ PASS humano conservado; (2) botÔøΩn original `TheHouseSecondaryButton("Publicar mi renta")` antes de recomendados ÔøΩ requisito explÔøΩcito; (3) `HomeEffect.OpenLandlord -> onOpenLandlord()` ÔøΩ fix P0 funcional. Sin cambios de tipografÔøΩa, espaciado, color ni componentes compartidos.
 
 ### P0 PUBLISH_RENT
-- Causa demostrada: `HomeEvent.PublishClicked -> guard(ProtectedAction.Publish)`; `guard()` solo emite `RequireLogin` para guest y **no emite ning˙n efecto para autenticado**. `onOpenLandlord` estaba cableado en `MainActivity` a `AppRoutes.landlordDashboard.route` pero **nunca era invocado por HomeScreen** (callback desconectado). La ruta sÌ est· registrada. No existÌa condiciÛn de rol que bloqueara al autenticado.
-- Fix: `publishRental()` privado en `HomeViewModel`: guest ? `HomeEffect.RequireLogin`; autenticado ? `HomeEffect.OpenLandlord`; HomeScreen observa el efecto y llama `onOpenLandlord`. El destino existente decide entre alta de perfil y dashboard seg˙n estado real; NO se activa perfil ni se crea edificio. Sin rutas nuevas.
+- Causa demostrada: `HomeEvent.PublishClicked -> guard(ProtectedAction.Publish)`; `guard()` solo emite `RequireLogin` para guest y **no emite ningÔøΩn efecto para autenticado**. `onOpenLandlord` estaba cableado en `MainActivity` a `AppRoutes.landlordDashboard.route` pero **nunca era invocado por HomeScreen** (callback desconectado). La ruta sÔøΩ estÔøΩ registrada. No existÔøΩa condiciÔøΩn de rol que bloqueara al autenticado.
+- Fix: `publishRental()` privado en `HomeViewModel`: guest ? `HomeEffect.RequireLogin`; autenticado ? `HomeEffect.OpenLandlord`; HomeScreen observa el efecto y llama `onOpenLandlord`. El destino existente decide entre alta de perfil y dashboard segÔøΩn estado real; NO se activa perfil ni se crea edificio. Sin rutas nuevas.
 
-### P0 IM¡GENES ó diagnÛstico con evidencia real
+### P0 IMÔøΩGENES ÔøΩ diagnÔøΩstico con evidencia real
 - `GET /api/v1/rooms/search?universityId=6aeecc11...&pageSize=25` productivo: HTTP **200**, `totalItems=15`; 13 habitaciones `[PRUEBA Mobile]` con `thumbnailUrl` presente; 2 DEMO con `thumbnailUrl=null` (placeholder correcto, conservado).
 - Formato real del campo: **URL relativa** `/api/v1/media/{id}?size=thumb`, NO absoluta. Resuelta contra el origen: HTTP **200**, `Content-Type: image/webp`, 1666 bytes. No se imprimen URLs firmadas completas.
-- Causa raÌz demostrada: Coil recibÌa la URL relativa como `String` modelo (sin esquema ni host) ? no podÌa resolverla; adem·s `AppContainer.imageLoader` compartÌa el `OkHttpClient` de Retrofit con `BearerTokenInterceptor` + authenticator ? riesgo de enviar Bearer a dominios externos y refreshes por 401 de imagen.
-- Fix: `ImageUrlResolver` (puro), `ImageHttpClientFactory` (sin interceptor de autorizaciÛn ni authenticator, timeouts acotados), `ImageLoaderFactory` con `OkHttpNetworkFetcherFactory` sobre ese cliente, `AppContainer.resolveImageUrl`. `TheHouseImage` reutiliza el placeholder TheHouse en loading/null/error con estados observables y mide solo el estado terminal. DTOs y mappers ya conservaban `thumbnailUrl` y `photos` (verificado, sin cambios).
-- RoomDetail: galerÌa compacta con foto principal + hasta 3 miniaturas; sin fotos ? placeholder de 96 dp (antes espacio blanco excesivo). Contactar/Agendar visita intactos.
-- Coil 3.4.0 + `coil-network-okhttp` 3.4.0, WebP soportado. Network Security Config: cleartext deshabilitado, TLS intacto. Sin cachÈ obsoleta introducida.
+- Causa raÔøΩz demostrada: Coil recibÔøΩa la URL relativa como `String` modelo (sin esquema ni host) ? no podÔøΩa resolverla; ademÔøΩs `AppContainer.imageLoader` compartÔøΩa el `OkHttpClient` de Retrofit con `BearerTokenInterceptor` + authenticator ? riesgo de enviar Bearer a dominios externos y refreshes por 401 de imagen.
+- Fix: `ImageUrlResolver` (puro), `ImageHttpClientFactory` (sin interceptor de autorizaciÔøΩn ni authenticator, timeouts acotados), `ImageLoaderFactory` con `OkHttpNetworkFetcherFactory` sobre ese cliente, `AppContainer.resolveImageUrl`. `TheHouseImage` reutiliza el placeholder TheHouse en loading/null/error con estados observables y mide solo el estado terminal. DTOs y mappers ya conservaban `thumbnailUrl` y `photos` (verificado, sin cambios).
+- RoomDetail: galerÔøΩa compacta con foto principal + hasta 3 miniaturas; sin fotos ? placeholder de 96 dp (antes espacio blanco excesivo). Contactar/Agendar visita intactos.
+- Coil 3.4.0 + `coil-network-okhttp` 3.4.0, WebP soportado. Network Security Config: cleartext deshabilitado, TLS intacto. Sin cachÔøΩ obsoleta introducida.
 
-### ETIQUETAS EN ESPA—OL
+### ETIQUETAS EN ESPAÔøΩOL
 - `RoomSearchCatalog`: `single?Individual`, `double?Doble`, `shared?Compartido/a`, `house_rooms?Casa con habitaciones`, `rooms_building?Cuartos en edificio`, `full_apartment?Departamento completo`, `women?Solo mujeres`, `men?Solo hombres`, `any?Cualquiera`, `private?Privado`.
-- Aplicado en RoomCard, RoomDetailScreen, FavoritesScreen y SmartMatchRecommendationCard mediante el cat·logo existente. SerializaciÛn y valores enviados al Backend intactos.
+- Aplicado en RoomCard, RoomDetailScreen, FavoritesScreen y SmartMatchRecommendationCard mediante el catÔøΩlogo existente. SerializaciÔøΩn y valores enviados al Backend intactos.
 
-### INFORMACI”N NUEVA DEL BACKEND (reportada por el responsable, NO verificada en producciÛn por Mobile)
-- Firebase Admin: `FIREBASE_SERVICE_ACCOUNT` configurado en producciÛn; push real disponible para pruebas conjuntas con eventos de mensaje, visita y solicitud.
-- GenAI: operativo, escala a cero; primera consulta en frÌo puede devolver template ? calentar y repetir ~30 s despuÈs.
-- NV-20 v1.3.0: PR Backend #106 implementado, 1,401 pruebas aprobadas seg˙n reporte; **pendiente de merge y despliegue ? NO declarar disponible en producciÛn**.
-- ModeraciÛn: Backend procesa fotografÌas al subirlas, m·ximo 4 por habitaciÛn; `landlord1` autorizado para pruebas coordinadas. GAP Mobile: `LandlordApi` ya declara POST/DELETE de fotos, pero no existe flujo de carga/eliminaciÛn en la UI; NO implementado en este hotfix.
-- GeolocalizaciÛn: Backend valida universidades cercanas por coordenadas; endpoint/payload/geocodificaciÛn sin confirmar. **Nuevo edificio NO modificado**.
+### INFORMACIÔøΩN NUEVA DEL BACKEND (reportada por el responsable, NO verificada en producciÔøΩn por Mobile)
+- Firebase Admin: `FIREBASE_SERVICE_ACCOUNT` configurado en producciÔøΩn; push real disponible para pruebas conjuntas con eventos de mensaje, visita y solicitud.
+- GenAI: operativo, escala a cero; primera consulta en frÔøΩo puede devolver template ? calentar y repetir ~30 s despuÔøΩs.
+- NV-20 v1.3.0: PR Backend #106 implementado, 1,401 pruebas aprobadas segÔøΩn reporte; **pendiente de merge y despliegue ? NO declarar disponible en producciÔøΩn**.
+- ModeraciÔøΩn: Backend procesa fotografÔøΩas al subirlas, mÔøΩximo 4 por habitaciÔøΩn; `landlord1` autorizado para pruebas coordinadas. GAP Mobile: `LandlordApi` ya declara POST/DELETE de fotos, pero no existe flujo de carga/eliminaciÔøΩn en la UI; NO implementado en este hotfix.
+- GeolocalizaciÔøΩn: Backend valida universidades cercanas por coordenadas; endpoint/payload/geocodificaciÔøΩn sin confirmar. **Nuevo edificio NO modificado**.
 
 ### GATES DEL HOTFIX (salida real)
 | Comando | Resultado |
 |---|---|
 | `.\gradlew.bat clean compileDebugKotlin --no-daemon` | BUILD SUCCESSFUL |
-| `.\gradlew.bat testDebugUnitTest --no-daemon` | BUILD SUCCESSFUL ó **657 tests, 0 failures, 0 errors** (645 baseline + 12 nuevos) |
+| `.\gradlew.bat testDebugUnitTest --no-daemon` | BUILD SUCCESSFUL ÔøΩ **657 tests, 0 failures, 0 errors** (645 baseline + 12 nuevos) |
 | `.\gradlew.bat lintDebug --no-daemon` | BUILD SUCCESSFUL, 0 errores SARIF |
 | `.\gradlew.bat assembleDebug --no-daemon` | BUILD SUCCESSFUL |
 | `.\gradlew.bat compileDebugAndroidTestKotlin --no-daemon` | BUILD SUCCESSFUL |
 | `.\gradlew.bat assembleDebugAndroidTest --no-daemon` | BUILD SUCCESSFUL |
 | `git diff --check` | exit 0 |
 
-- Pruebas nuevas: `D21PublishNavigationTest` (4) y `D21ImagePipelineTest` (8), incluyendo Retrofit/MockWebServer real para verificar que el cliente de im·genes **no envÌa Authorization** a un dominio externo.
-- HTTP productivo verificado en solo lectura con `Invoke-WebRequest`; sin credenciales, sin tokens, sin exponer contraseÒas.
-- RUNTIME PENDING: renderizado real en dispositivo y validaciÛn visual humana siguen pendientes. Una prueba de deserializaciÛn NO equivale a una fotografÌa renderizada.
+- Pruebas nuevas: `D21PublishNavigationTest` (4) y `D21ImagePipelineTest` (8), incluyendo Retrofit/MockWebServer real para verificar que el cliente de imÔøΩgenes **no envÔøΩa Authorization** a un dominio externo.
+- HTTP productivo verificado en solo lectura con `Invoke-WebRequest`; sin credenciales, sin tokens, sin exponer contraseÔøΩas.
+- RUNTIME PENDING: renderizado real en dispositivo y validaciÔøΩn visual humana siguen pendientes. Una prueba de deserializaciÔøΩn NO equivale a una fotografÔøΩa renderizada.
 
 ---
 
-## D21 ó Hotfix exclusivo de etiquetas en espaÒol (2026-11-27)
+## D21 ÔøΩ Hotfix exclusivo de etiquetas en espaÔøΩol (2026-11-27)
 
-AutorizaciÛn humana individual sobre el MISMO PR #37, rama `feature/platform-security-automation`,
-base `d11c3f18fe28ade4510a95bdb3bcc2cbbab8c6f2`. CongelaciÛn visual total; sin merge.
+AutorizaciÔøΩn humana individual sobre el MISMO PR #37, rama `feature/platform-security-automation`,
+base `d11c3f18fe28ade4510a95bdb3bcc2cbbab8c6f2`. CongelaciÔøΩn visual total; sin merge.
 
-### ValidaciÛn humana
-- **10/11 validaciones runtime APROBADAS.** El usuario confirma que diseÒo anterior, navegaciÛn,
-  fotografÌas, galerÌas, placeholders, Favoritos y Conversaciones funcionan correctamente.
-- ⁄nico FAIL: las caracterÌsticas de los alojamientos todavÌa mostraban cÛdigos en inglÈs.
-- La adenda visual NO se declara aprobada m·s all· de lo ya confirmado por el usuario.
+### ValidaciÔøΩn humana
+- **10/11 validaciones runtime APROBADAS.** El usuario confirma que diseÔøΩo anterior, navegaciÔøΩn,
+  fotografÔøΩas, galerÔøΩas, placeholders, Favoritos y Conversaciones funcionan correctamente.
+- ÔøΩnico FAIL: las caracterÔøΩsticas de los alojamientos todavÔøΩa mostraban cÔøΩdigos en inglÔøΩs.
+- La adenda visual NO se declara aprobada mÔøΩs allÔøΩ de lo ya confirmado por el usuario.
 
 ### TRANSLATION_ROOT_CAUSE
 - El hotfix anterior (`d11c3f1`) tradujo solo `roomType`, `buildingType`, `bathroom` y
-  `allowedTenants` mediante `RoomSearchCatalog`. Quedaron rutas de presentaciÛn que renderizaban
-  cÛdigos del contrato directamente:
+  `allowedTenants` mediante `RoomSearchCatalog`. Quedaron rutas de presentaciÔøΩn que renderizaban
+  cÔøΩdigos del contrato directamente:
   - `RoomCard` (Home/Explore): `room.services` sin mapear.
   - `PropertyCard` (Home/Explore legacy): `property.services` sin mapear.
-  - `ExploreScreen.ServicesChips`: `code.replaceFirstChar` en lugar del cat·logo.
-  - `SmartMatchRecommendationCard`: `readableCode()` solo capitalizaba (`hot_water` ? ´Hot Waterª).
+  - `ExploreScreen.ServicesChips`: `code.replaceFirstChar` en lugar del catÔøΩlogo.
+  - `SmartMatchRecommendationCard`: `readableCode()` solo capitalizaba (`hot_water` ? ÔøΩHot WaterÔøΩ).
   - `RoomDetailScreen`: `building.services`, `furniture` y `minContract` sin mapear.
-- Cat·logo Backend verificado en solo lectura (`ListingRules.cs`): 11 servicios, 8 muebles,
-  3 duraciones de contrato. Sin cambios en DTOs, peticiones, filtros ni lÛgica.
+- CatÔøΩlogo Backend verificado en solo lectura (`ListingRules.cs`): 11 servicios, 8 muebles,
+  3 duraciones de contrato. Sin cambios en DTOs, peticiones, filtros ni lÔøΩgica.
 
-### CorrecciÛn (solo textos visibles)
-- `RoomSearchCatalog`: mapas `SERVICE`, `FURNITURE`, `MIN_CONTRACT`; `shared` ? ´Compartido o Compartidaª.
-- `label()` con fallback seguro: cÛdigo desconocido se devuelve tal cual, sin traducciÛn inventada.
-- Aplicado en Home, Explorar, Smart Match, Detalle del cuarto y Favoritos (Favoritos ya usaba el cat·logo).
-- TÌtulos, descripciones y contenido escrito por usuarios NO traducidos.
-- Sin cambios en DTOs/cÛdigos serializados, HTTP, filtros, VIEWModels, navegaciÛn ni contratos.
+### CorrecciÔøΩn (solo textos visibles)
+- `RoomSearchCatalog`: mapas `SERVICE`, `FURNITURE`, `MIN_CONTRACT`; `shared` ? ÔøΩCompartido o CompartidaÔøΩ.
+- `label()` con fallback seguro: cÔøΩdigo desconocido se devuelve tal cual, sin traducciÔøΩn inventada.
+- Aplicado en Home, Explorar, Smart Match, Detalle del cuarto y Favoritos (Favoritos ya usaba el catÔøΩlogo).
+- TÔøΩtulos, descripciones y contenido escrito por usuarios NO traducidos.
+- Sin cambios en DTOs/cÔøΩdigos serializados, HTTP, filtros, VIEWModels, navegaciÔøΩn ni contratos.
 
-### VerificaciÛn de congelaciÛn
+### VerificaciÔøΩn de congelaciÔøΩn
 - `git diff d11c3f1` revisado bloque por bloque: **solo expresiones de texto**. Cero cambios en
-  modificadores, colores, tipografÌas, tamaÒos, m·rgenes, espaciados, tarjetas, iconos, fotos,
-  galerÌas, placeholders, header, drawer, navegaciÛn, conversaciones ni posiciÛn de botones.
+  modificadores, colores, tipografÔøΩas, tamaÔøΩos, mÔøΩrgenes, espaciados, tarjetas, iconos, fotos,
+  galerÔøΩas, placeholders, header, drawer, navegaciÔøΩn, conversaciones ni posiciÔøΩn de botones.
 
 ### Gates
 | Comando | Resultado |
 |---|---|
 | `.\gradlew.bat compileDebugKotlin --no-daemon` | BUILD SUCCESSFUL |
-| `.\gradlew.bat testDebugUnitTest --no-daemon` | BUILD SUCCESSFUL ó **669 tests, 0 failures, 0 errors** (657 + 12 nuevos) |
+| `.\gradlew.bat testDebugUnitTest --no-daemon` | BUILD SUCCESSFUL ÔøΩ **669 tests, 0 failures, 0 errors** (657 + 12 nuevos) |
 | `.\gradlew.bat lintDebug --no-daemon` | BUILD SUCCESSFUL |
 | `.\gradlew.bat assembleDebug --no-daemon` | BUILD SUCCESSFUL |
 | `git diff --check` | exit 0 |
 
 - Nuevos tests: `D21SpanishLabelsTest` (6) y `D21LabelsWiringTest` (6): 21 combinaciones de
-  servicios, 8 de mobiliario, 3 de contrato, cÛdigos base y fallback desconocido.
+  servicios, 8 de mobiliario, 3 de contrato, cÔøΩdigos base y fallback desconocido.
 
 ---
 
@@ -496,3 +496,53 @@ JaCoCo: 34.84 % l√≠neas (8030/23045), 32.11 % ramas (3029/9434).
 `adb devices` sin dispositivos al inicio de esta adenda; no se ejecut√≥ instalaci√≥n ni navegaci√≥n
 en esta iteraci√≥n. Evidencia de runtime previa (8030f22) preservada: arranque, Home, dashboard
 sin crash; no se declara certificaci√≥n f√≠sica nueva.
+
+---
+
+## ADENDA ‚Äî D21 HARDENING FINAL DE CALIDAD, SEGURIDAD Y COBERTURA (2026-11-29)
+
+Base `52ce349a1a9cfcf0e0aec90399eae7206d630a8a`. MISMO PR #37 (verificado
+OPEN / MERGEABLE), sin merge, sin rama/PR nuevo, sin Backend/GenAI/ML/ONNX/infra,
+sin secretos, sin costos (COST-001 $0), sin mutaciones productivas ni cambios visuales.
+Informe completo: `docs/sdd/reports/D21_FINAL_HARDENING_REPORT.md`.
+
+### Auditor√≠a JaCoCo (real, sin exclusiones)
+- ANTES: l√≠neas 8030/23045 = 34.84 %; ramas 3029/9434 = 32.11 %; 786/0/0.
+- Categor√≠as: Domain 81.8 %, Data 65.2 %, ComposeUI/Infra 20.6 % (12760 l√≠neas no
+  cubiertas). Las metas >50 % l√≠neas y >40 % ramas globales NO son viables con JVM:
+  el 55 % del denominador requiere instrumentaci√≥n (androidTest en dispositivo,
+  RUNTIME_PENDING sin adb). Sin pruebas triviales ni exclusiones artificiales.
+
+### Defecto confirmado y corregido
+- D21-H-01: `SmartMatchRepository.checkProfileCompleteness()` devolv√≠a `missing`
+  hardcodeado en vez del Problem Details real del 422. El test
+  `D21HardeningSmartMatchHttpTest` fall√≥ ANTES y pasa DESPU√âS. Fix aislado en ese archivo.
+
+### Hallazgo documentado (NO corregido)
+- D21-H-02: `ProfileRepositoryImpl` conserva en memoria el perfil de la cuenta A si el
+  `loadProfile()` de la cuenta B falla; el cach√© S√ç est√° aislado por `userScope`.
+  Requiere cambiar el contrato `ProfileRepository` (fuera de alcance sin spec). Riesgo Medio.
+
+### Gates (salida real)
+| Comando | Resultado |
+|---|---|
+| `clean testDebugUnitTest jacocoDebugTestReport` | BUILD SUCCESSFUL ‚Äî 833/0/0 (786 + 47) |
+| `lintDebug` | SUCCESS ‚Äî SARIF LINT_ERRORS=0 |
+| `assembleDebug` | SUCCESS |
+| `compileDebugAndroidTestKotlin` + `assembleDebugAndroidTest` | SUCCESS |
+| `compileReleaseKotlin` + `assembleRelease` | SUCCESS (sin firma; NO publicado) |
+| `git diff --check` | exit 0 |
+
+- DESPU√âS: l√≠neas 8150/23053 = **35.35 %**; ramas 3179/9460 = **33.60 %**.
+  Domain 82.6 %, Data 67.4 %.
+- 5 suites nuevas: D21HardeningValidationTest (17), D21HardeningDataContractTest (10),
+  D21HardeningAuthSessionTest (9), D21HardeningSmartMatchHttpTest (6),
+  D21HardeningProfileRepositoryTest (4). Tokens y datos 100 % sint√©ticos.
+- Firebase: solo API key p√∫blica de cliente en `google-services.json`; sin service
+  account ni private keys; restricci√≥n cloud externa sigue sin verificar (WARN).
+- Trivy: no instalado localmente; workflow remoto HIGH/CRITICAL informativo sin
+  hallazgos confirmados en Mobile. Gate NO endurecido sin evidencia/NV-02 (WARN).
+- OWASP: 14 PASS / 2 WARN / 1 NOT_APPLICABLE (87.5 % aplicable), sin cambios.
+- Release: `optimization.enable=false` ‚Üí R8 desactivado, hist√≥rico IllegalAccessError
+  no aplica; compila sin credenciales privadas; runtime NO certificado sin dispositivo.
+- SIN MERGE. REMOTE_CI: pendiente de verificar tras el push final.
