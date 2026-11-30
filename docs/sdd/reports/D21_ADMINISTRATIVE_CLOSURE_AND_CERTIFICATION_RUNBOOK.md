@@ -254,7 +254,7 @@ productiva autorizada (solo por humano, nunca por el agente).
 | 19 | Finalización | BACKEND | Implementado | Verificar estado final |
 | 20 | Recepción FCM real | FÍSICO + BACKEND | **EXTERNAL_BLOCKER** (secreto de servicio) | Requiere despliegue Backend con service account |
 | 21 | Navegación desde notificación | EMULADOR | Implementado (tipos NV-20) | Verificar `targetKind=room` / `none` |
-| 22 | GPS físico | FÍSICO | PENDING (sin dispositivo) | Verificar «Usar mi ubicación actual» |
+| 22 | GPS físico | FÍSICO | PENDING (sin dispositivo) | Verificar «Usar mi ubicación actual». En emulador: Extended Controls → Location → Single point, lat 19.9185 / lng -99.3645 (Pachuca, dentro de 14..33 y -118.5..-86). El valor por defecto del emulador (37.421998333333, -122.084) está fuera de cobertura y debe mostrar el mensaje específico sin reemplazar coordenadas válidas. |
 | 23 | Aislamiento visual entre cuentas | EMULADOR/FÍSICO | Código corregido (H-02 + epoch) | Verificar logout→login misma cuenta |
 | 24 | GenAI `generatedBy` | BACKEND | `genai` NO certificado | Verificar respuesta real; no afirmar sin evidencia |
 | 25 | NV-20 (6 tipos) | BACKEND | Contrato aplicado, despliegue no confirmado | Verificar despliegue productivo |

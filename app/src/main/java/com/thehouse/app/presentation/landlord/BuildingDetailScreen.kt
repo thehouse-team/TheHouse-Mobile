@@ -88,12 +88,14 @@ fun BuildingDetailDestination(
     ) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
-            val prepared = prepareBuildingPhoto(context, uri)
-            if (prepared == null) {
-                localMessage = "Selecciona una imagen JPEG, PNG o WebP de hasta 5 MB."
-            } else {
-                localMessage = null
-                viewModel.onEvent(BuildingDetailEvent.UploadBuildingPhoto(prepared.first, prepared.second))
+            when (val prepared = prepareBuildingPhoto(context, uri)) {
+                is com.thehouse.app.domain.multimedia.PhotoPreparation.Ready -> {
+                    localMessage = null
+                    viewModel.onEvent(BuildingDetailEvent.UploadBuildingPhoto(prepared.file, prepared.mimeType))
+                }
+                is com.thehouse.app.domain.multimedia.PhotoPreparation.Rejected ->
+                    localMessage = prepared.message
+                com.thehouse.app.domain.multimedia.PhotoPreparation.Cancelled -> Unit
             }
         }
     }
@@ -803,20 +805,17 @@ private fun roomTone(status: RoomStatus): StatusTone = when (status) {
 private const val MAX_BUILDING_PHOTO_BYTES = 5L * 1024L * 1024L
 private val ALLOWED_IMAGE_MIME = setOf("image/jpeg", "image/png", "image/webp")
 
-private suspend fun prepareBuildingPhoto(context: Context, uri: Uri): Pair<File, String>? =
-    withContext(Dispatchers.IO) {
-        val result = MediaInspector.sanitizeImageForUpload(
-            context = context,
-            sourceUri = uri,
-            maxBytes = MAX_BUILDING_PHOTO_BYTES,
-            allowedMimeTypes = ALLOWED_IMAGE_MIME,
-        )
-        when (result) {
-            is com.thehouse.app.data.multimedia.PreparedMedia.Success ->
-                result.sanitizedFile to result.mimeType
-            else -> null
-        }
-    }
+private suspend fun prepareBuildingPhoto(
+    context: Context,
+    uri: Uri,
+): com.thehouse.app.domain.multimedia.PhotoPreparation = withContext(Dispatchers.IO) {
+    MediaInspector.prepareForUpload(
+        context = context,
+        sourceUri = uri,
+        maxBytes = MAX_BUILDING_PHOTO_BYTES,
+        allowedMimeTypes = ALLOWED_IMAGE_MIME,
+    )
+}
 
 /** Resultado de la validación previa de un documento (antes de cualquier petición HTTP). */
 private sealed interface DocumentPreparation {

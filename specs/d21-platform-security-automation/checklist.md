@@ -124,3 +124,16 @@
 - [x] Lockfile runtime sin cambios (228); Both CI checks verificados en HEAD final.
 - [ ] Certificación en dispositivo físico - PENDIENTE (solo emulador).
 - [ ] Merge de PR #37 - NO AUTORIZADO.
+
+## Correcciones de certificación funcional (2026-11-30)
+
+- [x] Selector de fecha con DatePicker; `yyyy-MM-dd` serializado; fecha opcional y limpiable.
+- [x] `2026-13-99` rechazado; PATCH envía null en vez de cadena vacía.
+- [x] GPS fuera de cobertura conserva coordenadas y muestra mensaje específico; sin búsqueda inválida.
+- [x] Respuestas obsoletas de universidad y errores tardíos descartados por generación.
+- [x] Mensajes concretos de rechazo de fotografías; optimización local preservada; temporales limpios.
+- [x] Logs `enter_screen`/`viewmodel_created` en puntos reales; sin evidencia de duplicación HTTP por recomposición.
+- [x] Notificaciones: sin duplicación demostrada; guards/ETag/FCM preservados.
+- [x] Evidencia productiva registrada sin repetir mutaciones.
+- [ ] Carga de fotos y creación de habitaciones certificadas en producción - PENDIENTE (sin evidencia nueva).
+- [ ] Merge de PR #37 - NO AUTORIZADO.

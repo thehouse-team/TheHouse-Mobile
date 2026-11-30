@@ -113,3 +113,11 @@ sin Backend/GenAI/ML/ONNX/infra, sin Docker, sin costos, sin cambios en Kotlin n
 - [x] D21-T78 - `espressoCore=3.7.0` en libs.versions.toml; runner transitivo 1.7.0; lockfile productivo intacto
 - [x] D21-T79 - 2 pruebas fallidas → PASS; suite completa 10/10 en 3 ejecuciones; aserciones originales intactas
 - [x] D21-T80 - Script: XML fresco, conteo real, fix encoding `Gradle fallÃ³`, evidencia; 15/15 PS tests
+
+## Correcciones derivadas de certificación funcional (2026-11-30)
+
+- [x] D21-T81 - DatePicker de `availableFrom`, formato es-MX, ISO contractual, fecha opcional y PATCH null
+- [x] D21-T82 - GPS validado antes de aplicar, mensaje de cobertura, conservación de coordenadas, generaciones GPS y nearby
+- [x] D21-T83 - Mensajes diferenciados de foto (tamaño/formato/lectura/permiso) compartidos edificio y habitación
+- [x] D21-T84 - `enter_screen` en LaunchedEffect(Unit), `viewmodel_created` en factory; sin duplicación HTTP demostrada
+- [x] D21-T85 - 11 tests nuevos, 858 JVM, 10/10 AndroidTest, 15/15 PS, 5/5 SCA, 228 componentes, documentación y CI

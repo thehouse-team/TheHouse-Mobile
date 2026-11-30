@@ -265,6 +265,10 @@ class BuildingFormViewModel(
     private var nearbyJob: Job? = null
     private var pendingLocationRequest = false
     private var manualUniversitySelected = false
+    // D21 corrección funcional: generaciones separadas para descartar respuestas
+    // asíncronas obsoletas (GPS y búsqueda de universidades).
+    private var locationGeneration = 0
+    private var nearbyGeneration = 0
 
     init {
         onEvent(BuildingFormEvent.Load)
@@ -295,6 +299,7 @@ class BuildingFormViewModel(
             }
             is BuildingFormEvent.UniversityChanged -> {
                 manualUniversitySelected = true
+                nearbyGeneration++ // invalida respuestas de búsqueda ya en vuelo
                 updateState { it.copy(universityId = event.value) }
             }
             is BuildingFormEvent.TenantsChanged -> updateState { it.copy(allowedTenants = event.value) }
@@ -393,10 +398,12 @@ class BuildingFormViewModel(
 
     private fun requestLocation() {
         pendingLocationRequest = true
+        locationGeneration++
         updateState { it.copy(isLocating = false, locationMessage = null) }
     }
 
     private fun readLocation(fineGranted: Boolean, coarseGranted: Boolean) {
+        val generation = locationGeneration
         updateState { it.copy(isLocating = true, locationMessage = "Obteniendo ubicación…") }
         launch {
             val result = try {
@@ -406,10 +413,27 @@ class BuildingFormViewModel(
             } catch (unexpected: Exception) {
                 LocationResult.Unavailable
             }
+            if (generation != locationGeneration) return@launch
             when (result) {
                 is LocationResult.Success -> {
                     val latValue = result.location.lat
                     val lngValue = result.location.lng
+                    // El proveedor solo valida -90..90/-180..180. Antes de escribir
+                    // en el formulario se aplican los límites contractuales (14..33,
+                    // -118.5..-86). Una ubicación fuera de México NO debe reemplazar
+                    // coordenadas válidas ya capturadas ni disparar búsqueda.
+                    if (CoordinateParser.latitudeOrNull(latValue.toString()) == null ||
+                        CoordinateParser.longitudeOrNull(lngValue.toString()) == null
+                    ) {
+                        updateState {
+                            it.copy(
+                                isLocating = false,
+                                locationMessage = "Ubicación fuera de la cobertura (México: latitud 14 a 33, longitud -118.5 a -86). " +
+                                    "Se conservan tus coordenadas anteriores; puedes escribirlas manualmente.",
+                            )
+                        }
+                        return@launch
+                    }
                     val approximate = !fineGranted && (result.location.accuracyMeters ?: 0f) > 100f
                     updateState {
                         it.copy(
@@ -476,16 +500,19 @@ class BuildingFormViewModel(
     }
 
     private suspend fun performNearbySearch(lat: Double, lng: Double) {
+        val generation = ++nearbyGeneration
         updateState { it.copy(nearbySearching = true, nearbyError = null) }
         searchNearbyUniversities(lat, lng).fold(
             onSuccess = { items ->
                 updateState { current ->
-                    val stillValid = CoordinateParser.latitudeOrNull(current.lat) == lat &&
+                    val stillValid = generation == nearbyGeneration &&
+                        CoordinateParser.latitudeOrNull(current.lat) == lat &&
                         CoordinateParser.longitudeOrNull(current.lng) == lng
-                    if (!stillValid) return@updateState current.copy(nearbySearching = false)
+                    if (!stillValid) return@updateState current
                     val currentId = current.universityId
-                    val keepManual = manualUniversitySelected && currentId.isNotBlank() &&
-                        items.any { it.id == currentId }
+                    // Una selección manual consciente se conserva aunque la lista
+                    // nueva no la incluya; nunca la overwrite una respuesta tardía.
+                    val keepManual = manualUniversitySelected && currentId.isNotBlank()
                     // Una búsqueda con resultados vacíos NO debe borrar una selección
                     // válida: antes `firstOrNull()?.id.orEmpty()` la dejaba en blanco.
                     val resolved = when {
@@ -506,8 +533,9 @@ class BuildingFormViewModel(
                 }
             },
             onFailure = {
-                updateState {
-                    it.copy(
+                updateState { current ->
+                    if (generation != nearbyGeneration) return@updateState current
+                    current.copy(
                         nearbySearching = false,
                         nearbyError = "No se pudieron buscar universidades cercanas. Revisa las coordenadas o usa el catálogo.",
                     )

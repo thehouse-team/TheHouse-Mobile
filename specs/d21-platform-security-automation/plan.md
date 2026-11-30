@@ -101,3 +101,13 @@ global; sin mejoras por iniciativa propia; esperar aprobación humana de la vali
 | P38 | D21-T78 | Actualizar espressoCore a 3.7.0 sin tocar dependencias productivas | Resuelto 3.7.0; lockfile runtime sin cambios (228) |
 | P39 | D21-T79 | RED→GREEN de las 2 pruebas y suite completa 10/10 en dos ejecuciones | XML 10 tests / 0 failures / 0 skipped |
 | P40 | D21-T80 | Endurecer script: XML fresco, conteo real, encoding ASCII, evidencia | 15/15 PowerShell, 3 ejecuciones 10/10 |
+
+## CORRECCIONES DE CERTIFICACIÓN FUNCIONAL (misma rama / PR #37)
+
+| Fase | Task | Descripción | Verificación |
+|---|---|---|---|
+| P41 | D21-T81 | Selector de fecha RoomForm + validación real y PATCH null | 4 tests RoomAvailabilityDate |
+| P42 | D21-T82 | GPS fuera de rango y generación de lectura; respuestas obsoletas de universidad | 3 tests D21RuntimeFeedbackForm |
+| P43 | D21-T83 | Mensajes concretos de fotografías reutilizados por edificio/habitación | 4 tests PhotoPreparationMessages |
+| P44 | D21-T84 | Logging Smart Match: entrada una vez, creación en factory | Sin duplicación HTTP por recomposición |
+| P45 | D21-T85 | Gates, evidencia productiva conservada, memoria y CI (sin merge) | 858 JVM, 10/10 AndroidTest, CI SUCCESS |

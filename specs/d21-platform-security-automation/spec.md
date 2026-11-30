@@ -287,3 +287,11 @@ automatización y documentación. Sin Kotlin productivo, pantallas, Backend,
 GenAI, ML, ONNX, infra, Rulesets ni Docker. Corrige el
 `NoSuchMethodException: InputManager.getInstance` de Espresso 3.5.1 en Android 17
 usando Espresso 3.7.0 stable (fix oficial documentado).
+
+## ADENDA — Correcciones derivadas de certificación funcional (2026-11-30)
+
+Autorización humana individual sobre el MISMO PR #37 (HEAD `291ab9b`), sin merge.
+Alcance: selector de fecha de habitaciones y serialización contractual, GPS fuera
+de cobertura y respuestas obsoletas de universidad, mensajes concretos de
+fotografías y logging de Smart Match. Sin Backend/GenAI/ML/ONNX/infra, sin
+Rulesets, sin estética global, sin costos ni mutaciones productivas.

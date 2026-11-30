@@ -2,6 +2,7 @@ package com.thehouse.app.presentation.landlord
 
 import com.thehouse.app.domain.error.LandlordErrorCode
 import com.thehouse.app.domain.error.LandlordException
+import com.thehouse.app.domain.landlord.RoomAvailabilityDate
 import com.thehouse.app.domain.model.BathroomType
 import com.thehouse.app.domain.model.Furniture
 import com.thehouse.app.domain.model.MediaItem
@@ -58,14 +59,13 @@ data class RoomFormUiState(
         ?.let { if (it in 500..50000) null else "Entre 500 y 50 000 MXN." } ?: "Entre 500 y 50 000 MXN."
     val sizeError: String? = sizeM2.toIntOrNull()
         ?.let { if (it in 4..200) null else "Entre 4 y 200 m²." } ?: "Entre 4 y 200 m²."
-    // El contrato declara availableFrom nullable (RoomBaseDto / RoomBase.AvailableFrom).
-    // Si se deja vacío el cuarto queda en `setup` hasta completarse; no es un error.
-    val availableFromError: String? = if (availableFrom.isBlank() ||
-        availableFrom.matches(Regex("^\\d{4}-\\d{2}-\\d{2}$"))
-    ) {
+    // El contrato declara availableFrom nullable y Backend valida con
+    // TryParseExact("yyyy-MM-dd"). La regex anterior aceptaba fechas imposibles
+    // (p. ej. 2026-13-99); ahora se valida el calendario real sin inventar rangos.
+    val availableFromError: String? = if (RoomAvailabilityDate.isValid(availableFrom)) {
         null
     } else {
-        "Fecha YYYY-MM-DD."
+        "Selecciona una fecha válida (ej. 5 de enero de 2027)."
     }
     /** Backend: UpdateRoomRequest.Number es int? en 1..9999 (RoomService.UpdateAsync). */
     val numberError: String? = if (!isEdit || number.isBlank()) {
@@ -283,7 +283,8 @@ class RoomFormViewModel(
                         type = current.type,
                         bathroom = current.bathroom,
                         furniture = current.furniture.toList(),
-                        availableFrom = current.availableFrom,
+                        // Backend: DateOnly? — un campo vacío se envía como null, nunca "".
+                        availableFrom = RoomAvailabilityDate.toContract(current.availableFrom),
                         minContract = current.minContract,
                     ),
                 )
@@ -298,7 +299,7 @@ class RoomFormViewModel(
                         type = current.type,
                         bathroom = current.bathroom,
                         furniture = current.furniture.toList(),
-                        availableFrom = current.availableFrom.takeIf { it.isNotBlank() },
+                        availableFrom = RoomAvailabilityDate.toContract(current.availableFrom),
                         minContract = current.minContract,
                     ),
                 )

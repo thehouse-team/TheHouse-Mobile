@@ -671,3 +671,10 @@ individual (SPEC/PLAN/TASK actualizados). Reporte:
 - Targeted 2/2 PASS (XML `TEST-Medium_Phone(AVD) - 17.xml`, 0 failures, 0 skipped).
 - Suite completa: 10/10 PASS en tres ejecuciones (10:15, 10:18, 10:20 UTC), `xmlFresh=true`.
 - Gates: compileDebugKotlin, testDebugUnitTest 847/0/0, lintDebug, assembleDebug, compile/assemble androidTest, jacoco, diff-check exit 0; PowerShell 15/15 PASS.
+
+## Correcciones de certificación funcional (2026-11-30, HEAD inicial 291ab9b)
+
+- Backend auditado solo lectura: `ListingRules.Date` = `TryParseExact("yyyy-MM-dd")`; `MaximumPhotoBytes=5*1024*1024`.
+- RED: regex anterior aceptaba `2026-13-99`; GPS emulador (37.421998333333,-122.084) sobrescribía coordenadas; mensaje único de foto.
+- GREEN: 858/0/0 JVM (847 + 11 nuevos), 10/10 AndroidTest en `emulator-5554` con `xmlFresh=true`, 15/15 PowerShell, 5/5 SCA, lockfile 228 componentes sin diff, lint/assemble/androidTest/jacoco/diff-check SUCCESS.
+- Evidencia productiva conservada (sin repetir): visitas/requests/agreements 200, recomendaciones 200 count=20, explicaciones 200, favorite DELETE 204, mensaje 201, read 204, visita 201 (id 6b0d58f4...), solicitud 201 (ids documentados), GETs 200, 409 + recuperación.

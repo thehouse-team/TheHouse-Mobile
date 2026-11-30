@@ -89,6 +89,31 @@ object MediaInspector {
      * en caché de app para no propagar EXIF GPS/metadatos innecesarios (best-effort).
      * No realiza upload ni moderación remota.
      */
+    /**
+     * D21 corrección funcional: traduce cada fallo de preparación a un mensaje
+     * concreto reutilizable para fotos de edificio y habitación. No toca
+     * documentos oficiales (usan validación de firma separada).
+     */
+    suspend fun prepareForUpload(
+        context: Context,
+        sourceUri: Uri,
+        maxBytes: Long,
+        allowedMimeTypes: Set<String>,
+    ): com.thehouse.app.domain.multimedia.PhotoPreparation =
+        when (val prepared = sanitizeImageForUpload(context, sourceUri, maxBytes, allowedMimeTypes)) {
+            is PreparedMedia.Success -> com.thehouse.app.domain.multimedia.PhotoPreparation.Ready(
+                file = prepared.sanitizedFile,
+                mimeType = prepared.mimeType,
+            )
+            is PreparedMedia.Failure -> com.thehouse.app.domain.multimedia.PhotoPreparation.Rejected(
+                message = com.thehouse.app.domain.multimedia.PhotoPreparationMessages.forFailure(
+                    prepared.validationError,
+                    prepared.reason,
+                )
+            )
+            PreparedMedia.Cancelled -> com.thehouse.app.domain.multimedia.PhotoPreparation.Cancelled
+        }
+
     suspend fun sanitizeImageForUpload(
         context: Context,
         sourceUri: Uri,

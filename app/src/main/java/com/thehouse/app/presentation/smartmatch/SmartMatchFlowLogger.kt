@@ -76,10 +76,18 @@ object SmartMatchFlowLogger {
     fun viewModelCreated() = emit("viewmodel_created")
 }
 
-/** Helper invocado desde el Composable sin lógica de negocio. */
+/**
+ * Helper invocado desde el Composable sin lógica de negocio.
+ * D21 corrección: ANTES emitía también `viewmodel_created` desde la composición,
+ * por lo que cada recomposición simulaba una creación de ViewModel. Ahora solo
+ * registra la entrada real a la pantalla; la creación se registra en la factory.
+ */
 internal object SmartMatchScreenExitLogger {
     fun logEnter() {
         SmartMatchFlowLogger.screenEnter()
+    }
+
+    fun logViewModelCreated() {
         SmartMatchFlowLogger.viewModelCreated()
     }
 }
