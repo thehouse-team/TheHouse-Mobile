@@ -343,6 +343,36 @@ class LandlordRepositoryIntegrationTest {
     }
 
     @Test
+    fun `generate rooms reconciles after processing failure without repeating post`() = runTest {
+        server.enqueue(
+            MockResponse.Builder()
+                .code(201)
+                .addHeader("Content-Type", "application/json")
+                .body("""{"items":"invalid"}""")
+                .build(),
+        )
+        server.enqueue(
+            jsonResponse(
+                200,
+                """{"items":[$roomJson],"page":1,"pageSize":50,"totalItems":1,"totalPages":1}""",
+            ),
+        )
+        val page = repository.generateRooms(
+            buildingId = "b1",
+            floors = 1,
+            roomsPerFloor = listOf(1),
+            base = com.thehouse.app.domain.model.RoomBase(),
+        ).getOrThrow()
+        assertEquals(1, page.items.size)
+        val first = server.takeRequest()
+        assertEquals("POST", first.method)
+        assertTrue(first.url.encodedPath.contains("/rooms/generate"))
+        val second = server.takeRequest()
+        assertEquals("GET", second.method)
+        assertTrue(second.url.encodedPath.contains("/rooms"))
+    }
+
+    @Test
     fun `generate rooms exact backend 201 with photos null and nullable fields`() = runTest {
         server.enqueue(
             jsonResponse(
