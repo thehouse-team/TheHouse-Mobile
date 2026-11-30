@@ -343,6 +343,28 @@ class LandlordRepositoryIntegrationTest {
     }
 
     @Test
+    fun `generate rooms exact backend 201 with photos null and nullable fields`() = runTest {
+        server.enqueue(
+            jsonResponse(
+                201,
+                """{"items":[{"id":"r2","buildingId":"b1","number":101,"floor":1,"price":null,"currency":"MXN","sizeM2":null,"type":null,"bathroom":null,"furniture":["bed","desk"],"availableFrom":null,"minContract":null,"status":"setup","version":1,"createdAt":"2026-12-01T00:00:00+00:00","updatedAt":"2026-12-01T00:00:00+00:00","photos":null}]}""",
+            ),
+        )
+        val page = repository.generateRooms(
+            buildingId = "b1",
+            floors = 1,
+            roomsPerFloor = listOf(1),
+            base = com.thehouse.app.domain.model.RoomBase(),
+        ).getOrThrow()
+        assertEquals(1, page.items.size)
+        val room = page.items.first()
+        assertEquals("r2", room.id)
+        assertEquals(1, room.version)
+        assertEquals(com.thehouse.app.domain.model.RoomStatus.SETUP, room.status)
+        assertTrue(room.photos.isEmpty())
+    }
+
+    @Test
     fun `room update sends version in body`() = runTest {
         server.enqueue(jsonResponse(200, roomJson))
         val room = repository.updateRoom(

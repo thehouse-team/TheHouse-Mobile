@@ -55,7 +55,7 @@ sealed interface NotificationsEvent : UiEvent {
 }
 
 sealed interface NotificationsEffect : UiEffect {
-    data class NavigateToTarget(val target: NotificationTarget) : NotificationsEffect
+    data class NavigateToTarget(val target: NotificationTarget, val type: String = "") : NotificationsEffect
     data class TargetUnavailable(val message: String) : NotificationsEffect
 }
 
@@ -245,7 +245,7 @@ class NotificationsViewModel(
         if (target == null) {
             sendEffect(NotificationsEffect.TargetUnavailable("Esta notificación no tiene un destino disponible."))
         } else {
-            sendEffect(NotificationsEffect.NavigateToTarget(target))
+            sendEffect(NotificationsEffect.NavigateToTarget(target, notification.type))
         }
     }
 

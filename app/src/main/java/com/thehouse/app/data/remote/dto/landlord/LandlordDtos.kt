@@ -140,14 +140,14 @@ data class RoomDto(
     val sizeM2: Double? = null,
     val type: String? = null,
     val bathroom: String? = null,
-    val furniture: List<String> = emptyList(),
+    val furniture: List<String>? = null,
     val availableFrom: String? = null,
     val minContract: String? = null,
     val status: String = "setup",
     val version: Int = 1,
     val createdAt: String? = null,
     val updatedAt: String? = null,
-    val photos: List<MediaItemDto> = emptyList(),
+    val photos: List<MediaItemDto>? = null,
 )
 
 /**

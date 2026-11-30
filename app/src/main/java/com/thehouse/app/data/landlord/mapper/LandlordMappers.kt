@@ -110,14 +110,14 @@ fun RoomDto.toDomain(): Room = Room(
     sizeM2 = sizeM2?.let { kotlin.math.round(it).toInt() } ?: 0,
     type = RoomType.fromApi(type.orEmpty()),
     bathroom = BathroomType.fromApi(bathroom.orEmpty()),
-    furniture = furniture.mapNotNull(Furniture::fromApi),
+    furniture = furniture?.mapNotNull(Furniture::fromApi) ?: emptyList(),
     availableFrom = availableFrom.orEmpty(),
     minContract = MinContract.fromApi(minContract.orEmpty()),
     status = RoomStatus.fromApi(status),
     version = version,
     createdAt = createdAt,
     updatedAt = updatedAt,
-    photos = photos.map { it.toDomain() },
+    photos = photos?.map { it.toDomain() } ?: emptyList(),
 )
 
 fun BuildingDocumentDto.toDomain(): BuildingDocument = BuildingDocument(
