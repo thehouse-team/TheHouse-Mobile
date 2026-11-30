@@ -15,6 +15,12 @@ enum class VisitErrorCode {
     OUTSIDE_HOURS,
     NOT_QUARTER_HOUR,
     VISIT_IN_PAST,
+    /** 409: transición no permitida por el estado real de la visita. */
+    VISIT_STATE,
+    /** 422: moderación rechazó el mensaje de la visita. */
+    CONTENT_REJECTED,
+    /** 503: moderación no disponible; operación reintentable. */
+    MODERATION_UNAVAILABLE,
     UNKNOWN;
 
     companion object {
@@ -29,6 +35,9 @@ enum class VisitErrorCode {
             "outside_hours" -> OUTSIDE_HOURS
             "not_quarter_hour" -> NOT_QUARTER_HOUR
             "visit_in_past" -> VISIT_IN_PAST
+            "visit_state" -> VISIT_STATE
+            "content_rejected" -> CONTENT_REJECTED
+            "moderation_unavailable" -> MODERATION_UNAVAILABLE
             else -> UNKNOWN
         }
     }

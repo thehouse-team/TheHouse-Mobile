@@ -51,6 +51,11 @@ object AppRoutes {
         override val route: String = "visitas"
     }
 
+    /** Calendario y administración de visitas recibidas (arrendador). */
+    val landlordVisits: AppRoute = object : AppRoute {
+        override val route: String = "visitas_arrendador"
+    }
+
     /** D9: solicitudes del estudiante. */
     val requests: AppRoute = object : AppRoute {
         override val route: String = "solicitudes"

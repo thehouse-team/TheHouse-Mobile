@@ -16,4 +16,7 @@ interface PreferenceRepository {
      * real usa el DataStore existente (OfflineCacheStore), sin endpoint 401.
      */
     suspend fun restoreLocalOrNull(): Preference? = null
+
+    /** D21 H-02: invalida el estado en memoria al cambiar de identidad. */
+    fun clearPreferenceState() {}
 }

@@ -126,7 +126,8 @@ class HomeGuestNavigationTest {
         val vm2 = HomeViewModel(LogoutUseCase(repo), sessionState = anonymous)
         vm2.onEvent(HomeEvent.PublishClicked)
         advanceUntilIdle()
-        assertTrue(vm2.effects.first() is HomeEffect.RequireLogin)
+        // Publicar recuerda el destino del arrendador tras el login.
+        assertTrue(vm2.effects.first() is HomeEffect.RequireLoginForPublish)
     }
 
     @Test

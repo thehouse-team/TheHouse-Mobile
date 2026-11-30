@@ -13,7 +13,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.PrivacyTip
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material3.CircularProgressIndicator
@@ -67,6 +66,8 @@ fun HomeScreen(
     displayName: String,
     onLoggedOut: () -> Unit,
     onRequireLogin: () -> Unit,
+    /** Publicar como invitado: navega a login recordando el destino del arrendador. */
+    onRequireLoginForPublish: () -> Unit = onRequireLogin,
     onNavigateToExplore: () -> Unit,
     onNavigateToSmartMatch: () -> Unit = {},
     onPropertyClick: (String) -> Unit,
@@ -91,13 +92,16 @@ fun HomeScreen(
     val viewModel: HomeViewModel = viewModel(factory = factory)
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var showUniversityPicker by remember { mutableStateOf(false) }
+    var message by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(Unit) {
         viewModel.effects.collect { effect ->
             when (effect) {
                 HomeEffect.LoggedOut -> onLoggedOut()
                 HomeEffect.RequireLogin -> onRequireLogin()
-                is HomeEffect.Message -> Unit
+                HomeEffect.RequireLoginForPublish -> onRequireLoginForPublish()
+                HomeEffect.OpenLandlord -> onOpenLandlord()
+                is HomeEffect.Message -> message = effect.text
             }
         }
     }
@@ -148,6 +152,10 @@ fun HomeScreen(
                 )
             }
 
+            message?.let {
+                com.thehouse.app.presentation.components.InlineMessage(text = it)
+            }
+
             TheHouseSearchBar(
                 hint = "Busca rentas por título o ciudad",
                 onClick = onNavigateToExplore,
@@ -165,6 +173,11 @@ fun HomeScreen(
             )
 
             SmartMatchPromo(onClick = onNavigateToSmartMatch)
+
+            TheHouseSecondaryButton(
+                text = "Publicar mi renta",
+                onClick = { viewModel.onEvent(HomeEvent.PublishClicked) },
+            )
 
             SectionHeader(
                 title = "Recomendados para ti",
@@ -223,26 +236,6 @@ fun HomeScreen(
                 }
             }
 
-            TheHouseSecondaryButton(
-                text = "Publicar mi renta",
-                onClick = { viewModel.onEvent(HomeEvent.PublishClicked) },
-            )
-
-            TheHouseCard(onClick = onOpenPrivacy) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(Spacing.md),
-                ) {
-                    ActionIcon(Icons.Outlined.PrivacyTip)
-                    Text(
-                        text = "Privacidad",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-            }
         }
     }
 }

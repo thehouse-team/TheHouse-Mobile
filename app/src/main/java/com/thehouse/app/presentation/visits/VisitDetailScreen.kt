@@ -34,6 +34,7 @@ import java.time.format.DateTimeFormatter
 @Composable
 fun VisitDetailScreen(
     state: VisitDetailUiState,
+    message: String? = null,
     onBack: () -> Unit,
     onRetry: () -> Unit,
     onCancel: () -> Unit,
@@ -52,6 +53,7 @@ fun VisitDetailScreen(
                 .padding(horizontal = Spacing.xl, vertical = Spacing.lg),
             verticalArrangement = Arrangement.spacedBy(Spacing.lg),
         ) {
+            message?.let { com.thehouse.app.presentation.components.InlineMessage(text = it) }
             when {
                 state.isLoading -> LoadingView(
                     message = "Cargando visita…",
@@ -78,10 +80,10 @@ fun VisitDetailScreen(
                                     modifier = Modifier.weight(1f),
                                 )
                                 StatusChip(
-                                    label = if (visit.status == VisitStatus.CANCELLED) {
-                                        "Cancelada"
-                                    } else {
-                                        "Solicitada"
+                                    label = when (visit.status) {
+                                        VisitStatus.CANCELLED -> "Cancelada"
+                                        VisitStatus.CONFIRMED -> "Confirmada"
+                                        else -> "Solicitada"
                                     },
                                     tone = if (visit.status == VisitStatus.CANCELLED) {
                                         StatusTone.Neutral
@@ -135,7 +137,10 @@ fun VisitDetailScreen(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
-                            if (visit.status == VisitStatus.REQUESTED) {
+                            // Backend: Visit.Cancel permite Requested y Confirmed antes del horario.
+                            if (com.thehouse.app.domain.landlord.LandlordFlowPolicies
+                                .canCancelVisit(visit.status)
+                            ) {
                                 TheHouseSecondaryButton(
                                     text = if (state.isCancelling) "Cancelando…" else "Cancelar visita",
                                     onClick = onCancel,

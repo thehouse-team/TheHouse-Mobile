@@ -43,8 +43,10 @@ fun SmartMatchScreen(
     val state by vm.uiState.collectAsStateWithLifecycle()
     val missingFields by vm.profileMissing.collectAsStateWithLifecycle()
 
-    SmartMatchScreenExitLogger.logEnter()
+    // D21 corrección: la entrada se registra una sola vez por entrada real a la
+    // pantalla, no en cada recomposición (antes se emitía en el cuerpo composable).
     LaunchedEffect(Unit) {
+        SmartMatchScreenExitLogger.logEnter()
         vm.load()
         vm.observeConnectivity()
     }
@@ -176,6 +178,7 @@ fun SmartMatchScreen(
                                 // D20: toggle real vía ViewModel (PUT/DELETE con roomId).
                                 onFavoriteClick = { vm.onFavoriteClick(result.roomId) },
                                 onContactClick = { onContactClick(result.roomId) },
+                                onLoadExplanation = { vm.loadExplanation(result.roomId) },
                             )
                         }
                     }

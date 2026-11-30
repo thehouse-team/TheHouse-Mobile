@@ -18,12 +18,16 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.thehouse.app.domain.model.DashboardSummary
@@ -55,10 +59,23 @@ fun LandlordDashboardDestination(
     onCreateBuilding: () -> Unit,
     onBuildingClick: (String) -> Unit,
     onOpenLandlordRequests: () -> Unit,
+    onOpenLandlordVisits: () -> Unit,
     onActivated: () -> Unit,
 ) {
     val dashboardVm: LandlordDashboardViewModel = viewModel(factory = factory)
     val dashboardState by dashboardVm.uiState.collectAsStateWithLifecycle()
+    val firstResume = remember { mutableStateOf(true) }
+
+    // Toda mutación del flujo (crear/editar edificio o cuarto, activar perfil) se
+    // refleja al volver al dashboard sin refresh manual ni reinicio de la app.
+    // El init del ViewModel ya cargó una vez, por eso se omite el primer ON_RESUME.
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        if (firstResume.value) {
+            firstResume.value = false
+        } else {
+            dashboardVm.onEvent(LandlordDashboardEvent.Load)
+        }
+    }
 
     if (dashboardState.notLandlord) {
         val profileVm: LandlordProfileViewModel = viewModel(
@@ -68,7 +85,13 @@ fun LandlordDashboardDestination(
         val profileState by profileVm.uiState.collectAsStateWithLifecycle()
         LaunchedEffect(Unit) {
             profileVm.effects.collect { effect ->
-                if (effect is LandlordProfileEffect.Activated) onActivated()
+                if (effect is LandlordProfileEffect.Activated) {
+                    // La navegación con launchSingleTop al mismo destino es un no-op:
+                    // recargar el dashboard aquí garantiza que el perfil recién creado
+                    // se refleje sin reiniciar la app ni depender del Back stack.
+                    dashboardVm.onEvent(LandlordDashboardEvent.Load)
+                    onActivated()
+                }
             }
         }
         LandlordProfileScreen(
@@ -83,6 +106,7 @@ fun LandlordDashboardDestination(
             onCreateBuilding = onCreateBuilding,
             onBuildingClick = onBuildingClick,
             onOpenLandlordRequests = onOpenLandlordRequests,
+            onOpenLandlordVisits = onOpenLandlordVisits,
             onRetry = { dashboardVm.onEvent(LandlordDashboardEvent.Retry) },
         )
     }
@@ -95,6 +119,7 @@ fun LandlordDashboardScreen(
     onCreateBuilding: () -> Unit,
     onBuildingClick: (String) -> Unit,
     onOpenLandlordRequests: () -> Unit,
+    onOpenLandlordVisits: () -> Unit,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -132,8 +157,14 @@ fun LandlordDashboardScreen(
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(Spacing.lg),
                 ) {
-                    if (state.roomStats.isNotEmpty()) {
-                        Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                    when {
+                        state.roomStatsUnavailable -> InlineMessage(
+                            text = "Las estadísticas no están disponibles ahora. Intenta recargar.",
+                            tone = StatusTone.Warning,
+                        )
+                        state.roomStats.isNotEmpty() -> Column(
+                            verticalArrangement = Arrangement.spacedBy(Spacing.sm),
+                        ) {
                             SectionHeader(
                                 title = "Estadísticas por cuarto",
                                 subtitle = "Rendimiento de tus espacios",
@@ -205,10 +236,30 @@ fun LandlordDashboardScreen(
                                 }
                             }
                             item {
-                                TheHouseSecondaryButton(
-                                    text = "Solicitudes recibidas",
-                                    onClick = onOpenLandlordRequests,
-                                )
+                                Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                                    // Backend permite hasta 20 edificios por arrendador
+                                    // (ListingRules.MaximumBuildingsPerLandlord = 20).
+                                    // La acción debe seguir visible aunque ya exista al menos uno.
+                                    val canCreate = com.thehouse.app.domain.landlord.LandlordFlowPolicies
+                                        .canCreateAnotherBuilding(state.buildingCount)
+                                    TheHousePrimaryButton(
+                                        text = if (canCreate) {
+                                            "Nuevo edificio"
+                                        } else {
+                                            "Límite de 20 edificios alcanzado"
+                                        },
+                                        onClick = onCreateBuilding,
+                                        enabled = canCreate,
+                                    )
+                                    TheHouseSecondaryButton(
+                                        text = "Visitas recibidas",
+                                        onClick = onOpenLandlordVisits,
+                                    )
+                                    TheHouseSecondaryButton(
+                                        text = "Solicitudes recibidas",
+                                        onClick = onOpenLandlordRequests,
+                                    )
+                                }
                             }
                         }
                     }
@@ -253,7 +304,8 @@ private fun SummaryGrid(
             )
             SummaryTile(
                 label = "Ocupación",
-                value = "${summary.occupancyPercent.toString().trimEnd('0', '.')}%",
+                value = com.thehouse.app.domain.landlord.LandlordFlowPolicies
+                    .occupancyLabel(summary.rooms, summary.occupancyPercent),
                 modifier = Modifier.weight(1f),
             )
         }

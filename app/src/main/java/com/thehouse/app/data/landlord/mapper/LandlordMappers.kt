@@ -105,14 +105,14 @@ fun RoomDto.toDomain(): Room = Room(
     buildingId = buildingId,
     number = number,
     floor = floor,
-    price = price,
+    price = price ?: 0,
     currency = currency,
-    sizeM2 = sizeM2,
-    type = RoomType.fromApi(type),
-    bathroom = BathroomType.fromApi(bathroom),
+    sizeM2 = sizeM2?.let { kotlin.math.round(it).toInt() } ?: 0,
+    type = RoomType.fromApi(type.orEmpty()),
+    bathroom = BathroomType.fromApi(bathroom.orEmpty()),
     furniture = furniture.mapNotNull(Furniture::fromApi),
-    availableFrom = availableFrom,
-    minContract = MinContract.fromApi(minContract),
+    availableFrom = availableFrom.orEmpty(),
+    minContract = MinContract.fromApi(minContract.orEmpty()),
     status = RoomStatus.fromApi(status),
     version = version,
     createdAt = createdAt,
@@ -121,19 +121,18 @@ fun RoomDto.toDomain(): Room = Room(
 )
 
 fun BuildingDocumentDto.toDomain(): BuildingDocument = BuildingDocument(
-    type = type,
+    type = kind.orEmpty(),
     id = id,
-    fileName = fileName,
-    status = status,
-    createdAt = createdAt,
+    contentType = contentType,
+    bytes = bytes,
+    uploadedAt = uploadedAt,
 )
 
 fun BuildingDocumentsResponseDto.toDomain(): BuildingDocuments {
-    val list = items.map { it.toDomain() }
-    val ineDoc = ine?.toDomain() ?: list.firstOrNull { it.type.equals("ine", ignoreCase = true) }
-    val proofDoc = propertyProof?.toDomain() ?: list.firstOrNull {
-        it.type.equals("property_proof", ignoreCase = true)
-    }
+    // `kind` es el discriminador real del contrato (ine | property_proof).
+    val list = items.filter { it.kind != null }.map { it.toDomain() }
+    val ineDoc = list.firstOrNull { it.type.equals("ine", ignoreCase = true) }
+    val proofDoc = list.firstOrNull { it.type.equals("property_proof", ignoreCase = true) }
     return BuildingDocuments(ine = ineDoc, propertyProof = proofDoc, raw = list)
 }
 

@@ -16,6 +16,12 @@ object VisitErrorMessages {
         VisitErrorCode.NOT_QUARTER_HOUR -> "Selecciona intervalos de 15 minutos."
         VisitErrorCode.VISIT_IN_PAST -> "No puedes cancelar una visita pasada."
         VisitErrorCode.IDEMPOTENCY_KEY_REUSED -> "La solicitud cambió. Intenta enviarla de nuevo."
+        VisitErrorCode.VISIT_STATE ->
+            "La visita ya no admite esta acción. Actualiza el listado e intenta de nuevo."
+        VisitErrorCode.CONTENT_REJECTED ->
+            "El mensaje no cumple las reglas de la comunidad. Revísalo y vuelve a intentarlo."
+        VisitErrorCode.MODERATION_UNAVAILABLE ->
+            "No pudimos revisar el mensaje en este momento. Intenta de nuevo en unos segundos."
         VisitErrorCode.UNKNOWN -> when (domainError) {
             DomainError.Network -> "No hay conexión. Verifica tu red e intenta de nuevo."
             DomainError.Timeout -> "La conexión tardó demasiado. Intenta de nuevo."

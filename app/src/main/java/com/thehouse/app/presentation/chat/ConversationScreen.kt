@@ -57,6 +57,9 @@ fun ConversationDestination(
     // El polling vive mientras la pantalla está activa; se detiene al salir.
     LaunchedEffect(viewModel) {
         viewModel.onEvent(ConversationEvent.Load)
+        // El deep link informa si la conversación está cerrada; sin esto el
+        // composer seguía habilitado hasta que el Backend rechazaba el envío.
+        if (initialClosed) viewModel.onEvent(ConversationEvent.MarkClosed(true))
     }
     DisposableEffect(viewModel) {
         onDispose { viewModel.onEvent(ConversationEvent.StopPolling) }

@@ -16,7 +16,7 @@ import com.thehouse.app.preferences.flow.PreferencesFlowLogger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
 import retrofit2.HttpException
 import java.io.IOException
 import java.net.SocketTimeoutException
@@ -33,22 +33,45 @@ import java.net.SocketTimeoutException
 class PreferenceRepositoryImpl(
     private val api: PreferencesApi,
     private val cache: OfflineCacheStore? = null,
+    /** D21 adenda H-02: generación de sesión; default no-op para fakes. Antes de `currentUserId` por el trailing lambda. */
+    private val sessionEpoch: () -> Long = { 0L },
     private val currentUserId: () -> String? = { null },
 ) : PreferenceRepository {
 
     private val _preferenceState = MutableStateFlow<Preference?>(null)
-    override val preferenceState: Flow<Preference?> = _preferenceState.asStateFlow()
+    override val preferenceState: Flow<Preference?> = _preferenceState.map { preference ->
+        if (preference != null && stateOwner == currentUserId() && stateEpoch == sessionEpoch()) preference else null
+    }
+
+    /** D21 H-02: dueño del estado en memoria (userId de la sesión, nunca un token). */
+    @Volatile
+    private var stateOwner: String? = null
+
+    /** D21 adenda: generación de sesión del estado publicado (distinta de userId). */
+    @Volatile
+    private var stateEpoch: Long = -1L
+
+    override fun clearPreferenceState() {
+        stateOwner = currentUserId()
+        stateEpoch = sessionEpoch()
+        _preferenceState.value = null
+    }
 
     override suspend fun loadPreferences() {
         val userId = currentUserId()
+        val epoch = sessionEpoch()
         val cacheKey = userId?.let { OfflineCacheStore.Keys.preferences(it) }
+        if (userId != stateOwner) clearPreferenceState()
         PreferencesFlowLogger.loadStart()
         try {
             PreferencesFlowLogger.requestStart()
             val dto = api.getPreferences()
             val pref = dto.toDomainDisplay()
-            _preferenceState.value = pref
-            writeCache(cacheKey, pref, userId)
+            if (currentUserId() == userId && sessionEpoch() == epoch) {
+                stateEpoch = epoch
+                _preferenceState.value = pref
+            }
+            if (currentUserId() == userId && sessionEpoch() == epoch) writeCache(cacheKey, pref, userId)
             PreferencesFlowLogger.requestSuccess()
             PreferencesFlowLogger.state(if (isEmpty(pref)) "Empty" else "Content")
         } catch (cancelled: CancellationException) {
@@ -57,7 +80,8 @@ class PreferenceRepositoryImpl(
             reportException(throwable, "load")
             if (isAvailabilityFailure(throwable)) {
                 val cached = cacheKey?.let { cache?.get(it, PreferencesSnapshot.serializer()) }?.payload?.toDomain()
-                if (cached != null) {
+                if (cached != null && currentUserId() == userId && sessionEpoch() == epoch) {
+                    stateEpoch = epoch
                     _preferenceState.value = cached
                     PreferencesFlowLogger.state(if (isEmpty(cached)) "Empty" else "Content")
                     return
@@ -73,10 +97,21 @@ class PreferenceRepositoryImpl(
      * si no, restaura el snapshot guest del DataStore. 0 HTTP.
      */
     override suspend fun restoreLocalOrNull(): Preference? {
-        _preferenceState.value?.let { return it }
+        // D21 H-02: el estado en memoria solo se reutiliza si pertenece a la
+        // identidad actual. Tras logout (`currentUserId()==null`) NO se devuelve.
+        val existing = _preferenceState.value
+        if (existing != null && stateOwner == currentUserId()) return existing
+        val userId = currentUserId()
+        if (userId != null) {
+            // El snapshot guest es local y no está ligado a una cuenta: usarlo
+            // aquí devolvería preferencias de A a la cuenta B.
+            return null
+        }
         val cached = cache?.get(OfflineCacheStore.Keys.GUEST_PREFERENCES, PreferencesSnapshot.serializer())
             ?.payload?.toDomain()
         if (cached != null) {
+            stateOwner = null
+            stateEpoch = sessionEpoch()
             _preferenceState.value = cached
             PreferencesFlowLogger.state(if (isEmpty(cached)) "Empty" else "Content")
         }
@@ -85,7 +120,9 @@ class PreferenceRepositoryImpl(
 
     override suspend fun savePreferences(preference: Preference) {
         val userId = currentUserId()
+        val epoch = sessionEpoch()
         val cacheKey = userId?.let { OfflineCacheStore.Keys.preferences(it) }
+        if (userId != stateOwner) clearPreferenceState()
         PreferencesFlowLogger.requestStart()
         try {
             val body: PreferencesPatchBody = with(com.thehouse.app.data.remote.dto.preferences.PreferencesContract) {
@@ -96,8 +133,11 @@ class PreferenceRepositoryImpl(
             }
             val response = api.putPreferences(body)
             val saved = response.toDomainDisplay()
-            _preferenceState.value = saved
-            writeCache(cacheKey, saved, userId)
+            if (currentUserId() == userId && sessionEpoch() == epoch) {
+                stateEpoch = epoch
+                _preferenceState.value = saved
+            }
+            if (currentUserId() == userId && sessionEpoch() == epoch) writeCache(cacheKey, saved, userId)
             PreferencesFlowLogger.requestSuccess()
             PreferencesFlowLogger.state(if (isEmpty(saved)) "Empty" else "Content")
         } catch (cancelled: CancellationException) {
@@ -110,9 +150,9 @@ class PreferenceRepositoryImpl(
 
     private suspend fun writeCache(cacheKey: String?, pref: Preference, userId: String?) {
         val store = cache ?: return
-        // D16 guest: toda preferencia guardada queda también en la clave guest
-        // del MISMO DataStore, para que Anonymous pueda leerla sin endpoint 401.
-        store.put(OfflineCacheStore.Keys.GUEST_PREFERENCES, PreferencesSnapshot.from(pref), PreferencesSnapshot.serializer())
+        // D21 H-02: la clave GUEST_PREFERENCES es compartida por todo el
+        // proceso; escribir preferencias autenticadas allí filtraba datos de A
+        // a Anonymous/B. Solo se escribe la clave con scope del usuario activo.
         if (cacheKey != null && userId != null) {
             store.put(cacheKey, PreferencesSnapshot.from(pref), PreferencesSnapshot.serializer(), userScope = userId)
         }

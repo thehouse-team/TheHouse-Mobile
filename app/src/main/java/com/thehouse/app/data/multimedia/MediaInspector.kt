@@ -68,6 +68,34 @@ object MediaInspector {
         }.getOrNull()
     }
 
+    /** Prefijo y tamaño real con lectura ACOTADA (no carga la imagen completa en memoria). */
+    private fun readPrefixAndBoundedSize(
+        context: Context,
+        uri: Uri,
+        limitBytes: Long,
+    ): Triple<ByteArray, Long, Boolean>? = runCatching {
+        var prefix = ByteArray(0)
+        var count = 0L
+        var exceeded = false
+        context.contentResolver.openInputStream(uri)?.use { input ->
+            val buffer = ByteArray(8192)
+            while (true) {
+                val read = input.read(buffer)
+                if (read <= 0) break
+                count += read
+                if (prefix.size < 12) {
+                    val needed = 12 - prefix.size
+                    prefix += buffer.copyOfRange(0, minOf(needed, read))
+                }
+                if (count > limitBytes) {
+                    exceeded = true
+                    break
+                }
+            }
+        } ?: return null
+        Triple(prefix, count, exceeded)
+    }.getOrNull()
+
     suspend fun validateImageUri(
         context: Context,
         uri: Uri,
@@ -75,20 +103,72 @@ object MediaInspector {
         allowedMimeTypes: Set<String> = MediaValidation.DEFAULT_ALLOWED_IMAGE_MIME_TYPES,
     ): MediaValidationResult = withContext(Dispatchers.IO) {
         val metadata = queryMetadata(context, uri)
+        // La firma de bytes manda: el MIME declarado puede ser null o genérico.
+        val inspected = readPrefixAndBoundedSize(context, uri, maxBytes)
             ?: return@withContext MediaValidationResult.Invalid(MediaValidationError.Unreadable)
-        MediaValidation.validateImage(
-            mimeType = metadata.mimeType,
-            sizeBytes = metadata.sizeBytes,
+        val (prefix, realSize, exceeded) = inspected
+        val detected = com.thehouse.app.domain.multimedia.MediaSignature.detect(prefix)
+        if (detected == null) {
+            return@withContext MediaValidationResult.Invalid(MediaValidationError.UnsupportedMimeType(
+                metadata?.mimeType ?: "unknown"
+            ))
+        }
+        if (exceeded || (metadata?.sizeBytes ?: realSize) > maxBytes) {
+            return@withContext MediaValidationResult.Invalid(MediaValidationError.FileTooLarge(realSize, maxBytes))
+        }
+        if (realSize <= 0L) {
+            return@withContext MediaValidationResult.Invalid(MediaValidationError.EmptyFile)
+        }
+        MediaValidation.validateImageWithSignature(
+            detectedMimeType = detected,
+            sizeBytes = metadata?.sizeBytes ?: realSize,
             maxBytes = maxBytes,
             allowedMimeTypes = allowedMimeTypes,
         )
     }
 
     /**
-     * Prepara imagen para upload futuro: valida, corrige orientación y recompone a JPEG
-     * en caché de app para no propagar EXIF GPS/metadatos innecesarios (best-effort).
-     * No realiza upload ni moderación remota.
+     * D21 corrección funcional: traduce cada fallo de preparación a un mensaje
+     * concreto reutilizable para fotos de edificio y habitación. No toca
+     * documentos oficiales (usan validación de firma separada).
      */
+    suspend fun prepareForUpload(
+        context: Context,
+        sourceUri: Uri,
+        maxBytes: Long,
+        allowedMimeTypes: Set<String>,
+    ): com.thehouse.app.domain.multimedia.PhotoPreparation =
+        when (val prepared = sanitizeImageForUpload(context, sourceUri, maxBytes, allowedMimeTypes)) {
+            is PreparedMedia.Success -> com.thehouse.app.domain.multimedia.PhotoPreparation.Ready(
+                file = prepared.sanitizedFile,
+                mimeType = prepared.mimeType,
+            )
+            is PreparedMedia.Failure -> com.thehouse.app.domain.multimedia.PhotoPreparation.Rejected(
+                message = com.thehouse.app.domain.multimedia.PhotoPreparationMessages.forFailure(
+                    prepared.validationError,
+                    prepared.reason,
+                )
+            )
+            PreparedMedia.Cancelled -> com.thehouse.app.domain.multimedia.PhotoPreparation.Cancelled
+        }
+
+    /** Lectura ÚNICA y acotada: evita depender de que la URI pueda abrirse varias veces. */
+    private fun readBoundedBytes(context: Context, uri: Uri, limitBytes: Long): ByteArray? = runCatching {
+        val output = java.io.ByteArrayOutputStream()
+        val buffer = ByteArray(8192)
+        var count = 0L
+        context.contentResolver.openInputStream(uri)?.use { input ->
+            while (true) {
+                val read = input.read(buffer)
+                if (read <= 0) break
+                count += read
+                if (count > limitBytes) return null
+                output.write(buffer, 0, read)
+            }
+        } ?: return null
+        output.toByteArray()
+    }.getOrNull()
+
     suspend fun sanitizeImageForUpload(
         context: Context,
         sourceUri: Uri,
@@ -97,22 +177,24 @@ object MediaInspector {
         maxDimension: Int = 2048,
         jpegQuality: Int = 85,
     ): PreparedMedia = withContext(Dispatchers.IO) {
-        val validation = validateImageUri(context, sourceUri, maxBytes, allowedMimeTypes)
-        val valid = when (validation) {
-            is MediaValidationResult.Valid -> validation
-            is MediaValidationResult.Invalid -> return@withContext PreparedMedia.Failure(
-                reason = "Validación local fallida",
-                validationError = validation.error,
-            )
+        val bytes = readBoundedBytes(context, sourceUri, maxBytes)
+            ?: return@withContext PreparedMedia.Failure("stream_unavailable_or_too_large", MediaValidationError.Unreadable)
+        if (bytes.isEmpty()) {
+            return@withContext PreparedMedia.Failure("empty_stream", MediaValidationError.EmptyFile)
+        }
+        val detected = com.thehouse.app.domain.multimedia.MediaSignature.detect(bytes.copyOfRange(0, minOf(12, bytes.size)))
+            ?: return@withContext PreparedMedia.Failure("signature_invalid", MediaValidationError.UnsupportedMimeType("unknown"))
+        if (detected !in allowedMimeTypes) {
+            return@withContext PreparedMedia.Failure("mime_not_allowed", MediaValidationError.UnsupportedMimeType(detected))
+        }
+        if (bytes.size.toLong() > maxBytes) {
+            return@withContext PreparedMedia.Failure("too_large", MediaValidationError.FileTooLarge(bytes.size.toLong(), maxBytes))
         }
 
-        val resolver = context.contentResolver
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        resolver.openInputStream(sourceUri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
-            ?: return@withContext PreparedMedia.Failure("No se pudo leer el archivo", MediaValidationError.Unreadable)
-
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
-            return@withContext PreparedMedia.Failure("Archivo de imagen vacío o corrupto", MediaValidationError.EmptyFile)
+            return@withContext PreparedMedia.Failure("decode_bounds_failed", MediaValidationError.Unreadable)
         }
 
         val sample = calculateInSampleSize(bounds.outWidth, bounds.outHeight, maxDimension, maxDimension)
@@ -120,10 +202,10 @@ object MediaInspector {
             inSampleSize = sample
             inPreferredConfig = Bitmap.Config.ARGB_8888
         }
-        val decoded = resolver.openInputStream(sourceUri)?.use { BitmapFactory.decodeStream(it, null, decodeOptions) }
-            ?: return@withContext PreparedMedia.Failure("No se pudo decodificar la imagen", MediaValidationError.Unreadable)
+        val decoded = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, decodeOptions)
+            ?: return@withContext PreparedMedia.Failure("decode_failed", MediaValidationError.Unreadable)
 
-        val rotated = applyExifOrientation(resolver, sourceUri, decoded)
+        val rotated = runCatching { applyExifOrientation(context.contentResolver, sourceUri, decoded) }.getOrElse { decoded }
         val outDir = File(context.cacheDir, "prepared_media").apply { mkdirs() }
         val outFile = File(outDir, "img_${System.currentTimeMillis()}_${sourceUri.hashCode().toUInt()}.jpg")
         FileOutputStream(outFile).use { output ->

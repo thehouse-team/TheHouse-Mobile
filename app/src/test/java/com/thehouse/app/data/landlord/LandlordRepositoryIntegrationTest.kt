@@ -95,6 +95,11 @@ class LandlordRepositoryIntegrationTest {
         }
     """.trimIndent()
 
+    private val photoJson = """
+        {"id":"p1","url":"/api/v1/media/p1","thumbUrl":"/api/v1/media/p1?size=thumb",
+         "width":100,"height":100,"bytes":10,"createdAt":"2026-01-01T00:00:00Z"}
+    """.trimIndent()
+
     private fun problem(code: String, status: Int) =
         """{"type":"about:blank","title":"Conflict","status":$status,"code":"$code"}"""
 
@@ -323,7 +328,7 @@ class LandlordRepositoryIntegrationTest {
             roomsPerFloor = listOf(3, 3),
             base = com.thehouse.app.domain.model.RoomBase(
                 price = 3500,
-                sizeM2 = 12,
+                sizeM2 = 12.0,
                 type = RoomType.SINGLE,
                 bathroom = BathroomType.SHARED,
                 furniture = listOf(com.thehouse.app.domain.model.Furniture.BED),
@@ -461,7 +466,7 @@ class LandlordRepositoryIntegrationTest {
 
     @Test
     fun `upload building photo sends PUT multipart with file field`() = runTest {
-        server.enqueue(jsonResponse(200, buildingJson))
+        server.enqueue(jsonResponse(200, photoJson))
         val file = tempFile("building.jpg")
         val result = repository.uploadBuildingPhoto("b1", file, "image/jpeg")
         assertTrue(result.isSuccess)
@@ -484,7 +489,7 @@ class LandlordRepositoryIntegrationTest {
 
     @Test
     fun `upload room photo sends POST multipart`() = runTest {
-        server.enqueue(jsonResponse(200, roomJson))
+        server.enqueue(jsonResponse(200, photoJson))
         val file = tempFile("room.png")
         val result = repository.uploadRoomPhoto("r1", file, "image/png")
         assertTrue(result.isSuccess)
@@ -522,12 +527,17 @@ class LandlordRepositoryIntegrationTest {
         server.enqueue(
             jsonResponse(
                 200,
-                """{"items":[{"type":"ine","id":"d1","fileName":"ine.pdf"},{"type":"property_proof","id":"d2","fileName":"proof.jpg"}]}""",
+                // Contrato REAL: DocumentResponse { id, kind, contentType, bytes, uploadedAt }.
+                """{"items":[{"id":"d1","kind":"ine","contentType":"application/pdf","bytes":2048,"uploadedAt":"2026-11-28T10:00:00+00:00"},{"id":"d2","kind":"property_proof","contentType":"image/jpeg","bytes":4096,"uploadedAt":"2026-11-28T10:05:00+00:00"}]}""",
             ),
         )
         val docs = repository.getBuildingDocuments("b1").getOrThrow()
         assertEquals("ine", docs.ine?.type)
+        assertEquals("d1", docs.ine?.id)
+        assertEquals("application/pdf", docs.ine?.contentType)
+        assertEquals(2048L, docs.ine?.bytes)
         assertEquals("property_proof", docs.propertyProof?.type)
+        assertEquals(4096L, docs.propertyProof?.bytes)
     }
 
     @Test
@@ -599,3 +609,4 @@ class LandlordRepositoryIntegrationTest {
         assertEquals("documents", publication.steps[5].id)
     }
 }
+

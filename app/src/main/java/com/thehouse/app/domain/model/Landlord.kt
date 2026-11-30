@@ -220,7 +220,8 @@ data class PagedRooms(
 
 data class RoomBase(
     val price: Int? = null,
-    val sizeM2: Int? = null,
+    /** Backend RoomDataRequest.SizeM2 = decimal?; se preservan decimales al enviar. */
+    val sizeM2: Double? = null,
     val type: RoomType? = null,
     val bathroom: BathroomType? = null,
     val furniture: List<Furniture>? = null,
@@ -264,7 +265,7 @@ data class RoomPatch(
     val number: String? = null,
     val floor: Int? = null,
     val price: Int? = null,
-    val sizeM2: Int? = null,
+    val sizeM2: Double? = null,
     val type: RoomType? = null,
     val bathroom: BathroomType? = null,
     val furniture: List<Furniture>? = null,
@@ -287,6 +288,12 @@ data class MediaItem(
 data class BuildingDocument(
     val type: String,
     val id: String? = null,
+    /** MIME real detectado por el Backend (application/pdf, image/jpeg, image/png). */
+    val contentType: String? = null,
+    /** Tamaño exacto en bytes informado por el Backend. */
+    val bytes: Long? = null,
+    /** ISO-8601 devuelto por el Backend; el contenido del documento NUNCA se descarga. */
+    val uploadedAt: String? = null,
     val fileName: String? = null,
     val status: String? = null,
     val createdAt: String? = null,

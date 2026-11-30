@@ -25,10 +25,25 @@ class TheHouseFirebaseMessagingService : FirebaseMessagingService() {
     }
 
     override fun onMessageReceived(message: RemoteMessage) {
-        val data = message.data
-        if (data.isEmpty()) {
+        val rawData = message.data
+        if (rawData.isEmpty()) {
             container.pushLogger.warn("push_empty_payload")
             return
+        }
+
+        // El Backend envía un mensaje HÍBRIDO: `data` lleva identificadores y
+        // destino; título/cuerpo viven en el bloque `notification` de FCM.
+        // Se fusionan SOLO si `data` no los trae, sin inventar contenido y
+        // manteniendo el parser defensivo intacto.
+        val notification = message.notification
+        val data = buildMap {
+            putAll(rawData)
+            if (rawData["title"].isNullOrBlank() && !notification?.title.isNullOrBlank()) {
+                put("title", notification!!.title!!)
+            }
+            if (rawData["body"].isNullOrBlank() && !notification?.body.isNullOrBlank()) {
+                put("body", notification!!.body!!)
+            }
         }
 
         container.applicationScope.launch {

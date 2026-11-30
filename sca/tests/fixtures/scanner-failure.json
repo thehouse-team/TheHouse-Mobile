@@ -1,0 +1,12 @@
+{
+  "Results": [
+    {
+      "Target": "app/gradle.lockfile",
+      "Class": "lang-pkgs",
+      "Type": "gradle.lockfile",
+      "Error": "fixture: scanner failed to download vulnerability database",
+      "Packages": [],
+      "Vulnerabilities": []
+    }
+  ]
+}

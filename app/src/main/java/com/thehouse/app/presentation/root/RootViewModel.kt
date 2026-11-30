@@ -32,6 +32,8 @@ data class RootUiState(
     val isResolving: Boolean = true,
     val targetRoute: String? = null,
     val isLoggingOut: Boolean = false,
+    /** Destino protegido solicitado por un invitado; se consume tras login exitoso. */
+    val pendingAfterLogin: String? = null,
 )
 
 class RootViewModel(
@@ -64,6 +66,18 @@ class RootViewModel(
         viewModelScope.launch {
             sessionFlow.collect { value -> resolve(value) }
         }
+    }
+
+    /** Acción protegida iniciada como invitado: recordar destino tras autenticarse. */
+    fun setPendingAfterLogin(route: String) {
+        mutableState.update { it.copy(pendingAfterLogin = route) }
+    }
+
+    /** Devuelve y limpia el destino pendiente (una sola navegación). */
+    fun consumePendingAfterLogin(): String? {
+        val route = mutableState.value.pendingAfterLogin
+        if (route != null) mutableState.update { it.copy(pendingAfterLogin = null) }
+        return route
     }
 
     /** Llamado por la UI cuando el Backend confirmó la eliminación de cuenta. */

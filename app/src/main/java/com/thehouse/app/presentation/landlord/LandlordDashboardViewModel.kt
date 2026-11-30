@@ -2,6 +2,7 @@ package com.thehouse.app.presentation.landlord
 
 import com.thehouse.app.domain.error.LandlordErrorCode
 import com.thehouse.app.domain.error.LandlordException
+import com.thehouse.app.domain.landlord.LandlordFlowPolicies
 import com.thehouse.app.domain.model.Building
 import com.thehouse.app.domain.model.DashboardSummary
 import com.thehouse.app.domain.model.LandlordRoomStats
@@ -9,8 +10,6 @@ import com.thehouse.app.domain.model.RentalMode
 import com.thehouse.app.domain.usecase.GetLandlordBuildingsUseCase
 import com.thehouse.app.domain.usecase.GetLandlordProfileUseCase
 import com.thehouse.app.domain.usecase.GetLandlordStatsRoomsUseCase
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import com.thehouse.app.presentation.common.BaseViewModel
@@ -24,6 +23,8 @@ data class LandlordDashboardUiState(
     val buildings: List<Building> = emptyList(),
     val summary: DashboardSummary? = null,
     val roomStats: List<LandlordRoomStats> = emptyList(),
+    /** true cuando la consulta de estadísticas falló: nunca se muestra lista vacía ficticia. */
+    val roomStatsUnavailable: Boolean = false,
     val errorCode: LandlordErrorCode? = null,
     val errorMessage: String? = null,
 )
@@ -57,7 +58,17 @@ class LandlordDashboardViewModel(
 
     fun load() {
         updateState {
-            it.copy(isLoading = true, notLandlord = false, errorCode = null, errorMessage = null)
+            // No mostrar datos obsoletos junto al estado de error/carga.
+            it.copy(
+                isLoading = true,
+                notLandlord = false,
+                buildings = emptyList(),
+                roomStats = emptyList(),
+                roomStatsUnavailable = false,
+                summary = null,
+                errorCode = null,
+                errorMessage = null,
+            )
         }
         launch {
             val profile = getProfile()
@@ -84,14 +95,15 @@ class LandlordDashboardViewModel(
 
             buildingsResult.fold(
                 onSuccess = { page ->
-                    val roomStats = roomStatsResult.getOrDefault(emptyList())
+                    val stats = roomStatsResult.getOrNull()
                     updateState {
                         it.copy(
                             isLoading = false,
                             buildingCount = page.totalItems.toInt(),
                             buildings = page.items,
                             summary = page.summary,
-                            roomStats = roomStats,
+                            roomStats = stats.orEmpty(),
+                            roomStatsUnavailable = stats == null,
                         )
                     }
                 },
@@ -101,9 +113,9 @@ class LandlordDashboardViewModel(
     }
 
     private suspend fun loadRoomStats(): Result<List<LandlordRoomStats>> {
-        val today = LocalDate.now()
-        val from = today.minusDays(30).format(DateTimeFormatter.ISO_LOCAL_DATE)
-        val to = today.format(DateTimeFormatter.ISO_LOCAL_DATE)
+        // Backend valida "to" contra la fecha de Ciudad de México, no contra la zona del
+        // dispositivo. Usar LocalDate.now() podía enviar un "to" futuro y provocar 400.
+        val (from, to) = LandlordFlowPolicies.statsRange()
         return getLandlordStatsRooms(from = from, to = to).map { it.items }
     }
 

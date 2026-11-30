@@ -11,12 +11,17 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -36,6 +41,7 @@ import com.thehouse.app.data.multimedia.MediaInspector
 import com.thehouse.app.domain.error.DomainError
 import com.thehouse.app.domain.error.LandlordErrorCode
 import com.thehouse.app.domain.error.LandlordException
+import com.thehouse.app.domain.landlord.RoomAvailabilityDate
 import com.thehouse.app.domain.model.BathroomType
 import com.thehouse.app.domain.model.Furniture
 import com.thehouse.app.domain.model.MinContract
@@ -75,13 +81,22 @@ fun RoomFormDestination(
         contract = ActivityResultContracts.PickVisualMedia(),
     ) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
+        com.thehouse.app.presentation.multimedia.PhotoUploadFlowLogger.selectionReceived()
+        com.thehouse.app.presentation.multimedia.PhotoUploadFlowLogger.preparationStarted()
         scope.launch {
-            val prepared = prepareRoomPhoto(context, uri)
-            if (prepared == null) {
-                localMessage = "Selecciona una imagen JPEG, PNG o WebP de hasta 5 MB."
-            } else {
-                localMessage = null
-                viewModel.onEvent(RoomFormEvent.UploadPhoto(prepared.first, prepared.second))
+            when (val prepared = prepareRoomPhoto(context, uri)) {
+                is com.thehouse.app.domain.multimedia.PhotoPreparation.Ready -> {
+                    com.thehouse.app.presentation.multimedia.PhotoUploadFlowLogger.preparationSuccess(prepared.file.length())
+                    com.thehouse.app.presentation.multimedia.PhotoUploadFlowLogger.formatDetected(prepared.mimeType)
+                    localMessage = null
+                    com.thehouse.app.presentation.multimedia.PhotoUploadFlowLogger.uploadStarted()
+                    viewModel.onEvent(RoomFormEvent.UploadPhoto(prepared.file, prepared.mimeType))
+                }
+                is com.thehouse.app.domain.multimedia.PhotoPreparation.Rejected -> {
+                    com.thehouse.app.presentation.multimedia.PhotoUploadFlowLogger.preparationFailed(prepared.message)
+                    localMessage = prepared.message
+                }
+                com.thehouse.app.domain.multimedia.PhotoPreparation.Cancelled -> Unit
             }
         }
     }
@@ -114,6 +129,11 @@ fun RoomFormScreen(
     onPickPhoto: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // Estado local de UI (no de negocio): el valor serializado sigue siendo el ISO del VM.
+    var showDatePicker by remember { mutableStateOf(false) }
+    val datePickerState = rememberDatePickerState(
+        initialSelectedDateMillis = RoomAvailabilityDate.toPickerMillis(state.availableFrom),
+    )
     TheHouseScreen(
         title = if (state.isEdit) "Editar cuarto" else "Agregar cuartos",
         subtitle = "Configura precio, tipo y servicios",
@@ -155,8 +175,8 @@ fun RoomFormScreen(
                                     value = state.floors,
                                     onValueChange = { onEvent(RoomFormEvent.FloorsChanged(it)) },
                                     label = "Pisos",
-                                    isError = state.floorsError != null,
-                                    errorMessage = state.floorsError,
+                                    isError = state.submitAttempted && state.floorsError != null,
+                                    errorMessage = if (state.submitAttempted) state.floorsError else null,
                                     modifier = Modifier.weight(1f),
                                 )
                                 TheHouseTextField(
@@ -165,8 +185,8 @@ fun RoomFormScreen(
                                         onEvent(RoomFormEvent.RoomsPerFloorChanged(it))
                                     },
                                     label = "Cuartos por piso",
-                                    isError = state.roomsPerFloorError != null,
-                                    errorMessage = state.roomsPerFloorError,
+                                    isError = state.submitAttempted && state.roomsPerFloorError != null,
+                                    errorMessage = if (state.submitAttempted) state.roomsPerFloorError else null,
                                     modifier = Modifier.weight(1f),
                                 )
                             }
@@ -179,12 +199,16 @@ fun RoomFormScreen(
                                     onValueChange = { onEvent(RoomFormEvent.NumberChanged(it)) },
                                     label = "Número",
                                     modifier = Modifier.weight(1f),
+                                    isError = state.submitAttempted && state.numberError != null,
+                                    errorMessage = if (state.submitAttempted) state.numberError else null,
                                 )
                                 TheHouseTextField(
                                     value = state.floor,
                                     onValueChange = { onEvent(RoomFormEvent.FloorChanged(it)) },
                                     label = "Piso",
                                     modifier = Modifier.weight(1f),
+                                    isError = state.submitAttempted && state.floorError != null,
+                                    errorMessage = if (state.submitAttempted) state.floorError else null,
                                 )
                             }
                         }
@@ -195,15 +219,15 @@ fun RoomFormScreen(
                             value = state.price,
                             onValueChange = { onEvent(RoomFormEvent.PriceChanged(it)) },
                             label = "Renta mensual (MXN)",
-                            isError = state.priceError != null,
-                            errorMessage = state.priceError,
+                            isError = state.submitAttempted && state.priceError != null,
+                            errorMessage = if (state.submitAttempted) state.priceError else null,
                         )
                         TheHouseTextField(
                             value = state.sizeM2,
                             onValueChange = { onEvent(RoomFormEvent.SizeChanged(it)) },
                             label = "Tamaño (m²)",
-                            isError = state.sizeError != null,
-                            errorMessage = state.sizeError,
+                            isError = state.submitAttempted && state.sizeM2Error != null,
+                            errorMessage = if (state.submitAttempted) state.sizeM2Error else null,
                         )
                     }
 
@@ -259,15 +283,72 @@ fun RoomFormScreen(
                     }
 
                     FormSection(title = "Disponibilidad") {
-                        TheHouseTextField(
-                            value = state.availableFrom,
-                            onValueChange = {
-                                onEvent(RoomFormEvent.AvailableFromChanged(it))
-                            },
-                            label = "Disponible desde (YYYY-MM-DD)",
-                            isError = state.availableFromError != null,
-                            errorMessage = state.availableFromError,
+                        Text(
+                            text = "Disponible desde",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSurface,
                         )
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                        ) {
+                            FilledTonalButton(
+                                onClick = { showDatePicker = true },
+                                modifier = Modifier.heightIn(min = 48.dp),
+                            ) {
+                                Text(
+                                    RoomAvailabilityDate.formatForUser(state.availableFrom)
+                                        ?: "Seleccionar fecha"
+                                )
+                            }
+                            TheHouseSecondaryButton(
+                                text = "Limpiar",
+                                onClick = { onEvent(RoomFormEvent.AvailableFromChanged("")) },
+                                enabled = state.availableFrom.isNotBlank(),
+                            )
+                        }
+                        if (state.submitAttempted) {
+                            state.availableFromError?.let { error ->
+                                Text(
+                                    text = error,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.error,
+                                )
+                            }
+                        }
+                        Text(
+                            text = "Opcional: sin fecha el cuarto queda en configuración.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        if (showDatePicker) {
+                            DatePickerDialog(
+                                onDismissRequest = { showDatePicker = false },
+                                confirmButton = {
+                                    FilledTonalButton(
+                                        onClick = {
+                                            datePickerState.selectedDateMillis?.let { millis ->
+                                                onEvent(
+                                                    RoomFormEvent.AvailableFromChanged(
+                                                        RoomAvailabilityDate.fromPickerMillis(millis)
+                                                    )
+                                                )
+                                            }
+                                            showDatePicker = false
+                                        },
+                                        modifier = Modifier.heightIn(min = 48.dp),
+                                    ) { Text("Aceptar") }
+                                },
+                                dismissButton = {
+                                    TheHouseSecondaryButton(
+                                        text = "Cancelar",
+                                        onClick = { showDatePicker = false },
+                                    )
+                                },
+                            ) {
+                                DatePicker(state = datePickerState)
+                            }
+                        }
                         Text(
                             text = "Contrato mínimo",
                             style = MaterialTheme.typography.labelLarge,
@@ -345,9 +426,18 @@ fun RoomFormScreen(
                             else -> "Generar cuartos"
                         },
                         onClick = { onEvent(RoomFormEvent.Submit) },
-                        enabled = !state.isLoading && state.isValid,
+                        // El botón SIEMPRE puede recibir el intento mientras no haya
+                        // operación en curso; el ViewModel bloquea el HTTP inválido.
+                        enabled = !state.isLoading && !state.isSaving,
                         loading = state.isSaving,
                     )
+                    state.validationSummary?.let { summary ->
+                        Text(
+                            text = summary,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
                     if (state.isEdit) {
                         TheHouseSecondaryButton(
                             text = if (state.isSaving) "…" else "Eliminar cuarto",
@@ -405,17 +495,15 @@ private fun contractLabel(contract: MinContract): String = when (contract) {
 private const val MAX_ROOM_PHOTO_BYTES = 5L * 1024L * 1024L
 private val ALLOWED_ROOM_IMAGE_MIME = setOf("image/jpeg", "image/png", "image/webp")
 
-private suspend fun prepareRoomPhoto(context: Context, uri: Uri): Pair<File, String>? =
-    withContext(Dispatchers.IO) {
-        val result = MediaInspector.sanitizeImageForUpload(
-            context = context,
-            sourceUri = uri,
-            maxBytes = MAX_ROOM_PHOTO_BYTES,
-            allowedMimeTypes = ALLOWED_ROOM_IMAGE_MIME,
-        )
-        when (result) {
-            is com.thehouse.app.data.multimedia.PreparedMedia.Success ->
-                result.sanitizedFile to result.mimeType
-            else -> null
-        }
-    }
+private suspend fun prepareRoomPhoto(
+    context: Context,
+    uri: Uri,
+): com.thehouse.app.domain.multimedia.PhotoPreparation = withContext(Dispatchers.IO) {
+    MediaInspector.prepareForUpload(
+        context = context,
+        sourceUri = uri,
+        maxBytes = MAX_ROOM_PHOTO_BYTES,
+        allowedMimeTypes = ALLOWED_ROOM_IMAGE_MIME,
+    )
+}
+

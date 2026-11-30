@@ -1,7 +1,11 @@
+import org.gradle.testing.jacoco.tasks.JacocoReport
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
+    // D21 cierre: herramienta de cobertura existente en el toolchain (sin descargas nuevas).
+    jacoco
 }
 
 // NV-14 Fase B: el plugin oficial de Google solo se aplica cuando el proyecto
@@ -52,6 +56,8 @@ android {
     buildTypes {
         debug {
             buildConfigField("boolean", "ENABLE_HTTP_LOGGING", "true")
+            // D21: instrumentación JVM para cobertura real ( JaCoCo ).
+            enableUnitTestCoverage = true
         }
         release {
             buildConfigField("boolean", "ENABLE_HTTP_LOGGING", "false")
@@ -70,6 +76,21 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+    }
+}
+
+// D21 adenda SCA: activar dependency locking solo en los classpath de runtime
+// de producción. Las configuraciones de test/androidTest/debug-only NO se
+// bloquean: Trivy excluye dependencias de desarrollo por defecto y el gate se
+// aplica al artefacto que realmente se envía al dispositivo.
+// D21 adenda SCA (NV-02/NV-18): Trivy declara soporte oficial para
+// `*gradle.lockfile` (vulnerabilidades + SBOM, sin acceso a Internet, dependencias
+// de desarrollo excluidas por defecto). `libs.versions.toml` NO es un artefacto
+// soportado: escanearlo no cubre dependencias transitivas. Se bloquean las dos
+// configuraciones de runtime de producción para generar un inventario REAL.
+configurations.configureEach {
+    if (name == "releaseRuntimeClasspath" || name == "debugRuntimeClasspath") {
+        resolutionStrategy.activateDependencyLocking()
     }
 }
 
@@ -149,4 +170,60 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
+}
+
+// D21: reporte verificable de cobertura de líneas/ramas/paquetes (JaCoCo).
+// Sin exclusiones artificiales; solo clases generadas por el toolchain.
+tasks.register<JacocoReport>("jacocoDebugTestReport") {
+    dependsOn("testDebugUnitTest")
+    reports {
+        xml.required.set(true)
+        html.required.set(true)
+        csv.required.set(true)
+    }
+    val mainSrc = "$projectDir/src/main/java"
+    sourceDirectories.setFrom(files(mainSrc))
+    // AGP 9.5 ubica las clases Kotlin en built_in_kotlinc (no en tmp/kotlin-classes).
+    val kotlinClassDir = "$buildDir/intermediates/built_in_kotlinc/debug/compileDebugKotlin/classes"
+    val javaClassDir = "$buildDir/intermediates/javac/debug/compileDebugJavaWithJavac/classes"
+    classDirectories.setFrom(files(kotlinClassDir, javaClassDir))
+    executionData.setFrom(fileTree(mapOf(
+        "dir" to buildDir,
+        "includes" to listOf("jacoco/*.exec", "outputs/unit_test_code_coverage/debugUnitTest/*.exec"),
+    )))
+}
+
+// D21 adenda SCA — inventario verificable de dependencias.
+// `gradle.lockfile` es el único artefacto Gradle que Trivy escanea como ecosistema
+// Java (docs oficiales: coverage/language/java). Se genera resolviendo los
+// classpaths de runtime reales, nunca a mano.
+tasks.register("resolveScaDependencies") {
+    group = "security"
+    description = "Resuelve los classpaths de producción para generar gradle.lockfile."
+    notCompatibleWithConfigurationCache("Resuelve configuraciones en tiempo de ejecución.")
+    doLast {
+        configurations.getByName("releaseRuntimeClasspath").resolve()
+        configurations.getByName("debugRuntimeClasspath").resolve()
+    }
+}
+
+tasks.register("verifyDependencyInventory") {
+    group = "security"
+    description = "Falla si no existe un inventario Gradle real y no vacío."
+    notCompatibleWithConfigurationCache("Lee el lockfile del proyecto en tiempo de ejecución.")
+    doLast {
+        val lockFile = file("gradle.lockfile")
+        require(lockFile.exists()) {
+            "SCA_INVENTORY_MISSING: no existe gradle.lockfile. " +
+                "Ejecuta: ./gradlew :app:resolveScaDependencies --write-locks"
+        }
+        val coordinates = lockFile.readLines().filter { line ->
+            line.isNotBlank() && !line.startsWith("#") &&
+                line.contains(":") && !line.startsWith("empty=")
+        }
+        require(coordinates.isNotEmpty()) {
+            "SCA_INVENTORY_EMPTY: gradle.lockfile no contiene coordenadas resueltas."
+        }
+        println("SCA_INVENTORY_OK components=" + coordinates.size)
+    }
 }

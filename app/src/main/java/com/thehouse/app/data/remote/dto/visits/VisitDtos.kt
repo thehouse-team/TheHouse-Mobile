@@ -83,6 +83,64 @@ data class VisitsListResponseDto(
     val totalPages: Int = 0,
 )
 
+/**
+ * Contrato real del calendario del arrendador (`LandlordVisitResponse`).
+ * Explica únicamente nombre/universidad del estudiante: NUNCA teléfono, correo,
+ * dirección ni identificador de usuario (ver `LandlordVisitSecurityTests`).
+ */
+@Serializable
+data class LandlordVisitStudentDto(
+    val name: String? = null,
+    val university: String? = null,
+)
+
+@Serializable
+data class LandlordVisitDto(
+    val id: String,
+    val room: VisitRoomSummaryDto,
+    val scheduledAt: String,
+    val previousScheduledAt: String? = null,
+    val timeZone: String,
+    val status: String,
+    val message: String? = null,
+    val student: LandlordVisitStudentDto? = null,
+    val cancellation: VisitCancellationDto? = null,
+    val createdAt: String? = null,
+    val updatedAt: String? = null,
+    val confirmedAt: String? = null,
+    val cancelledAt: String? = null,
+)
+
+@Serializable
+data class VisitCancellationDto(
+    val by: String? = null,
+    val reason: String? = null,
+    val note: String? = null,
+)
+
+@Serializable
+data class LandlordVisitListDto(
+    val items: List<LandlordVisitDto> = emptyList(),
+    val page: Int = 1,
+    val pageSize: Int = 20,
+    val totalItems: Long = 0,
+    val totalPages: Int = 0,
+)
+
+/** `RescheduleVisitRequest`: scheduledAt obligatorio, nota opcional (max 300). */
+@Serializable
+data class RescheduleVisitRequestDto(
+    val scheduledAt: String,
+    val note: String? = null,
+)
+
+/** `LandlordCancelVisitRequest`: reason ∈ not_available|schedule_conflict|other. */
+@Serializable
+data class LandlordCancelVisitRequestDto(
+    val reason: String? = null,
+    val note: String? = null,
+)
+
 @Serializable
 data class ProblemDetailsDto(
     val type: String? = null,

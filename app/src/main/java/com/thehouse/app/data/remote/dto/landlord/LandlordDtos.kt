@@ -58,6 +58,23 @@ data class MediaItemDto(
     val createdAt: String? = null,
 )
 
+/**
+ * Contrato REAL de respuesta de carga de foto (MediaContracts.cs / MediaEndpoint.cs):
+ * PUT /landlord/buildings/{id}/photo → 200, POST /landlord/rooms/{id}/photos → 201.
+ * Antes se declaraba BuildingDto/RoomDto, por lo que Retrofit no podía
+ * deserializar la respuesta real (aunque el repositorio ignoraba el body).
+ */
+@Serializable
+data class PhotoResponseDto(
+    val id: String,
+    val url: String,
+    val thumbUrl: String,
+    val width: Int? = null,
+    val height: Int? = null,
+    val bytes: Long? = null,
+    val createdAt: String? = null,
+)
+
 @Serializable
 data class BuildingDto(
     val id: String,
@@ -115,37 +132,42 @@ data class BuildingsListResponseDto(
 data class RoomDto(
     val id: String,
     val buildingId: String,
-    val number: String,
-    val floor: Int,
-    val price: Int,
-    val currency: String,
-    val sizeM2: Int,
-    val type: String,
-    val bathroom: String,
-    val furniture: List<String>,
-    val availableFrom: String,
-    val minContract: String,
-    val status: String,
-    val version: Int,
+    @Serializable(with = ApiNumberSerializer::class) val number: String,
+    val floor: Int = 0,
+    val price: Int? = null,
+    val currency: String = "MXN",
+    /** Backend: decimal? con un decimal; se redondea al entero del dominio Mobile. */
+    val sizeM2: Double? = null,
+    val type: String? = null,
+    val bathroom: String? = null,
+    val furniture: List<String> = emptyList(),
+    val availableFrom: String? = null,
+    val minContract: String? = null,
+    val status: String = "setup",
+    val version: Int = 1,
     val createdAt: String? = null,
     val updatedAt: String? = null,
     val photos: List<MediaItemDto> = emptyList(),
 )
 
+/**
+ * Espejo EXACTO de `DocumentResponse` del Backend:
+ * `{ id, kind, contentType, bytes, uploadedAt }`.
+ * El Backend NUNCA envía `type`, `fileName`, `status` ni wrappers `ine`/`propertyProof`.
+ */
 @Serializable
 data class BuildingDocumentDto(
-    val type: String,
     val id: String? = null,
-    val fileName: String? = null,
-    val status: String? = null,
-    val createdAt: String? = null,
+    val kind: String? = null,
+    val contentType: String? = null,
+    val bytes: Long? = null,
+    val uploadedAt: String? = null,
 )
 
+/** `DocumentListResponse` sólo contiene `items`. */
 @Serializable
 data class BuildingDocumentsResponseDto(
     val items: List<BuildingDocumentDto> = emptyList(),
-    val ine: BuildingDocumentDto? = null,
-    val propertyProof: BuildingDocumentDto? = null,
 )
 
 @Serializable
@@ -159,7 +181,7 @@ data class GenerateRoomsDto(
 @Serializable
 data class RoomBaseDto(
     val price: Int? = null,
-    val sizeM2: Int? = null,
+    val sizeM2: Double? = null,
     val type: String? = null,
     val bathroom: String? = null,
     val furniture: List<String>? = null,
@@ -199,7 +221,7 @@ data class LandlordRoomStatsDto(
     val roomId: String,
     val buildingId: String,
     val buildingName: String,
-    val number: String,
+    @Serializable(with = ApiNumberSerializer::class) val number: String,
     val status: String,
     val price: Int,
     val views: Int,

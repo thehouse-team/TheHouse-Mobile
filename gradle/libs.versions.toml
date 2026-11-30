@@ -3,7 +3,9 @@ agp = "9.5.0"
 coreKtx = "1.19.1"
 junit = "4.13.2"
 junitVersion = "1.1.5"
-espressoCore = "3.5.1"
+# D21 Android 17 (API 37): Espresso 3.7.0 stable replaces the reflective
+# InputManager.getInstance access with getSystemService (official release notes).
+espressoCore = "3.7.0"
 lifecycle = "2.11.0"
 activityCompose = "1.13.0"
 kotlin = "2.2.10"

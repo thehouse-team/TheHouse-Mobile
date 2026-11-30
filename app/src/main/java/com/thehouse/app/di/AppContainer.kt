@@ -11,7 +11,9 @@ import com.thehouse.app.data.config.AppConfig
 import com.thehouse.app.data.config.AppConfigProvider
 import com.thehouse.app.data.connectivity.AndroidConnectivityObserver
 import com.thehouse.app.data.dispatcher.DefaultDispatcherProvider
+import com.thehouse.app.data.image.ImageHttpClientFactory
 import com.thehouse.app.data.image.ImageLoaderFactory
+import com.thehouse.app.data.image.ImageUrlResolver
 import com.thehouse.app.data.preferences.DataStorePreferencesStore
 import com.thehouse.app.data.preferences.PreferencesStore
 import com.thehouse.app.data.preferences.appPreferencesDataStore
@@ -115,9 +117,28 @@ class AppContainer(context: Context) {
         AndroidConnectivityObserver(appContext)
     }
 
+    /** D21 adenda: lectura puntual de ubicación, solo tras acción del usuario. */
+    val deviceLocationProvider: com.thehouse.app.domain.location.DeviceLocationProvider by lazy {
+        com.thehouse.app.data.location.AndroidDeviceLocationProvider(appContext)
+    }
+
+    /** D21 cierre: persistencia de la decisión de POST_NOTIFICATIONS. */
+    val notificationPermissionStore: com.thehouse.app.domain.repository.NotificationPermissionStore by lazy {
+        com.thehouse.app.data.notifications.DataStoreNotificationPermissionStore(preferences)
+    }
+
     private val currentUserIdProvider: () -> String? = {
         (sessionStore.state.value as? SessionState.Active)?.session?.userId
     }
+
+    /**
+     * D21 adenda H-02: generación de sesión. NO es el access token (su rotación
+     * normal no cambia de sesión). Cambia en TODA transición de identidad,
+     * incluido logout→login de la MISMA cuenta, para que una respuesta tardía
+     * de la generación anterior no pueda publicar estado en la nueva.
+     */
+    private val sessionEpoch = java.util.concurrent.atomic.AtomicLong(0)
+    private val sessionEpochProvider: () -> Long = { sessionEpoch.get() }
 
     // ===== NV-04 Auth + Onboarding (D3: sesión persistente) =====
 
@@ -166,12 +187,19 @@ class AppContainer(context: Context) {
         )
     }
 
+    /** D21 hotfix: Coil NO comparte el cliente Bearer de Retrofit. */
+    val imageHttpClient: OkHttpClient by lazy { ImageHttpClientFactory.create() }
+
     val imageLoader: ImageLoader by lazy {
         ImageLoaderFactory.create(
             context = appContext,
-            okHttpClient = httpClient,
+            okHttpClient = imageHttpClient,
         )
     }
+
+    /** Resuelve URLs relativas del contrato de medios contra el origen real. */
+    fun resolveImageUrl(value: String?): String? =
+        ImageUrlResolver.resolve(value, config.apiBaseUrl)
 
     val authApi: AuthApi by lazy { retrofit.create(AuthApi::class.java) }
 
@@ -273,6 +301,7 @@ class AppContainer(context: Context) {
         com.thehouse.app.data.repository.ProfileRepositoryImpl(
             api = profileApi,
             cache = offlineCacheStore,
+            sessionEpoch = sessionEpochProvider,
             currentUserId = currentUserIdProvider,
         )
     }
@@ -281,6 +310,7 @@ class AppContainer(context: Context) {
         com.thehouse.app.data.repository.PreferenceRepositoryImpl(
             api = preferencesApi,
             cache = offlineCacheStore,
+            sessionEpoch = sessionEpochProvider,
             currentUserId = currentUserIdProvider,
         )
     }
@@ -321,12 +351,33 @@ class AppContainer(context: Context) {
     val getVisit: GetVisitUseCase by lazy { GetVisitUseCase(visitsRepository) }
     val cancelVisit: CancelVisitUseCase by lazy { CancelVisitUseCase(visitsRepository) }
 
+    // Arrendador: calendario y acciones reales sobre visitas recibidas.
+    val getLandlordVisits: com.thehouse.app.domain.usecase.GetLandlordVisitsUseCase by lazy {
+        com.thehouse.app.domain.usecase.GetLandlordVisitsUseCase(visitsRepository)
+    }
+    val getLandlordVisit: com.thehouse.app.domain.usecase.GetLandlordVisitUseCase by lazy {
+        com.thehouse.app.domain.usecase.GetLandlordVisitUseCase(visitsRepository)
+    }
+    val confirmLandlordVisit: com.thehouse.app.domain.usecase.ConfirmLandlordVisitUseCase by lazy {
+        com.thehouse.app.domain.usecase.ConfirmLandlordVisitUseCase(visitsRepository)
+    }
+    val rescheduleLandlordVisit: com.thehouse.app.domain.usecase.RescheduleLandlordVisitUseCase by lazy {
+        com.thehouse.app.domain.usecase.RescheduleLandlordVisitUseCase(visitsRepository)
+    }
+    val cancelLandlordVisit: com.thehouse.app.domain.usecase.CancelLandlordVisitUseCase by lazy {
+        com.thehouse.app.domain.usecase.CancelLandlordVisitUseCase(visitsRepository)
+    }
+
     val selectedUniversityRepository: SelectedUniversityRepository by lazy {
         SelectedUniversityRepositoryImpl(preferences = preferences)
     }
 
     val getUniversities: GetUniversitiesUseCase by lazy {
         GetUniversitiesUseCase(universityRepository)
+    }
+
+    val searchNearbyUniversities: com.thehouse.app.domain.usecase.SearchNearbyUniversitiesUseCase by lazy {
+        com.thehouse.app.domain.usecase.SearchNearbyUniversitiesUseCase(universityRepository)
     }
 
     val getProperties: GetPropertiesUseCase by lazy { GetPropertiesUseCase(propertyRepository) }
@@ -341,7 +392,6 @@ class AppContainer(context: Context) {
 
     val register: RegisterUseCase by lazy { RegisterUseCase(authRepository) }
     val login: LoginUseCase by lazy { LoginUseCase(authRepository) }
-    val logout: LogoutUseCase by lazy { LogoutUseCase(authRepository) }
     val observeSession: ObserveSessionUseCase by lazy { ObserveSessionUseCase(authRepository) }
     val restoreSession: RestoreSessionUseCase by lazy { RestoreSessionUseCase(authRepository) }
 
@@ -638,6 +688,10 @@ class AppContainer(context: Context) {
             localSessionCleaner = localSessionCleaner,
             dispatchers = dispatchers,
             offlineCacheStore = offlineCacheStore,
+            // D21 H-02: la eliminación de cuenta invalida el estado en memoria
+            // aunque la sesión aún no haya emitido el cambio a Anonymous.
+            profileRepository = profileRepository,
+            preferenceRepository = preferencesRepository,
         )
     }
 
@@ -679,11 +733,15 @@ class AppContainer(context: Context) {
     }
 
     // ===== NV-14 Fase B — FCM / Push =====
-    // Backend token registration: FCM-TOKEN-BACKEND-BLOCKED (no existe contrato
-    // real de devices/token en el backend disponible). No se crea endpoint.
+    // D21: contrato real de devices verificado en Backend
+    // `TheHouse.Http/PushDevicesEndpoint.cs` (PUT/GET/DELETE). Ya no existe
+    // FCM-TOKEN-BACKEND-BLOCKED: el token se sincroniza con el Backend.
 
     val applicationScope: CoroutineScope by lazy {
-        CoroutineScope(SupervisorJob() + dispatchers.io)
+        CoroutineScope(
+            SupervisorJob() + dispatchers.io +
+                com.thehouse.app.presentation.common.SafeCoroutineLauncher.handler,
+        )
     }
 
     /** Señal FCM para que Home/Notification Center refresquen estado real del Backend. */
@@ -725,6 +783,62 @@ class AppContainer(context: Context) {
         )
     }
 
+    // ===== D21: installationId + registro de dispositivos =====
+
+    val installationIdStore: com.thehouse.app.domain.repository.InstallationIdStore by lazy {
+        com.thehouse.app.data.device.DataStoreInstallationIdStore(preferences)
+    }
+
+    val deviceApi: com.thehouse.app.data.remote.api.DeviceApi by lazy {
+        retrofit.create(com.thehouse.app.data.remote.api.DeviceApi::class.java)
+    }
+
+    val deviceRepository: com.thehouse.app.domain.repository.DeviceRepository by lazy {
+        com.thehouse.app.data.device.DeviceRepositoryImpl(deviceApi)
+    }
+
+    val registerDevice: com.thehouse.app.domain.usecase.RegisterDeviceUseCase by lazy {
+        com.thehouse.app.domain.usecase.RegisterDeviceUseCase(
+            repository = deviceRepository,
+            installationIdStore = installationIdStore,
+            sessionState = { sessionStore.state.value },
+            appVersion = { com.thehouse.app.BuildConfig.VERSION_NAME },
+        )
+    }
+
+    val unregisterDevice: com.thehouse.app.domain.usecase.UnregisterDeviceUseCase by lazy {
+        com.thehouse.app.domain.usecase.UnregisterDeviceUseCase(
+            repository = deviceRepository,
+            installationIdStore = installationIdStore,
+        )
+    }
+
+    val deviceSyncCoordinator: com.thehouse.app.domain.device.DeviceSyncCoordinator by lazy {
+        com.thehouse.app.domain.device.DeviceSyncCoordinator(
+            repository = deviceRepository,
+            installationIdStore = installationIdStore,
+            sessionState = sessionStore.state,
+            connectivity = connectivityObserver,
+            appScope = applicationScope,
+            tokenProvider = { pushTokenCoordinator.currentTokenForBackendSync() },
+            tokenClear = { pushTokenCoordinator.clear() },
+            logger = { event -> pushLogger.info(event) },
+        ).also { coordinator ->
+            // onNewToken (incluida rotación FCM) dispara sincronización.
+            pushTokenCoordinator.onTokenChanged = { coordinator.onNewToken() }
+        }
+    }
+
+    val logout: com.thehouse.app.domain.usecase.D21LogoutUseCase by lazy {
+        com.thehouse.app.domain.usecase.D21LogoutUseCase(
+            repository = authRepository,
+            deviceSync = deviceSyncCoordinator,
+        )
+    }
+
+    val moderationErrorParser: com.thehouse.app.data.moderation.ModerationErrorParser
+        get() = com.thehouse.app.data.moderation.ModerationErrorParser
+
     val pushSessionGate: com.thehouse.app.domain.push.PushSessionGate by lazy {
         com.thehouse.app.data.notifications.push.PersistentPushSessionGate(
             sessionStore = sessionStore,
@@ -761,12 +875,34 @@ class AppContainer(context: Context) {
      * - → Active: obtiene/refresca token FCM (sin registrarlo en Backend).
      */
     fun observePushSession() {
+        // D21: inicializar el coordinador para registrar el callback de onNewToken
+        // antes de que Firebase pueda entregar una rotación de token.
+        deviceSyncCoordinator
         applicationScope.launch {
             var previous: SessionState? = null
             sessionStore.state.collect { current ->
                 val wasActive = previous is SessionState.Active
+                val isActive = current is SessionState.Active
+                // D21 H-02: cualquier cambio de identidad (incluido
+                // Active→Active con otro userId, logout, suspensión o
+                // eliminación) invalida TODOS los estados privados en memoria.
+                // La rotación de token de la MISMA cuenta NO cambia userId.
+                val previousUserId = (previous as? SessionState.Active)?.session?.userId
+                val currentUserId = (current as? SessionState.Active)?.session?.userId
+                // D21 adenda: una MISMA cuenta que cierra sesión y vuelve a entrar
+                // cambia de generación. La rotación normal del access token NO
+                // emite un nuevo SessionState y por tanto NO incrementa aquí.
+                if (previous != null && (previousUserId != currentUserId || wasActive != isActive)) {
+                    sessionEpoch.incrementAndGet()
+                }
+                if (previousUserId != currentUserId) {
+                    profileRepository.clearProfileState()
+                    preferencesRepository.clearPreferenceState()
+                    favoriteStateStore.clear()
+                    favoriteIdsStore.clear()
+                    if (previousUserId != null) deviceSyncCoordinator.clearForAccountSwitch()
+                }
                 if (wasActive && current !is SessionState.Active) {
-                    val previousUserId = (previous as? SessionState.Active)?.session?.userId
                     if (!previousUserId.isNullOrBlank()) {
                         runCatching {
                             OfflineCacheStore.Keys.privateKeysFor(previousUserId).forEach { key ->
@@ -779,6 +915,8 @@ class AppContainer(context: Context) {
                 }
                 if (current is SessionState.Active && !wasActive) {
                     pushTokenCoordinator.refresh()
+                    // D21: sincronizar dispositivo tras restauración/login.
+                    deviceSyncCoordinator.onSessionRestored()
                 }
                 previous = current
             }

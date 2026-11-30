@@ -91,6 +91,7 @@ class U2ViewModelFactory(
             com.thehouse.app.presentation.requests.CreateRequestViewModel(
                 roomId = roomId,
                 createRequest = container.createRequest,
+                getUserRequests = container.getUserRequests,
             )
         }
     }
@@ -148,6 +149,8 @@ class U2ViewModelFactory(
                 updateBuilding = container.updateBuilding,
                 getBuilding = container.getLandlordBuilding,
                 getUniversities = container.getUniversities,
+                searchNearbyUniversities = container.searchNearbyUniversities,
+                deviceLocationProvider = container.deviceLocationProvider,
             )
         }
     }
@@ -313,6 +316,14 @@ class U2ViewModelFactory(
                 cancelVisit = container.cancelVisit,
             ) as T
 
+        modelClass.isAssignableFrom(com.thehouse.app.presentation.landlord.LandlordVisitsViewModel::class.java) ->
+            com.thehouse.app.presentation.landlord.LandlordVisitsViewModel(
+                getLandlordVisits = container.getLandlordVisits,
+                confirmVisit = container.confirmLandlordVisit,
+                rescheduleVisit = container.rescheduleLandlordVisit,
+                cancelVisit = container.cancelLandlordVisit,
+            ) as T
+
         modelClass.isAssignableFrom(com.thehouse.app.presentation.requests.RequestsViewModel::class.java) ->
             com.thehouse.app.presentation.requests.RequestsViewModel(
                 getRequests = container.getUserRequests,
@@ -348,7 +359,10 @@ class U2ViewModelFactory(
                 getMyRental = container.getMyRental,
             ) as T
 
-        modelClass.isAssignableFrom(com.thehouse.app.presentation.smartmatch.SmartMatchViewModel::class.java) ->
+        modelClass.isAssignableFrom(com.thehouse.app.presentation.smartmatch.SmartMatchViewModel::class.java) -> {
+            // D21 corrección: `viewmodel_created` se emite en el punto real de
+            // creación, no desde la composición (donde se repetía por recomposición).
+            com.thehouse.app.presentation.smartmatch.SmartMatchScreenExitLogger.logViewModelCreated()
             com.thehouse.app.presentation.smartmatch.SmartMatchViewModel(
                 sessionState = container.sessionStore.state,
                 preferenceRepository = container.preferencesRepository,
@@ -360,6 +374,7 @@ class U2ViewModelFactory(
                 favoriteStateStore = container.favoriteStateStore,
                 toggleFavorite = container.toggleFavorite,
             ) as T
+        }
 
         modelClass.isAssignableFrom(com.thehouse.app.presentation.notifications.NotificationsViewModel::class.java) ->
             com.thehouse.app.presentation.notifications.NotificationsViewModel(

@@ -1,0 +1,10 @@
+﻿{
+    "commit":  "291ab9bb506080ab67440ea81ee452859fe46d7e",
+    "serial":  "emulator-5554",
+    "model":  "sdk_gphone64_x86_64",
+    "state":  "device",
+    "emulator":  true,
+    "physical":  false,
+    "selectedVia":  "ANDROID_SERIAL",
+    "checkedAtUtc":  "2026-11-30T11:57:01.3031651Z"
+}

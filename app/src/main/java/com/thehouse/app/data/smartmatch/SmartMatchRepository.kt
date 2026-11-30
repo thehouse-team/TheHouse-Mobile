@@ -107,12 +107,21 @@ class SmartMatchRepository(
         response: Response<*>
     ): ProfileCheckResult {
         if (response.code() == 422) {
-            val errorBody = response.errorBody()
-            // Parsear error 422 smart_match_profile_incomplete
-            // Por ahora retornamos estructura básica
+            // D21 HARDENING: el Backend reporta QUÉ campos faltan en el
+            // Problem Details. Devolver una lista fija inventaba campos que
+            // el usuario ya había completado y ocultaba los reales.
+            val (code, missing) = runCatching {
+                val raw = response.errorBody()?.string().orEmpty()
+                val obj = problemJson.parseToJsonElement(raw) as? kotlinx.serialization.json.JsonObject
+                val parsedCode = (obj?.get("code") as? kotlinx.serialization.json.JsonPrimitive)?.content
+                val parsedMissing = (obj?.get("missing") as? kotlinx.serialization.json.JsonArray)
+                    ?.mapNotNull { (it as? kotlinx.serialization.json.JsonPrimitive)?.content }
+                    ?: emptyList()
+                parsedCode to parsedMissing
+            }.getOrElse { null to emptyList<String>() }
             return ProfileCheckResult(
                 isComplete = false,
-                missing = listOf("university", "budget.max", "livingWith", "placeType")
+                missing = if (code == "smart_match_profile_incomplete") missing else emptyList(),
             )
         }
         return ProfileCheckResult(isComplete = true, missing = emptyList())

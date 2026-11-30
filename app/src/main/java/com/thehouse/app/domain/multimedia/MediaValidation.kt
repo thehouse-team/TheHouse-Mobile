@@ -44,6 +44,31 @@ object MediaValidation {
         )
     }
 
+    /**
+     * Validación cuando el proveedor NO informa tamaño. El tamaño real se obtiene
+     * con lectura acotada en la capa Data; `null` NO significa archivo inválido.
+     * El formato se toma de la firma real de los bytes, nunca de la extensión.
+     */
+    fun validateImageWithSignature(
+        detectedMimeType: String?,
+        sizeBytes: Long?,
+        maxBytes: Long = DEFAULT_MAX_IMAGE_BYTES,
+        allowedMimeTypes: Set<String> = DEFAULT_ALLOWED_IMAGE_MIME_TYPES,
+    ): MediaValidationResult {
+        val mime = detectedMimeType?.trim()?.lowercase()
+        if (mime.isNullOrBlank()) return MediaValidationResult.Invalid(MediaValidationError.MissingMimeType)
+        if (mime !in allowedMimeTypes) {
+            return MediaValidationResult.Invalid(MediaValidationError.UnsupportedMimeType(mime))
+        }
+        if (sizeBytes != null) {
+            if (sizeBytes <= 0L) return MediaValidationResult.Invalid(MediaValidationError.EmptyFile)
+            if (sizeBytes > maxBytes) {
+                return MediaValidationResult.Invalid(MediaValidationError.FileTooLarge(sizeBytes, maxBytes))
+            }
+        }
+        return MediaValidationResult.Valid(normalizedMimeType = mime, sizeBytes = sizeBytes ?: 0L)
+    }
+
     fun validateTextInput(
         text: String?,
         maxLength: Int = DEFAULT_MAX_TEXT_LENGTH,
