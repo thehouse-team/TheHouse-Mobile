@@ -596,4 +596,9 @@ individual (SPEC/PLAN/TASK actualizados). Reporte:
   vulnerabilidades; WARN conservado, se requiere NV-02/NV-18 + lockfile Gradle.
 - Firebase: `google-services.json` intacto; MASVS-CODE-1 sigue WARN (verificación
   externa de restricciones por package/SHA pendiente).
-- SIN MERGE. REMOTE_CI del HEAD final: pendiente de verificar tras el push.
+### Cierre de commit / PR
+- Commit: `d3a0dec988d6e44391ea9d004a3796afa8eb0385` (16 archivos, +810/-22).
+- Push: `974371d..d3a0dec feature/platform-security-automation -> feature/platform-security-automation` SUCCESS.
+- PR #37 tras el push: OPEN / MERGEABLE (base `main`). NO MERGEADO.
+- CI remoto: dos runs sobre `d3a0dec` → **SUCCESS**
+  (`46357156940` 5m12s y `46357165056` 3m42s; `head_sha` verificado por API).
