@@ -75,3 +75,12 @@ global; sin mejoras por iniciativa propia; esperar aprobación humana de la vali
 | P27 | D21-T67 | CI real: job `sca`, lockfile → Trivy JSON + SBOM CycloneDX, gate sin `continue-on-error`, artefacto `sca-evidence` | CI remoto del HEAD final (pendiente) |
 | P28 | D21-T68 | Regresión H-02 misma cuenta/nueva generación de sesión (epoch atómico, no token) | RED→GREEN; 847/0/0 |
 | P29 | D21-T69 | Gates completos, matrices DevSecOps/OWASP/trazabilidad, evidencia, memoria, commit/push sin merge | `git diff --check`, reporte D21_DEVSECOPS_SCA_SECURITY_GATE.md |
+
+## CIERRE ADMINISTRATIVO Y RUNBOOK (misma rama / PR #37)
+
+| Fase | Task | Descripción | Verificación |
+|---|---|---|---|
+| P30 | D21-T70 | Verificar identidad, permiso admin, visibilidad, plan y rulesets existentes | GitHub API en lectura |
+| P31 | D21-T71 | Agregar `SCA inventory and blocking gate` al ruleset activo conservando el resto | Re-lectura API: enforcement active, 2 checks, strict, deletion, non_fast_forward |
+| P32 | D21-T72 | Corregir métricas OWASP (15/17 y 15/16) y DevSecOps 10/10 con protección efectiva | Matrices actualizadas |
+| P33 | D21-T73 | Runbook operativo y matriz de escenarios pendientes; commit/push y CI (sin merge) | Docs + CI remoto del HEAD final |

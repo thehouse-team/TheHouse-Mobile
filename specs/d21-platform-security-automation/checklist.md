@@ -91,3 +91,15 @@
 - [ ] CI remoto del HEAD final con job `sca` SUCCESS y componentes analizados > 0 (pendiente de push).
 - [ ] Merge de PR #37 - NO AUTORIZADO.
 - [x] CI remoto del HEAD final con job `sca` SUCCESS y 228 componentes analizados (run 46363117145).
+
+## Cierre administrativo (2026-11-30)
+
+- [x] Identidad GitHub y permiso admin verificados por API; repo público, plan free sin cambios.
+- [x] Protección clásica 404 NO asumida como ausencia: ruleset activo `Main Protection` identificado y conservado.
+- [x] `SCA inventory and blocking gate` agregado como check requerido; `Android quality gates` preservado.
+- [x] strict/up-to-date, deletion, non_fast_forward, 1 aprobación y bypass preexistente verificados.
+- [x] OWASP: 15 PASS / 1 WARN / 1 NOT_APPLICABLE; 88.24 % total y 93.75 % aplicables por separado.
+- [x] DevSecOps 10/10 recalculado con protección efectiva de `main`.
+- [x] Runbook operativo y matriz de escenarios pendientes preparados (NO ejecutados).
+- [ ] Validación runtime humana (emulador/dispositivo/backend/producción) - PENDIENTE.
+- [ ] Merge de PR #37 - NO AUTORIZADO.

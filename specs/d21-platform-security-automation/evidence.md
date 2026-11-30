@@ -641,3 +641,13 @@ individual (SPEC/PLAN/TASK actualizados). Reporte:
 - Trivy log real: `Number of language-specific files num=1`, `[gradle] Detecting vulnerabilities...` (antes: `[pom]` con Report Summary vacía).
 - Artefacto `sca-evidence` publicado (lockfile + JSON + SBOM CycloneDX).
 - PR #37: OPEN / MERGEABLE, SIN MERGE.
+
+## Cierre administrativo (2026-11-30, HEAD inicial 9aeb7cb)
+
+- `gh auth status`: IsaiAxel; permiso `admin`; repo `public`; plan organización `free`; sin cambio de plan.
+- `GET /branches/main/protection`: 404 (sin protección clásica). `GET /rulesets`: 1 ruleset `Main Protection` id 26677333, `enforcement=active`.
+- Estado previo: deletion + non_fast_forward + pull_request (1 aprobación, últimapush, hilos resueltos) + required check `Android quality gates` (strict=true); bypass_actors=[].
+- Operación: `PUT /rulesets/26677333` agregando `SCA inventory and blocking gate` (integration_id 15368). Sin otras mutaciones.
+- Re-lectura: enforcement active, 2 checks requeridos, strict=true, deletion, non_fast_forward, bypass_actors=[] sin cambios.
+- PR #37: OPEN / MERGEABLE; checks SUCCESS sobre `9aeb7cb`; sin merge.
+- Métricas: OWASP 15/17 = 88.24 % total; 15/16 = 93.75 % aplicables; DevSecOps 10/10.

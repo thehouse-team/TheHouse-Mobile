@@ -22,18 +22,33 @@ Metodología: análisis estático dirigido + revisión de contratos + pruebas lo
 | MASVS-RESILIENCE-1 (ofuscación) | No evaluado | Sin R8 en release (optimization=false) | NOT_APPLICABLE | Alcance académico; sin secretos en cliente | — | — | Medio |
 | MASVS-CODE-3 (dependencias) | Sí | Adenda NV-02/NV-18: `app/gradle.lockfile` REAL (228 componentes) generado desde `releaseRuntimeClasspath`/`debugRuntimeClasspath`; CI escanea ese artefacto con Trivy `v0.76.2` (docs oficiales: `*gradle.lockfile` es artefacto Java soportado), genera SBOM CycloneDX y aplica gate bloqueante HIGH/CRITICAL con `sca/gate.ps1` (5/5 pruebas controladas PASS). | **PASS** (run remoto `46363117145`: `components_analyzed=228`, `findings=0`, gate PASS) | Defecto original corregido: `trivy fs` sobre `.` solo detectó `pom`, Report Summary vacía | Medio | Lockfile Gradle + gate bloqueante (sin `continue-on-error`, sin `ignore-unfixed`) | Medio: dependencias de compilación/prueba fuera del gate; Relationship no reportada por Trivy |
 
-## Detalle de las dos advertencias (WARN)
+## Resumen de métricas corregido (2026-11-30)
+
+| Métrica | Cálculo | Valor |
+|---|---|---|
+| Controles evaluados | 17 | — |
+| PASS | 15 | — |
+| WARN | 1 (MASVS-CODE-1) | — |
+| NOT_APPLICABLE | 1 (MASVS-RESILIENCE-1, vigente) | — |
+| OWASP_TOTAL_PASS_RATE | 15/17 | 88.24 % |
+| OWASP_APPLICABLE_PASS_RATE | 15/16 | 93.75 % |
+
+Ambos porcentajes se reportan por separado y no se usan indistintamente.
+No se declara certificación oficial OWASP.
+
+## Detalle de la advertencia abierta (WARN)
 
 | Control | Causa | Riesgo | Corrección viable en Mobile | Prueba | Riesgo residual |
 |---|---|---|---|---|---|
 | MASVS-CODE-1 — API key pública versionada en `app/google-services.json` | El plugin `google-services` requiere el archivo; es una clave de cliente, no service-account ni credencial Backend. La restricción por package/SHA no se puede comprobar desde el repositorio Mobile. | Medio: posible abuso de cuota del proyecto Firebase si la restricción externa no existe. | Mantener allowlist de Gitleaks **solo** para ese archivo, no imprimir el valor, no añadir service account, y reportar como pendiente de confirmación externa. No eliminar el archivo sin autorización (deshabilitaría FCM). | `gitleaks detect --config .gitleaks.toml` sin hallazgos fuera de allowlist; grep `AIza|private_key|service_account` → solo la entrada conocida. | Medio, aceptado y documentado. No es un secreto Backend. |
-| MASVS-CODE-3 — Trivy `exit-code=0` y alcance insuficiente | Log real del job `141633468929`: `INPUT_SEVERITY=HIGH,CRITICAL`, `INPUT_SCAN_TYPE=fs`, `[pom] Detecting vulnerabilities...` y Report Summary sin targets: las dependencias Gradle NO fueron escaneadas. | Medio: `exit-code=0` NO demuestra ausencia de vulnerabilidades. | Autorizada adenda NV-02/NV-18: lockfile Gradle real (228 componentes), escaneo Trivy del lockfile, SBOM CycloneDX y gate bloqueante con pruebas negativas. Sin `continue-on-error` ni excepciones. | `sca/tests/gate-tests.ps1` 5/5 PASS; CI remoto del HEAD final pendiente como evidencia definitiva. | Medio: dev dependencies fuera del gate; verificado en CI (`46363117145`), CODE-3 PASS. |
+| MASVS-CODE-3 — CERRADO (era Trivy `exit-code=0` y alcance insuficiente) | Log real del job `141633468929`: `[pom] Detecting vulnerabilities...` y Report Summary sin targets; dependencias Gradle NO escaneadas. | Medio: `exit-code=0` NO demostraba ausencia de vulnerabilidades. | Adenda NV-02/NV-18 ejecutada: lockfile real (228 componentes), escaneo Trivy del lockfile, SBOM CycloneDX y gate bloqueante. | `sca/tests/gate-tests.ps1` 5/5 PASS; CI `46363117145`/`46363793827` con `SCA_GATE_PASS`; check requerido en `main`. | Medio: dev dependencies fuera del gate; Relationship no reportada por Trivy. |
 
 ## Hallazgos abiertos
 
 - **CRITICAL_OPEN: 0** (evidencia estática + scanners disponibles).
 - **HIGH_OPEN: 0 confirmados en Mobile**.
-- **MEDIUM_OPEN: 3** — (1) API key pública de cliente versionada, (2) Trivy informativo, (3) sin ofuscación/Play signing.
+- **MEDIUM_OPEN: 2** — (1) API key pública de cliente versionada (CODE-1 WARN), (2) sin ofuscación/Play signing (riesgo residual de CODE-2 / RESILIENCE-1).
 - **LOW_OPEN: 0**.
-- **SCANNER_COVERAGE**: Gitleaks (repo), Trivy fs (HIGH/CRITICAL), Android Lint, unit tests, compile androidTest.
+- **SCANNER_COVERAGE**: Gitleaks (repo), Trivy sobre `app/gradle.lockfile` (HIGH/CRITICAL, gate bloqueante, 228 componentes), SBOM CycloneDX, Android Lint, 847 unit tests, compile androidTest.
+- **PROTECCIÓN DE MAIN**: ruleset activo con ambos checks requeridos, strict, deletion y non_fast_forward (ver `D21_ADMINISTRATIVE_CLOSURE_AND_CERTIFICATION_RUNBOOK.md`).
 - **UNSCANNED_AREAS**: runtime en dispositivo físico (sin adb), Backend/infra (fuera de alcance), firma release real (sin keystore).

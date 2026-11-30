@@ -17,6 +17,14 @@
 > ML, ONNX, infra, secretos, costos, cambios visuales ni merge. El resto de la spec
 > D21 conserva su alcance original.
 >
+> **ESTADO AUTORIZADO (2026-11-30, cierre administrativo):** APROBADO por
+> instrucción humana individual para consultar/configurar la protección de `main`
+> y preparar la certificación final dentro del MISMO PR #37: único cambio
+> administrativo permitido = agregar el check `SCA inventory and blocking gate`
+> al ruleset activo existente; resto = documentación SDD/memoria y runbook.
+> Sin merge, sin Backend/GenAI/ML/ONNX/infra, sin Docker, sin costos, sin cambios
+> en Kotlin ni visuales, sin mutaciones productivas.
+>
 > **ESTADO AUTORIZADO (2026-11-29, adenda D21-DEVSECOPS-SCA):** APROBADO por
 > instrucción humana individual para cerrar NV-02/NV-18 dentro del MISMO PR #37:
 > workflows de seguridad, configuración Gradle de análisis de dependencias,

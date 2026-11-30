@@ -90,3 +90,13 @@ sin rama/PR nuevo, sin Docker nuevo, sin Backend/GenAI/ML/ONNX/infra, sin secret
 - [x] D21-T67 - Workflow `mobile-ci.yml`: job `sca` con Trivy, SBOM, gate y artefactos
 - [x] D21-T68 - Regresión H-02 misma cuenta / nueva generación de sesión (RED→GREEN)
 - [x] D21-T69 - Gates completos, documentación SDD, memoria, commit/push y CI remoto (sin merge)
+
+## Cierre administrativo DevSecOps y preparación de certificación (2026-11-30)
+
+Autorización humana individual sobre el MISMO PR #37 (HEAD inicial `9aeb7cb`), sin merge,
+sin Backend/GenAI/ML/ONNX/infra, sin Docker, sin costos, sin cambios en Kotlin ni visuales.
+
+- [x] D21-T70 - Verificación GitHub CLI: identidad `IsaiAxel`, permiso admin, repo público, plan free, ruleset existente
+- [x] D21-T71 - Actualización mínima del ruleset `Main Protection`: segundo check requerido, sin sobrescribir reglas
+- [x] D21-T72 - Corrección de métricas: OWASP 15 PASS/1 WARN/1 N/A (88.24 % total, 93.75 % aplicables), DevSecOps 10/10
+- [x] D21-T73 - Runbook de validación humana y matriz de escenarios; documentación, commit/push, CI remoto (sin merge)
