@@ -87,14 +87,21 @@ fun BuildingDetailDestination(
         contract = ActivityResultContracts.PickVisualMedia(),
     ) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
+        com.thehouse.app.presentation.multimedia.PhotoUploadFlowLogger.selectionReceived()
+        com.thehouse.app.presentation.multimedia.PhotoUploadFlowLogger.preparationStarted()
         scope.launch {
             when (val prepared = prepareBuildingPhoto(context, uri)) {
                 is com.thehouse.app.domain.multimedia.PhotoPreparation.Ready -> {
+                    com.thehouse.app.presentation.multimedia.PhotoUploadFlowLogger.preparationSuccess(prepared.file.length())
+                    com.thehouse.app.presentation.multimedia.PhotoUploadFlowLogger.formatDetected(prepared.mimeType)
                     localMessage = null
+                    com.thehouse.app.presentation.multimedia.PhotoUploadFlowLogger.uploadStarted()
                     viewModel.onEvent(BuildingDetailEvent.UploadBuildingPhoto(prepared.file, prepared.mimeType))
                 }
-                is com.thehouse.app.domain.multimedia.PhotoPreparation.Rejected ->
+                is com.thehouse.app.domain.multimedia.PhotoPreparation.Rejected -> {
+                    com.thehouse.app.presentation.multimedia.PhotoUploadFlowLogger.preparationFailed(prepared.message)
                     localMessage = prepared.message
+                }
                 com.thehouse.app.domain.multimedia.PhotoPreparation.Cancelled -> Unit
             }
         }

@@ -328,7 +328,7 @@ class LandlordRepositoryIntegrationTest {
             roomsPerFloor = listOf(3, 3),
             base = com.thehouse.app.domain.model.RoomBase(
                 price = 3500,
-                sizeM2 = 12,
+                sizeM2 = 12.0,
                 type = RoomType.SINGLE,
                 bathroom = BathroomType.SHARED,
                 furniture = listOf(com.thehouse.app.domain.model.Furniture.BED),
@@ -609,3 +609,4 @@ class LandlordRepositoryIntegrationTest {
         assertEquals("documents", publication.steps[5].id)
     }
 }
+

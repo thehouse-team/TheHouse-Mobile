@@ -181,7 +181,7 @@ data class GenerateRoomsDto(
 @Serializable
 data class RoomBaseDto(
     val price: Int? = null,
-    val sizeM2: Int? = null,
+    val sizeM2: Double? = null,
     val type: String? = null,
     val bathroom: String? = null,
     val furniture: List<String>? = null,

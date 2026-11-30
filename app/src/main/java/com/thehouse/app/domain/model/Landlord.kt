@@ -220,7 +220,8 @@ data class PagedRooms(
 
 data class RoomBase(
     val price: Int? = null,
-    val sizeM2: Int? = null,
+    /** Backend RoomDataRequest.SizeM2 = decimal?; se preservan decimales al enviar. */
+    val sizeM2: Double? = null,
     val type: RoomType? = null,
     val bathroom: BathroomType? = null,
     val furniture: List<Furniture>? = null,
@@ -264,7 +265,7 @@ data class RoomPatch(
     val number: String? = null,
     val floor: Int? = null,
     val price: Int? = null,
-    val sizeM2: Int? = null,
+    val sizeM2: Double? = null,
     val type: RoomType? = null,
     val bathroom: BathroomType? = null,
     val furniture: List<Furniture>? = null,

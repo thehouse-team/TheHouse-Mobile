@@ -50,34 +50,34 @@ data class RoomFormUiState(
     val errorCode: LandlordErrorCode? = null,
     val errorMessage: String? = null,
     val deleted: Boolean = false,
+    /** D21 cierre: el usuario puede INTENTAR guardar aunque falten campos; así ve el resumen. */
+    val submitAttempted: Boolean = false,
 ) {
-    val floorsError: String? = floors.toIntOrNull()
-        ?.let { if (it in 1..30) null else "Pisos entre 1 y 30." } ?: "Pisos entre 1 y 30."
-    val roomsPerFloorError: String? = roomsPerFloor.toIntOrNull()
-        ?.let { if (it in 1..30) null else "1 a 30 cuartos por piso." } ?: "1 a 30 cuartos por piso."
-    val priceError: String? = price.toIntOrNull()
-        ?.let { if (it in 500..50000) null else "Entre 500 y 50 000 MXN." } ?: "Entre 500 y 50 000 MXN."
-    val sizeError: String? = sizeM2.toIntOrNull()
-        ?.let { if (it in 4..200) null else "Entre 4 y 200 m²." } ?: "Entre 4 y 200 m²."
-    // El contrato declara availableFrom nullable y Backend valida con
-    // TryParseExact("yyyy-MM-dd"). La regex anterior aceptaba fechas imposibles
-    // (p. ej. 2026-13-99); ahora se valida el calendario real sin inventar rangos.
-    val availableFromError: String? = if (RoomAvailabilityDate.isValid(availableFrom)) {
-        null
-    } else {
-        "Selecciona una fecha válida (ej. 5 de enero de 2027)."
-    }
-    /** Backend: UpdateRoomRequest.Number es int? en 1..9999 (RoomService.UpdateAsync). */
-    val numberError: String? = if (!isEdit || number.isBlank()) {
-        null
-    } else {
-        val parsed = number.trim().toIntOrNull()
-        if (parsed == null || parsed !in 1..9999) "Número entero entre 1 y 9999." else null
-    }
-    val isValid: Boolean = floorsError == null && roomsPerFloorError == null &&
-        priceError == null && sizeError == null && availableFromError == null &&
-        numberError == null &&
-        (isEdit.not() || (number.isNotBlank() && floor.toIntOrNull() != null))
+    /** Única fuente de validación: la misma para errores visibles, resumen e `isValid`. */
+    private val errors: Map<RoomFormField, String> = RoomFormValidation.errors(
+        floors = floors,
+        roomsPerFloor = roomsPerFloor,
+        price = price,
+        sizeM2 = sizeM2,
+        availableFrom = availableFrom,
+        number = number,
+        floor = floor,
+        isEdit = isEdit,
+    )
+
+    val floorsError: String? = errors[RoomFormField.FLOORS]
+    val roomsPerFloorError: String? = errors[RoomFormField.ROOMS_PER_FLOOR]
+    val priceError: String? = errors[RoomFormField.PRICE]
+    val sizeM2Error: String? = errors[RoomFormField.SIZE]
+    val availableFromError: String? = errors[RoomFormField.AVAILABLE_FROM]
+    val numberError: String? = errors[RoomFormField.NUMBER]
+    val floorError: String? = errors[RoomFormField.FLOOR]
+
+    val invalidFields: List<RoomFormField> = errors.keys.toList()
+    val validationSummary: String? = if (submitAttempted && invalidFields.isNotEmpty()) {
+        RoomFormValidation.summary(invalidFields)
+    } else null
+    val isValid: Boolean = invalidFields.isEmpty()
 }
 
 sealed interface RoomFormEvent : UiEvent {
@@ -268,48 +268,64 @@ class RoomFormViewModel(
 
     private fun submit() {
         val current = uiState.value
-        if (current.isSaving || !current.isValid || current.isLoading) return
-        updateState { it.copy(isSaving = true, errorCode = null, errorMessage = null, versionConflict = false) }
+        // Guard síncrono contra doble submit (antes de cualquier launch/HTTP).
+        if (current.isSaving || current.isLoading) return
+        updateState { it.copy(submitAttempted = true, errorCode = null, errorMessage = null) }
+        val refreshed = uiState.value
+        if (!refreshed.isValid) {
+            RoomFormFlowLogger.validationFailed(RoomFormValidation.logFields(refreshed.invalidFields))
+            updateState { it.copy(isSaving = false) }
+            return
+        }
+        val operation = if (refreshed.isEdit) "update" else "generate"
+        RoomFormFlowLogger.submitStarted(operation)
+        updateState { it.copy(isSaving = true, versionConflict = false) }
         launch {
-            val result = if (current.isEdit && roomId != null) {
+            val result = if (refreshed.isEdit && roomId != null) {
                 updateRoom(
                     id = roomId,
-                    version = current.version,
+                    version = refreshed.version,
                     patch = RoomPatch(
-                        number = current.number.trim(),
-                        floor = current.floor.toIntOrNull(),
-                        price = current.price.toIntOrNull(),
-                        sizeM2 = current.sizeM2.toIntOrNull(),
-                        type = current.type,
-                        bathroom = current.bathroom,
-                        furniture = current.furniture.toList(),
+                        number = refreshed.number.trim(),
+                        floor = refreshed.floor.toIntOrNull(),
+                        price = refreshed.price.toIntOrNull(),
+                        sizeM2 = roomDecimalOrNull(refreshed.sizeM2),
+                        type = refreshed.type,
+                        bathroom = refreshed.bathroom,
+                        furniture = refreshed.furniture.toList(),
                         // Backend: DateOnly? — un campo vacío se envía como null, nunca "".
-                        availableFrom = RoomAvailabilityDate.toContract(current.availableFrom),
-                        minContract = current.minContract,
+                        availableFrom = RoomAvailabilityDate.toContract(refreshed.availableFrom),
+                        minContract = refreshed.minContract,
                     ),
                 )
             } else {
                 generateRooms(
                     buildingId = buildingId,
-                    floors = current.floors.toInt(),
-                    roomsPerFloor = List(current.floors.toInt()) { current.roomsPerFloor.toInt() },
+                    floors = refreshed.floors.toInt(),
+                    roomsPerFloor = List(refreshed.floors.toInt()) { refreshed.roomsPerFloor.toInt() },
                     base = RoomBase(
-                        price = current.price.toIntOrNull(),
-                        sizeM2 = current.sizeM2.toIntOrNull(),
-                        type = current.type,
-                        bathroom = current.bathroom,
-                        furniture = current.furniture.toList(),
-                        availableFrom = RoomAvailabilityDate.toContract(current.availableFrom),
-                        minContract = current.minContract,
+                        price = refreshed.price.toIntOrNull(),
+                        sizeM2 = roomDecimalOrNull(refreshed.sizeM2),
+                        type = refreshed.type,
+                        bathroom = refreshed.bathroom,
+                        furniture = refreshed.furniture.toList(),
+                        availableFrom = RoomAvailabilityDate.toContract(refreshed.availableFrom),
+                        minContract = refreshed.minContract,
                     ),
                 )
             }
             result.fold(
                 onSuccess = { _ ->
+                    RoomFormFlowLogger.submitSuccess(operation)
                     updateState { it.copy(isSaving = false) }
                     sendEffect(RoomFormEffect.Saved)
                 },
                 onFailure = { throwable ->
+                    if (throwable is kotlinx.coroutines.CancellationException) {
+                        updateState { it.copy(isSaving = false) }
+                        throw throwable
+                    }
+                    RoomFormFlowLogger.submitFailed(throwable::class.java.simpleName)
                     handleFailure(throwable)
                     updateState { it.copy(isSaving = false) }
                 },
