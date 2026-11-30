@@ -545,4 +545,9 @@ Informe completo: `docs/sdd/reports/D21_FINAL_HARDENING_REPORT.md`.
 - OWASP: 14 PASS / 2 WARN / 1 NOT_APPLICABLE (87.5 % aplicable), sin cambios.
 - Release: `optimization.enable=false` → R8 desactivado, histórico IllegalAccessError
   no aplica; compila sin credenciales privadas; runtime NO certificado sin dispositivo.
-- SIN MERGE. REMOTE_CI: pendiente de verificar tras el push final.
+### Cierre de commit / PR
+- Commit: `abbccf2ba3c41453dc5203c29f43ecadff652b09` (10 archivos, +1266/-58).
+- Push: `52ce349..abbccf2 feature/platform-security-automation -> feature/platform-security-automation` SUCCESS.
+- PR #37 tras el push: OPEN / MERGEABLE (base `main`). NO MERGEADO.
+- CI remoto: dos runs sobre `abbccf2` → **SUCCESS**
+  (`46353304146` 4m14s y `46353309658` 5m5s; `head_sha` verificado por API).
