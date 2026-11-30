@@ -1,0 +1,14 @@
+{
+  "Results": [
+    {
+      "Target": "app/gradle.lockfile",
+      "Class": "lang-pkgs",
+      "Type": "gradle.lockfile",
+      "Packages": [
+        { "ID": "com.squareup.okhttp3:okhttp:5.5.1", "Name": "com.squareup.okhttp3:okhttp", "Version": "5.5.1", "Relationship": "indirect" },
+        { "ID": "androidx.core:core-ktx:1.19.1", "Name": "androidx.core:core-ktx", "Version": "1.19.1", "Relationship": "direct" }
+      ],
+      "Vulnerabilities": []
+    }
+  ]
+}

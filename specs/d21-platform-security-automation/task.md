@@ -78,3 +78,15 @@ Backend/GenAI/ML/ONNX/infra, sin cambios HTTP ni visuales.
 - [x] D21-T61 — Invalidación central en `AppContainer.observePushSession()` y `LocalUserDataPurgerImpl.purge()`; GUEST_PREFERENCES ya no mezcla cuentas
 - [x] D21-T62 — Auditoría dirigida de estados por cuenta (11 clases) y corrección de los defectos demostrados de la misma familia
 - [x] D21-T63 — Trivy remoto en lectura, matriz OWASP, reporte H-02, gates (845 tests), commit/push (sin merge)
+
+## Adenda D21 DEVSECOPS NV-02/NV-18 + SCA real (2026-11-29)
+
+Autorización humana individual sobre el MISMO PR #37 (HEAD inicial `fe99567`), sin merge,
+sin rama/PR nuevo, sin Docker nuevo, sin Backend/GenAI/ML/ONNX/infra, sin secretos.
+
+- [x] D21-T64 - Análisis real de dependencias y causa raíz del escaneo Trivy vacío
+- [x] D21-T65 - Lockfile Gradle real + tareas de resolución y verificación de inventario
+- [x] D21-T66 - Gate bloqueante `sca/gate.ps1` con 5 pruebas controladas RED/GREEN
+- [x] D21-T67 - Workflow `mobile-ci.yml`: job `sca` con Trivy, SBOM, gate y artefactos
+- [x] D21-T68 - Regresión H-02 misma cuenta / nueva generación de sesión (RED→GREEN)
+- [x] D21-T69 - Gates completos, documentación SDD, memoria, commit/push y CI remoto (sin merge)

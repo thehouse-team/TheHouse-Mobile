@@ -16,6 +16,15 @@
 > casos de uso y consumidores estrictamente necesarios. Sin Backend, HTTP, GenAI,
 > ML, ONNX, infra, secretos, costos, cambios visuales ni merge. El resto de la spec
 > D21 conserva su alcance original.
+>
+> **ESTADO AUTORIZADO (2026-11-29, adenda D21-DEVSECOPS-SCA):** APROBADO por
+> instrucción humana individual para cerrar NV-02/NV-18 dentro del MISMO PR #37:
+> workflows de seguridad, configuración Gradle de análisis de dependencias,
+> dependency locking / SBOM, configuración Trivy/SCA, pruebas de seguridad
+> estrictamente necesarias y documentación SDD/memoria. Alcance: `app/gradle.lockfile`,
+> `sca/` (gate + fixtures), `.github/workflows/mobile-ci.yml`, `app/build.gradle.kts`
+> y la corrección puntual H-02 de misma cuenta / nueva generación de sesión.
+> Sin merge, sin rama/PR nuevo, sin Docker nuevo, sin secretos, sin Backend/GenAI/ML/ONNX/infra.
 
 ## 1. Problema
 

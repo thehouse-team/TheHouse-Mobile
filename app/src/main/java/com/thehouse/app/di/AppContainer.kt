@@ -131,6 +131,15 @@ class AppContainer(context: Context) {
         (sessionStore.state.value as? SessionState.Active)?.session?.userId
     }
 
+    /**
+     * D21 adenda H-02: generación de sesión. NO es el access token (su rotación
+     * normal no cambia de sesión). Cambia en TODA transición de identidad,
+     * incluido logout→login de la MISMA cuenta, para que una respuesta tardía
+     * de la generación anterior no pueda publicar estado en la nueva.
+     */
+    private val sessionEpoch = java.util.concurrent.atomic.AtomicLong(0)
+    private val sessionEpochProvider: () -> Long = { sessionEpoch.get() }
+
     // ===== NV-04 Auth + Onboarding (D3: sesión persistente) =====
 
     val sessionStore: InMemorySessionStore by lazy { InMemorySessionStore() }
@@ -292,6 +301,7 @@ class AppContainer(context: Context) {
         com.thehouse.app.data.repository.ProfileRepositoryImpl(
             api = profileApi,
             cache = offlineCacheStore,
+            sessionEpoch = sessionEpochProvider,
             currentUserId = currentUserIdProvider,
         )
     }
@@ -300,6 +310,7 @@ class AppContainer(context: Context) {
         com.thehouse.app.data.repository.PreferenceRepositoryImpl(
             api = preferencesApi,
             cache = offlineCacheStore,
+            sessionEpoch = sessionEpochProvider,
             currentUserId = currentUserIdProvider,
         )
     }
@@ -871,12 +882,19 @@ class AppContainer(context: Context) {
             var previous: SessionState? = null
             sessionStore.state.collect { current ->
                 val wasActive = previous is SessionState.Active
+                val isActive = current is SessionState.Active
                 // D21 H-02: cualquier cambio de identidad (incluido
                 // Active→Active con otro userId, logout, suspensión o
                 // eliminación) invalida TODOS los estados privados en memoria.
                 // La rotación de token de la MISMA cuenta NO cambia userId.
                 val previousUserId = (previous as? SessionState.Active)?.session?.userId
                 val currentUserId = (current as? SessionState.Active)?.session?.userId
+                // D21 adenda: una MISMA cuenta que cierra sesión y vuelve a entrar
+                // cambia de generación. La rotación normal del access token NO
+                // emite un nuevo SessionState y por tanto NO incrementa aquí.
+                if (previous != null && (previousUserId != currentUserId || wasActive != isActive)) {
+                    sessionEpoch.incrementAndGet()
+                }
                 if (previousUserId != currentUserId) {
                     profileRepository.clearProfileState()
                     preferencesRepository.clearPreferenceState()

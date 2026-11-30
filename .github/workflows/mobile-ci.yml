@@ -55,16 +55,6 @@ jobs:
       - name: Secret scan (gitleaks CLI, free)
         run: docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.24.3 detect --source /repo --no-git --verbose --config /repo/.gitleaks.toml
 
-      - name: Dependency and vulnerability scan (trivy, free)
-        uses: aquasecurity/trivy-action@v0.36.0
-        with:
-          scan-type: fs
-          scan-ref: '.'
-          format: table
-          severity: HIGH,CRITICAL
-          exit-code: '0'
-          ignore-unfixed: true
-
       - name: Upload test reports
         if: always()
         uses: actions/upload-artifact@v4
@@ -98,3 +88,79 @@ jobs:
           name: android-test-apk
           path: app/build/outputs/apk/androidTest/debug/*.apk
           if-no-files-found: warn
+
+  # D21 adenda NV-02/NV-18: SCA real sobre el inventario Gradle resuelto.
+  # Trivy NO escanea libs.versions.toml ni *.gradle.kts como ecosistema Java;
+  # el artefacto soportado es *gradle.lockfile (docs oficiales de Trivy).
+  sca:
+    name: SCA inventory and blocking gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout exact PR head SHA
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Set up JDK ${{ env.JAVA_VERSION }}
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+          cache: gradle
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v3
+
+      - name: Validate Gradle Wrapper
+        uses: gradle/actions/wrapper-validation@v3
+
+      - name: Verify real Gradle dependency inventory
+        run: ./gradlew :app:verifyDependencyInventory --stacktrace
+
+      - name: Setup Trivy (pinned)
+        uses: aquasecurity/setup-trivy@v0.2.0
+        with:
+          version: v0.76.2
+          cache: true
+
+      - name: Scan resolved Gradle dependencies (HIGH,CRITICAL)
+        run: |
+          mkdir -p sca
+          trivy fs \
+            --scanners vuln \
+            --severity HIGH,CRITICAL \
+            --format json \
+            --output sca/trivy-report.json \
+            --no-progress \
+            app/gradle.lockfile
+          test -s sca/trivy-report.json
+
+      - name: Generate CycloneDX SBOM from the same inventory
+        run: |
+          trivy fs \
+            --scanners vuln \
+            --format cyclonedx \
+            --output sca/sbom.cdx.json \
+            --no-progress \
+            app/gradle.lockfile
+          test -s sca/sbom.cdx.json
+
+      # Gate bloqueante: sin continue-on-error, sin ignore-unfixed, sin excepciones.
+      # Falla si el reporte falta, es inválido, no tiene componentes, falló el
+      # escáner o contiene HIGH/CRITICAL confirmados en dependencias de producción.
+      - name: Blocking SCA policy gate
+        run: pwsh -NoProfile -File sca/gate.ps1 -Report sca/trivy-report.json -Lockfile app/gradle.lockfile
+
+      - name: Upload SCA evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sca-evidence
+          path: |
+            app/gradle.lockfile
+            sca/trivy-report.json
+            sca/sbom.cdx.json
+          if-no-files-found: error

@@ -1,0 +1,20 @@
+{
+  "Results": [
+    {
+      "Target": "app/gradle.lockfile",
+      "Class": "lang-pkgs",
+      "Type": "gradle.lockfile",
+      "Packages": [
+        { "ID": "com.squareup.okhttp3:okhttp:5.5.1", "Name": "com.squareup.okhttp3:okhttp", "Version": "5.5.1", "Relationship": "indirect" }
+      ],
+      "Vulnerabilities": [
+        {
+          "VulnerabilityID": "GHSA-FIXTURE-HIGH",
+          "PkgID": "com.squareup.okhttp3:okhttp:5.5.1",
+          "Severity": "HIGH",
+          "FixedVersion": "5.5.2"
+        }
+      ]
+    }
+  ]
+}

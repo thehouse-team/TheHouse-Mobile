@@ -79,6 +79,21 @@ android {
     }
 }
 
+// D21 adenda SCA: activar dependency locking solo en los classpath de runtime
+// de producción. Las configuraciones de test/androidTest/debug-only NO se
+// bloquean: Trivy excluye dependencias de desarrollo por defecto y el gate se
+// aplica al artefacto que realmente se envía al dispositivo.
+// D21 adenda SCA (NV-02/NV-18): Trivy declara soporte oficial para
+// `*gradle.lockfile` (vulnerabilidades + SBOM, sin acceso a Internet, dependencias
+// de desarrollo excluidas por defecto). `libs.versions.toml` NO es un artefacto
+// soportado: escanearlo no cubre dependencias transitivas. Se bloquean las dos
+// configuraciones de runtime de producción para generar un inventario REAL.
+configurations.configureEach {
+    if (name == "releaseRuntimeClasspath" || name == "debugRuntimeClasspath") {
+        resolutionStrategy.activateDependencyLocking()
+    }
+}
+
 // versión según VERSIONING.md: 1.0.0 → 10000
 // (definida en defaultConfig: versionCode = 10000, versionName = "1.0.0")
 
@@ -176,4 +191,39 @@ tasks.register<JacocoReport>("jacocoDebugTestReport") {
         "dir" to buildDir,
         "includes" to listOf("jacoco/*.exec", "outputs/unit_test_code_coverage/debugUnitTest/*.exec"),
     )))
+}
+
+// D21 adenda SCA — inventario verificable de dependencias.
+// `gradle.lockfile` es el único artefacto Gradle que Trivy escanea como ecosistema
+// Java (docs oficiales: coverage/language/java). Se genera resolviendo los
+// classpaths de runtime reales, nunca a mano.
+tasks.register("resolveScaDependencies") {
+    group = "security"
+    description = "Resuelve los classpaths de producción para generar gradle.lockfile."
+    notCompatibleWithConfigurationCache("Resuelve configuraciones en tiempo de ejecución.")
+    doLast {
+        configurations.getByName("releaseRuntimeClasspath").resolve()
+        configurations.getByName("debugRuntimeClasspath").resolve()
+    }
+}
+
+tasks.register("verifyDependencyInventory") {
+    group = "security"
+    description = "Falla si no existe un inventario Gradle real y no vacío."
+    notCompatibleWithConfigurationCache("Lee el lockfile del proyecto en tiempo de ejecución.")
+    doLast {
+        val lockFile = file("gradle.lockfile")
+        require(lockFile.exists()) {
+            "SCA_INVENTORY_MISSING: no existe gradle.lockfile. " +
+                "Ejecuta: ./gradlew :app:resolveScaDependencies --write-locks"
+        }
+        val coordinates = lockFile.readLines().filter { line ->
+            line.isNotBlank() && !line.startsWith("#") &&
+                line.contains(":") && !line.startsWith("empty=")
+        }
+        require(coordinates.isNotEmpty()) {
+            "SCA_INVENTORY_EMPTY: gradle.lockfile no contiene coordenadas resueltas."
+        }
+        println("SCA_INVENTORY_OK components=" + coordinates.size)
+    }
 }

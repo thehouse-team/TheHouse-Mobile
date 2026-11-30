@@ -22,6 +22,14 @@ import retrofit2.HttpException
 class ProfileRepositoryImpl(
     private val api: ProfileApi,
     private val cache: OfflineCacheStore? = null,
+    /**
+     * D21 adenda H-02: generación de sesión. Default no-op para preservar fakes
+     * y tests existentes. En producción lo aporta `AppContainer` y cambia en
+     * CADA transición de identidad (logout→login de la MISMA cuenta incluido).
+     * El access token NO se usa como generación. Se declara ANTES de
+     * `currentUserId` para no romper el trailing lambda de los tests existentes.
+     */
+    private val sessionEpoch: () -> Long = { 0L },
     private val currentUserId: () -> String? = { null },
 ) : ProfileRepository {
 
@@ -30,12 +38,12 @@ class ProfileRepositoryImpl(
     // Así ningún consumidor (GetProfileUseCase, ViewModels) recibe el perfil
     // de otra cuenta aunque la invalidación del observador aún no haya corrido.
     override val profileState: Flow<UserProfile?> = _profileState.map { profile ->
-        if (profile != null && stateOwner == currentUserId()) profile else null
+        if (profile != null && stateOwner == currentUserId() && stateEpoch == sessionEpoch()) profile else null
     }
 
     private val _universityState = MutableStateFlow<University?>(null)
     override val universityState: Flow<University?> = _universityState.map { university ->
-        if (university != null && stateOwner == currentUserId()) university else null
+        if (university != null && stateOwner == currentUserId() && stateEpoch == sessionEpoch()) university else null
     }
 
     private val _quickSetupState = MutableStateFlow(false)
@@ -49,8 +57,13 @@ class ProfileRepositoryImpl(
     @Volatile
     private var stateOwner: String? = null
 
+    /** D21 adenda: generación de sesión a la que pertenece el estado publicado. */
+    @Volatile
+    private var stateEpoch: Long = -1L
+
     override fun clearProfileState() {
         stateOwner = currentUserId()
+        stateEpoch = sessionEpoch()
         _profileState.value = null
         _universityState.value = null
         _quickSetupState.value = false
@@ -58,6 +71,7 @@ class ProfileRepositoryImpl(
 
     override suspend fun loadProfile() {
         val userId = currentUserId()
+        val epoch = sessionEpoch()
         val cacheKey = userId?.let { OfflineCacheStore.Keys.profile(it) }
         // Ante un cambio de identidad se invalidan TODOS los observables antes
         // de cualquier HTTP. Así un fallo de la cuenta B nunca expone a la A.
@@ -65,16 +79,16 @@ class ProfileRepositoryImpl(
         try {
             val dto = api.getProfile()
             val profile = dto.toDomain()
-            if (currentUserId() == userId) applyProfile(profile, userId)
-            if (cacheKey != null && userId != null && currentUserId() == userId) {
+            if (currentUserId() == userId && sessionEpoch() == epoch) applyProfile(profile, userId, epoch)
+            if (cacheKey != null && userId != null && currentUserId() == userId && sessionEpoch() == epoch) {
                 cache?.put(cacheKey, ProfileSnapshot.from(profile), ProfileSnapshot.serializer(), userScope = userId)
             }
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (e: Exception) {
             val cached = cacheKey?.let { cache?.get(it, ProfileSnapshot.serializer()) }?.payload?.toDomain()
-            if (cached != null && isCacheFallbackEligible(e) && currentUserId() == userId) {
-                applyProfile(cached, userId)
+            if (cached != null && isCacheFallbackEligible(e) && currentUserId() == userId && sessionEpoch() == epoch) {
+                applyProfile(cached, userId, epoch)
                 return
             }
             throw e
@@ -91,8 +105,9 @@ class ProfileRepositoryImpl(
         loadProfile()
     }
 
-    private fun applyProfile(profile: UserProfile, owner: String?) {
+    private fun applyProfile(profile: UserProfile, owner: String?, epoch: Long) {
         stateOwner = owner
+        stateEpoch = epoch
         _profileState.value = profile
         _quickSetupState.value = profile.quickSetupCompleted
         _universityState.value = profile.university

@@ -78,3 +78,15 @@
 - [x] 702 tests / 0 failures / 0 errors (669 + 33); 8 gates + cobertura SUCCESS.
 - [ ] GPS físico, renderizado y `connectedDebugAndroidTest` — PENDING (sin dispositivo).
 - [ ] Merge de PR #37 — NO AUTORIZADO.
+
+## Adenda SCA (2026-11-29)
+
+- [x] Documentación oficial de Trivy consultada; `*gradle.lockfile` seleccionado como artefacto soportado.
+- [x] `app/gradle.lockfile` REAL generado con `--write-locks` (228 componentes, no inventado).
+- [x] `:app:verifyDependencyInventory` falla si el inventario falta o está vacío.
+- [x] Gate HIGH/CRITICAL sin `continue-on-error`, sin `ignore-unfixed` indiscriminado y sin excepciones.
+- [x] 5 pruebas controladas del gate con fixtures separados (limpio, HIGH, vacío, inexistente, fallo escáner).
+- [x] Regresión H-02 misma cuenta / nueva generación: RED→GREEN; 847/0/0.
+- [x] Branch protection consultada en lectura: `main` NO protegida; operación admin documentada.
+- [ ] CI remoto del HEAD final con job `sca` SUCCESS y componentes analizados > 0 (pendiente de push).
+- [ ] Merge de PR #37 - NO AUTORIZADO.

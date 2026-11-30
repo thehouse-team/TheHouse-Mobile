@@ -88,8 +88,8 @@ class D21H02CrossAccountIsolationTest {
         val currentUserId: () -> String? = {
             (sessionStore.state.value as? SessionState.Active)?.session?.userId
         }
-        profileRepo = ProfileRepositoryImpl(retrofit.create<ProfileApi>(), cache, currentUserId)
-        preferenceRepo = PreferenceRepositoryImpl(retrofit.create<PreferencesApi>(), cache, currentUserId)
+        profileRepo = ProfileRepositoryImpl(retrofit.create<ProfileApi>(), cache, currentUserId = currentUserId)
+        preferenceRepo = PreferenceRepositoryImpl(retrofit.create<PreferencesApi>(), cache, currentUserId = currentUserId)
     }
 
     @After

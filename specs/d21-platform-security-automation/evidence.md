@@ -602,3 +602,34 @@ individual (SPEC/PLAN/TASK actualizados). Reporte:
 - PR #37 tras el push: OPEN / MERGEABLE (base `main`). NO MERGEADO.
 - CI remoto: dos runs sobre `d3a0dec` â†’ **SUCCESS**
   (`46357156940` 5m12s y `46357165056` 3m42s; `head_sha` verificado por API).
+
+## Adenda D21 DEVSECOPS-SCA (2026-11-29, HEAD inicial fe99567)
+
+### Causa raíz y solución
+- Trivy anterior: `trivy fs .` ? `[pom] Detecting vulnerabilities...`, Report Summary vacía; dependencias Gradle NO escaneadas. `libs.versions.toml` no es artefacto Java soportado.
+- Seleccionado `app/gradle.lockfile` (docs oficiales Trivy: `*gradle.lockfile` soporta vulnerabilidades y SBOM sin Internet).
+- Lockfile REAL: 228 componentes, 233 líneas, generado resolviendo `releaseRuntimeClasspath` y `debugRuntimeClasspath` con `--write-locks`.
+- `:app:verifyDependencyInventory` ? `SCA_INVENTORY_OK components=228`, exit 0.
+
+### Gate y pruebas controladas
+- `powershell -File sca/tests/gate-tests.ps1` ? 5/5 PASS (clean=0; high-confirmed=1; empty=1; missing=1; scanner-failure=1).
+- Sin `continue-on-error`, sin `ignore-unfixed`, sin excepciones ni supresión de severidades.
+
+### Regresión H-02 (misma cuenta, nueva generación)
+- RED: preferencia tardía de la generación 1 (`budget.min=1000`) sobrescribió la generación 2.
+- GREEN: `D21H02SameUserReloginTest` 2/2 PASS tras agregar `sessionEpoch` atómico en `AppContainer` y guard en ambos repositorios. La rotación de token no incrementa la generación.
+
+### Gates locales
+| Comando | Resultado |
+|---|---|
+| `clean testDebugUnitTest jacocoDebugTestReport` | SUCCESS — 847 / 0 / 0 (845 + 2) |
+| `*HttpIntegrationTest` | SUCCESS |
+| `lintDebug` | SUCCESS — 0 errores SARIF |
+| `assembleDebug` | SUCCESS |
+| `compileDebugAndroidTestKotlin` + `assembleDebugAndroidTest` | SUCCESS |
+| `compileReleaseKotlin` + `assembleRelease` | SUCCESS (sin credenciales privadas) |
+| `git diff --check` | exit 0 |
+| `sca/tests/gate-tests.ps1` | 5/5 PASS |
+
+- JaCoCo: líneas 35.48 % (8288/23359), ramas 33.75 % (3214/9524).
+- Branch protection (`main`): 404 "Branch not protected" — documentado, no modificado.

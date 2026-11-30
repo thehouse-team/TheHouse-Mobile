@@ -1,0 +1,11 @@
+{
+  "Results": [
+    {
+      "Target": "app/gradle.lockfile",
+      "Class": "lang-pkgs",
+      "Type": "gradle.lockfile",
+      "Packages": [],
+      "Vulnerabilities": []
+    }
+  ]
+}

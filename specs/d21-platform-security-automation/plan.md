@@ -64,3 +64,14 @@ global; sin mejoras por iniciativa propia; esperar aprobación humana de la vali
 | P21 | D21-T21 | Fotos: decidir UI existente, corregir DTO de respuesta, moderación 422/503 en formularios | 8 tests MockWebServer |
 | P22 | D21-T22 | POST_NOTIFICATIONS persistente + solicitud contextual única | 7 tests de política + 1 store |
 | P23 | D21-T23 | JaCoCo, matrices, trazabilidad, evidencia, gates y push al PR #37 | 702 tests, `git diff --check`, CI SUCCESS |
+
+## ADENDA DEVSECOPS SCA (misma rama / PR #37)
+
+| Fase | Task | Descripción | Verificación |
+|---|---|---|---|
+| P24 | D21-T64 | Causa raíz del SCA: `trivy fs .` solo detectó `pom`, Report Summary vacía; `libs.versions.toml` no es artefacto soportado | Docs oficiales Trivy Java coverage + log run 46353919541 |
+| P25 | D21-T65 | Dependency locking real: `releaseRuntimeClasspath`/`debugRuntimeClasspath`, `app/gradle.lockfile`, tareas `resolveScaDependencies` y `verifyDependencyInventory` | 228 componentes; verificación Gradle exit 0 |
+| P26 | D21-T66 | Gate bloqueante `sca/gate.ps1` + fixtures sintéticos y pruebas controladas (limpio/high/vacío/inexistente/fallo escáner) | 5/5 PASS, sin dependencias vulnerables reales |
+| P27 | D21-T67 | CI real: job `sca`, lockfile → Trivy JSON + SBOM CycloneDX, gate sin `continue-on-error`, artefacto `sca-evidence` | CI remoto del HEAD final (pendiente) |
+| P28 | D21-T68 | Regresión H-02 misma cuenta/nueva generación de sesión (epoch atómico, no token) | RED→GREEN; 847/0/0 |
+| P29 | D21-T69 | Gates completos, matrices DevSecOps/OWASP/trazabilidad, evidencia, memoria, commit/push sin merge | `git diff --check`, reporte D21_DEVSECOPS_SCA_SECURITY_GATE.md |
