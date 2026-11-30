@@ -188,7 +188,12 @@ class AppContainer(context: Context) {
     }
 
     /** D21 hotfix: Coil NO comparte el cliente Bearer de Retrofit. */
-    val imageHttpClient: OkHttpClient by lazy { ImageHttpClientFactory.create() }
+    val imageHttpClient: OkHttpClient by lazy {
+        ImageHttpClientFactory.create(
+            apiBaseUrl = config.apiBaseUrl,
+            accessTokenProvider = { sessionStore.accessToken },
+        )
+    }
 
     val imageLoader: ImageLoader by lazy {
         ImageLoaderFactory.create(

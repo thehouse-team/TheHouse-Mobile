@@ -103,7 +103,10 @@ class D21ImagePipelineTest {
                 .build(),
         )
         val url = server.url("/foto.webp")
-        val client = ImageHttpClientFactory.create()
+        val client = ImageHttpClientFactory.create(
+            apiBaseUrl = "https://example.invalid/",
+            accessTokenProvider = { "token" },
+        )
         val request = Request.Builder().url(url).build()
         val response = client.newCall(request).execute()
         response.use {
