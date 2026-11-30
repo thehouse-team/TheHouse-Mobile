@@ -316,6 +316,14 @@ class U2ViewModelFactory(
                 cancelVisit = container.cancelVisit,
             ) as T
 
+        modelClass.isAssignableFrom(com.thehouse.app.presentation.landlord.LandlordVisitsViewModel::class.java) ->
+            com.thehouse.app.presentation.landlord.LandlordVisitsViewModel(
+                getLandlordVisits = container.getLandlordVisits,
+                confirmVisit = container.confirmLandlordVisit,
+                rescheduleVisit = container.rescheduleLandlordVisit,
+                cancelVisit = container.cancelLandlordVisit,
+            ) as T
+
         modelClass.isAssignableFrom(com.thehouse.app.presentation.requests.RequestsViewModel::class.java) ->
             com.thehouse.app.presentation.requests.RequestsViewModel(
                 getRequests = container.getUserRequests,

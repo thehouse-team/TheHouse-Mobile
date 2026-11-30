@@ -34,6 +34,7 @@ import java.time.format.DateTimeFormatter
 @Composable
 fun VisitDetailScreen(
     state: VisitDetailUiState,
+    message: String? = null,
     onBack: () -> Unit,
     onRetry: () -> Unit,
     onCancel: () -> Unit,
@@ -52,6 +53,7 @@ fun VisitDetailScreen(
                 .padding(horizontal = Spacing.xl, vertical = Spacing.lg),
             verticalArrangement = Arrangement.spacedBy(Spacing.lg),
         ) {
+            message?.let { com.thehouse.app.presentation.components.InlineMessage(text = it) }
             when {
                 state.isLoading -> LoadingView(
                     message = "Cargando visita…",

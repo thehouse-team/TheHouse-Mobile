@@ -619,6 +619,18 @@ fun TheHouseRoot(factory: U2ViewModelFactory, modifier: Modifier = Modifier) {
                         )
                     }
                 }
+                composable(AppRoutes.landlordVisits.route) {
+                    if (!isAuthenticated) {
+                        LaunchedEffect(Unit) {
+                            navController.navigate(AppRoutes.login.route) { launchSingleTop = true }
+                        }
+                    } else {
+                        com.thehouse.app.presentation.landlord.LandlordVisitsDestination(
+                            factory = factory,
+                            onBack = { navController.popBackStack() },
+                        )
+                    }
+                }
                 composable(
                     route = ScheduleVisitRoute.PATTERN,
                     arguments = listOf(navArgument(ScheduleVisitRoute.ID_ARGUMENT) {
@@ -692,8 +704,17 @@ fun TheHouseRoot(factory: U2ViewModelFactory, modifier: Modifier = Modifier) {
                             factory = detailFactory,
                         )
                         val visitState by visitVm.uiState.collectAsStateWithLifecycle()
+                        var detailMessage by remember { mutableStateOf<String?>(null) }
+                        LaunchedEffect(visitVm) {
+                            visitVm.effects.collect { effect ->
+                                if (effect is com.thehouse.app.presentation.visits.VisitDetailEffect.ShowMessage) {
+                                    detailMessage = effect.text
+                                }
+                            }
+                        }
                         VisitDetailScreen(
                             state = visitState,
+                            message = detailMessage,
                             onBack = { navController.popBackStack() },
                             onRetry = { visitVm.onEvent(VisitDetailEvent.Load) },
                             onCancel = { visitVm.onEvent(VisitDetailEvent.Cancel) },
@@ -853,6 +874,11 @@ fun TheHouseRoot(factory: U2ViewModelFactory, modifier: Modifier = Modifier) {
                                     launchSingleTop = true
                                 }
                             },
+                            onOpenLandlordVisits = {
+                                navController.navigate(AppRoutes.landlordVisits.route) {
+                                    launchSingleTop = true
+                                }
+                            },
                             onActivated = {
                                 navController.navigate(AppRoutes.landlordDashboard.route) {
                                     popUpTo(AppRoutes.home.route) { inclusive = false }
@@ -939,6 +965,11 @@ fun TheHouseRoot(factory: U2ViewModelFactory, modifier: Modifier = Modifier) {
                             onDeleted = { navController.popBackStack() },
                             onOpenLandlordRequests = {
                                 navController.navigate(AppRoutes.landlordRequests.route) {
+                                    launchSingleTop = true
+                                }
+                            },
+                            onOpenLandlordVisits = {
+                                navController.navigate(AppRoutes.landlordVisits.route) {
                                     launchSingleTop = true
                                 }
                             },

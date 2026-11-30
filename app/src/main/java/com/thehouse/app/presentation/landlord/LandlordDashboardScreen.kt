@@ -59,6 +59,7 @@ fun LandlordDashboardDestination(
     onCreateBuilding: () -> Unit,
     onBuildingClick: (String) -> Unit,
     onOpenLandlordRequests: () -> Unit,
+    onOpenLandlordVisits: () -> Unit,
     onActivated: () -> Unit,
 ) {
     val dashboardVm: LandlordDashboardViewModel = viewModel(factory = factory)
@@ -105,6 +106,7 @@ fun LandlordDashboardDestination(
             onCreateBuilding = onCreateBuilding,
             onBuildingClick = onBuildingClick,
             onOpenLandlordRequests = onOpenLandlordRequests,
+            onOpenLandlordVisits = onOpenLandlordVisits,
             onRetry = { dashboardVm.onEvent(LandlordDashboardEvent.Retry) },
         )
     }
@@ -117,6 +119,7 @@ fun LandlordDashboardScreen(
     onCreateBuilding: () -> Unit,
     onBuildingClick: (String) -> Unit,
     onOpenLandlordRequests: () -> Unit,
+    onOpenLandlordVisits: () -> Unit,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -247,6 +250,10 @@ fun LandlordDashboardScreen(
                                         },
                                         onClick = onCreateBuilding,
                                         enabled = canCreate,
+                                    )
+                                    TheHouseSecondaryButton(
+                                        text = "Visitas recibidas",
+                                        onClick = onOpenLandlordVisits,
                                     )
                                     TheHouseSecondaryButton(
                                         text = "Solicitudes recibidas",

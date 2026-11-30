@@ -340,6 +340,23 @@ class AppContainer(context: Context) {
     val getVisit: GetVisitUseCase by lazy { GetVisitUseCase(visitsRepository) }
     val cancelVisit: CancelVisitUseCase by lazy { CancelVisitUseCase(visitsRepository) }
 
+    // Arrendador: calendario y acciones reales sobre visitas recibidas.
+    val getLandlordVisits: com.thehouse.app.domain.usecase.GetLandlordVisitsUseCase by lazy {
+        com.thehouse.app.domain.usecase.GetLandlordVisitsUseCase(visitsRepository)
+    }
+    val getLandlordVisit: com.thehouse.app.domain.usecase.GetLandlordVisitUseCase by lazy {
+        com.thehouse.app.domain.usecase.GetLandlordVisitUseCase(visitsRepository)
+    }
+    val confirmLandlordVisit: com.thehouse.app.domain.usecase.ConfirmLandlordVisitUseCase by lazy {
+        com.thehouse.app.domain.usecase.ConfirmLandlordVisitUseCase(visitsRepository)
+    }
+    val rescheduleLandlordVisit: com.thehouse.app.domain.usecase.RescheduleLandlordVisitUseCase by lazy {
+        com.thehouse.app.domain.usecase.RescheduleLandlordVisitUseCase(visitsRepository)
+    }
+    val cancelLandlordVisit: com.thehouse.app.domain.usecase.CancelLandlordVisitUseCase by lazy {
+        com.thehouse.app.domain.usecase.CancelLandlordVisitUseCase(visitsRepository)
+    }
+
     val selectedUniversityRepository: SelectedUniversityRepository by lazy {
         SelectedUniversityRepositoryImpl(preferences = preferences)
     }

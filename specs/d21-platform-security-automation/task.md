@@ -49,3 +49,8 @@ Todas las tasks están autorizadas por instrucción humana explícita (FASE C, 2
 - [x] D21-T44 — Activación arrendador tras login, efectos no-op y cancelación de visitas confirmadas
 - [x] D21-T45 — Payload FCM híbrido y estado inicial de conversación cerrada
 - [x] D21-T46 — Pruebas de regresión, gates, evidencia/emulador, commit/push y CI del PR #37 (sin merge)
+- [x] D21-T47 — Auditoría contractual visitas arrendador (5 endpoints reales, sin reject)
+- [x] D21-T48 — Implementar calendario arrendador: API/DTO/dominio/repo/usecases/VM/pantalla/ruta/acceso
+- [x] D21-T49 — Códigos de error de visitas y efecto del detalle conectado
+- [x] D21-T50 — HTTP MockWebServer + VM tests de visitas arrendador y convenios
+- [x] D21-T51 — Gates, documentación, memoria, commit/push y CI del PR #37 (sin merge)

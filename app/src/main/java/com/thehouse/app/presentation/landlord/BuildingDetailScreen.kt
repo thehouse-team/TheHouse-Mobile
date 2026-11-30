@@ -73,6 +73,7 @@ fun BuildingDetailDestination(
     onEditRoom: (String, String) -> Unit,
     onDeleted: () -> Unit,
     onOpenLandlordRequests: () -> Unit,
+    onOpenLandlordVisits: () -> Unit,
 ) {
     val detailFactory = remember(buildingId) { factory.buildingDetail(buildingId) }
     val viewModel: BuildingDetailViewModel = viewModel(factory = detailFactory)
@@ -161,6 +162,7 @@ fun BuildingDetailDestination(
             propertyProofPicker.launch(arrayOf("application/pdf", "image/jpeg", "image/png"))
         },
         onOpenLandlordRequests = onOpenLandlordRequests,
+        onOpenLandlordVisits = onOpenLandlordVisits,
     )
 
     if (showDeleteDialog) {
@@ -201,6 +203,7 @@ fun BuildingDetailScreen(
     onPickIne: () -> Unit,
     onPickPropertyProof: () -> Unit,
     onOpenLandlordRequests: () -> Unit,
+    onOpenLandlordVisits: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val building = state.building
@@ -342,10 +345,16 @@ fun BuildingDetailScreen(
                         )
                     }
                     item {
-                        TheHouseSecondaryButton(
-                            text = "Solicitudes de mis cuartos",
-                            onClick = onOpenLandlordRequests,
-                        )
+                        Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                            TheHouseSecondaryButton(
+                                text = "Visitas recibidas",
+                                onClick = onOpenLandlordVisits,
+                            )
+                            TheHouseSecondaryButton(
+                                text = "Solicitudes de mis cuartos",
+                                onClick = onOpenLandlordRequests,
+                            )
+                        }
                     }
                     item {
                         TheHouseSecondaryButton(

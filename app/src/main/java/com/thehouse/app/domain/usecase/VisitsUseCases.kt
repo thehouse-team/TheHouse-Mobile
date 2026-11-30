@@ -1,5 +1,7 @@
 package com.thehouse.app.domain.usecase
 
+import com.thehouse.app.domain.model.LandlordVisit
+import com.thehouse.app.domain.model.LandlordVisitStatusFilter
 import com.thehouse.app.domain.model.PagedResult
 import com.thehouse.app.domain.model.Visit
 import com.thehouse.app.domain.model.VisitCreation
@@ -39,4 +41,40 @@ class GetVisitUseCase(private val repository: VisitsRepository) {
 class CancelVisitUseCase(private val repository: VisitsRepository) {
     suspend operator fun invoke(id: String, reason: String? = null): Result<Visit> =
         repository.cancelVisit(id, reason)
+}
+
+class GetLandlordVisitsUseCase(private val repository: VisitsRepository) {
+    suspend operator fun invoke(
+        from: String? = null,
+        to: String? = null,
+        status: LandlordVisitStatusFilter? = null,
+        roomId: String? = null,
+        page: Int = 1,
+        pageSize: Int = 20,
+    ): Result<PagedResult<LandlordVisit>> =
+        repository.getLandlordVisits(from, to, status, roomId, page, pageSize)
+}
+
+class GetLandlordVisitUseCase(private val repository: VisitsRepository) {
+    suspend operator fun invoke(id: String): Result<LandlordVisit> = repository.getLandlordVisit(id)
+}
+
+class ConfirmLandlordVisitUseCase(private val repository: VisitsRepository) {
+    suspend operator fun invoke(id: String): Result<LandlordVisit> = repository.confirmLandlordVisit(id)
+}
+
+class RescheduleLandlordVisitUseCase(private val repository: VisitsRepository) {
+    suspend operator fun invoke(
+        id: String,
+        scheduledAt: String,
+        note: String? = null,
+    ): Result<LandlordVisit> = repository.rescheduleLandlordVisit(id, scheduledAt, note)
+}
+
+class CancelLandlordVisitUseCase(private val repository: VisitsRepository) {
+    suspend operator fun invoke(
+        id: String,
+        reason: String,
+        note: String? = null,
+    ): Result<LandlordVisit> = repository.cancelLandlordVisit(id, reason, note)
 }

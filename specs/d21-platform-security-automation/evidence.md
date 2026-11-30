@@ -433,3 +433,66 @@ APK instalado y arrancado; arranque → onboarding → Home → «Publicar mi re
 Crash buffer vacío y sin `FATAL EXCEPTION`. UI dump real mostró:
 `Sin cuartos`, `Ocupación`, `1 registrados`, `UD3`, `Nuevo edificio`, `Solicitudes recibidas`.
 Captura: `C:/Users/skinn/AppData/Local/Temp/opencode/d21_closure_home.png`.
+
+---
+
+## ADENDA — Cierre definitivo de visitas, convenios y arrendamientos (2026-11-29)
+
+Base `8030f22`, MISMO PR #37 (OPEN / MERGEABLE / CI SUCCESS), sin merge, sin rama/PR nuevo,
+sin Backend/GenAI/ML/ONNX/infra, sin mutaciones productivas adicionales.
+
+### Corrección de clasificación del reporte anterior
+El reporte anterior clasificó las acciones del arrendador sobre visitas como EXTERNAL_BLOCKER.
+Esa clasificación era INCORRECTA: el Backend las expone y soporta; la ausencia era un GAP MOBILE.
+`docs/sdd/reports/D21_LANDLORD_END_TO_END_AUDIT.md:50` afirmaba implementadas acciones que no
+existían en código (`VisitsApi.kt` sólo tenía 4 endpoints). Se corrige implementando el GAP.
+
+### Contrato Backend verificado (solo lectura)
+`VisitsEndpoint.cs:112-123`: `GET /api/v1/landlord/visits` (from,to,status,roomId,page,pageSize),
+`GET /api/v1/landlord/visits/{id}`, `POST .../confirm`, `POST .../reschedule`, `POST .../cancel`.
+`VisitContracts.cs:59-98`: `LandlordVisitResponse` expone `Student{name,university}` únicamente;
+`LandlordCancelVisitRequest.reason ∈ not_available|schedule_conflict|other` y `note` obligatoria
+cuando reason=other; `RescheduleVisitRequest{scheduledAt,note}`; status `requested|confirmed|cancelled`.
+Sin endpoint `visits/reject` (verificado por búsqueda exhaustiva y `Visit.cs:3-5`).
+`LandlordVisitsHttpTests.cs:18-191` prueba calendario, confirm, reschedule, cancel y no fuga de PII.
+
+### GAP MOBILE cerrado
+- `VisitsApi.kt`: 5 declaraciones Retrofit reales añadidas (rutas/métodos/query/body contractuales).
+- DTOs: `LandlordVisitDto`, `LandlordVisitStudentDto`, `VisitCancellationDto`,
+  `LandlordVisitListDto`, `RescheduleVisitRequestDto`, `LandlordCancelVisitRequestDto`.
+- Dominio: `LandlordVisit`, `LandlordVisitStatusFilter`, 5 métodos en `VisitsRepository`
+  (con default honesto de error para fakes) y 5 casos de uso.
+- Data: mapper con SOLO campos permitidos del estudiante; repositorio con manejo de
+  413/415/409/403 y `Retry-After`.
+- Presentación: `LandlordVisitsViewModel` + `LandlordVisitsScreen` con calendario, filtros,
+  confirmar, reprogramar (DatePicker + chips 08:00–20:00 cada 15 min, 2 h–60 días, CDMX) y
+  cancelar con confirmación y motivo contractual. Sin `reject`.
+- Navegación: `AppRoutes.landlordVisits`, composable con guard de autenticación, acceso desde
+  Mis alojamientos y desde el detalle del edificio. Sin callbacks no-op.
+- Refresco: tras cada mutación exitosa se actualiza la tarjeta con la respuesta real y se
+  recarga el calendario (`load(clearInfo=false)` conserva el mensaje de éxito).
+- Errores: añadidos `visit_state`, `content_rejected`, `moderation_unavailable` con mensajes Spanish.
+- `VisitDetailEffect.ShowMessage` conectado (antes no-op).
+
+### Convenios / arrendamientos — resultado de auditoría
+Los 9 endpoints de `AgreementsApi.kt` tienen repositorio, caso de uso, ViewModel y acción visible
+verificados: propuesta, listado/detalle, emisión de código, cancelación, finalización, preview,
+accept, y `GET /users/me/rental`. El flujo de código (RentalCode → Preview → Accept → Mi renta)
+está cableado y usa `acceptedTerms=true` contractual.
+**Bloqueo Backend real**: no existe `GET /api/v1/agreements/{id}` ni `GET /api/v1/agreements/mine`
+para estudiantes (`RentalsEndpoint.cs:24-30,56-63` sólo expone preview/accept y rental activo).
+Por ello no se puede implementar un «detalle de convenio pendiente» del estudiante sin inventar un
+endpoint. Solicitud técnica al responsable Backend: exponer `GET /api/v1/agreements/{id}` con
+alcance al estudiante dueño del convenio, DTO sin dirección/PII y estados `pending|active|ended|cancelled`.
+
+### Gates
+`clean compileDebugKotlin`, `testDebugUnitTest`, `lintDebug`, `assembleDebug`,
+`compileDebugAndroidTestKotlin`, `assembleDebugAndroidTest`, `jacocoDebugTestReport`,
+`git diff --check` — todos SUCCESS / exit 0.
+Conteo real: **786 tests, 0 failures, 0 errors** (771 baseline + 15 nuevos).
+JaCoCo: 34.84 % líneas (8030/23045), 32.11 % ramas (3029/9434).
+
+### Emulador
+`adb devices` sin dispositivos al inicio de esta adenda; no se ejecutó instalación ni navegación
+en esta iteración. Evidencia de runtime previa (8030f22) preservada: arranque, Home, dashboard
+sin crash; no se declara certificación física nueva.

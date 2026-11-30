@@ -43,3 +43,32 @@ data class VisitCreation(
     /** true en replay 200 con la misma Idempotency-Key. */
     val replayed: Boolean,
 )
+
+/**
+ * Vista del arrendador (`LandlordVisitResponse`). El contrato expone SOLO
+ * nombre y universidad del estudiante; nunca teléfono, correo ni dirección.
+ */
+data class LandlordVisit(
+    val id: String,
+    val roomId: String,
+    val roomTitle: String,
+    val buildingId: String = "",
+    val scheduledAt: Instant,
+    val previousScheduledAt: Instant? = null,
+    val timeZone: String,
+    val status: VisitStatus,
+    val message: String? = null,
+    val studentName: String? = null,
+    val studentUniversity: String? = null,
+    val cancelledBy: String? = null,
+    val cancelReason: String? = null,
+    val confirmedAt: Instant? = null,
+    val cancelledAt: Instant? = null,
+)
+
+/** Filtro contractual del calendario (`requested|confirmed|cancelled`). */
+enum class LandlordVisitStatusFilter(val api: String) {
+    REQUESTED("requested"),
+    CONFIRMED("confirmed"),
+    CANCELLED("cancelled");
+}

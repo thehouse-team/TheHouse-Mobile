@@ -3,11 +3,15 @@ package com.thehouse.app.data.visits.repository
 import com.thehouse.app.data.remote.api.VisitsApi
 import com.thehouse.app.data.remote.dto.visits.CancelVisitRequestDto
 import com.thehouse.app.data.remote.dto.visits.CreateVisitRequestDto
+import com.thehouse.app.data.remote.dto.visits.LandlordCancelVisitRequestDto
 import com.thehouse.app.data.remote.dto.visits.ProblemDetailsDto
+import com.thehouse.app.data.remote.dto.visits.RescheduleVisitRequestDto
 import com.thehouse.app.data.visits.mapper.toDomain
 import com.thehouse.app.domain.error.DomainError
 import com.thehouse.app.domain.error.VisitErrorCode
 import com.thehouse.app.domain.error.VisitException
+import com.thehouse.app.domain.model.LandlordVisit
+import com.thehouse.app.domain.model.LandlordVisitStatusFilter
 import com.thehouse.app.domain.model.PagedResult
 import com.thehouse.app.domain.model.Visit
 import com.thehouse.app.domain.model.VisitCreation
@@ -122,6 +126,80 @@ class VisitsRepositoryImpl(
         } else {
             Result.failure(errorFor(response))
         }
+    }
+
+    override suspend fun getLandlordVisits(
+        from: String?,
+        to: String?,
+        status: LandlordVisitStatusFilter?,
+        roomId: String?,
+        page: Int,
+        pageSize: Int,
+    ): Result<PagedResult<LandlordVisit>> = safeCall {
+        val response = api.getLandlordVisits(
+            from = from,
+            to = to,
+            status = status?.api,
+            roomId = roomId,
+            page = page,
+            pageSize = pageSize,
+        )
+        val body = response.body()
+        if (response.isSuccessful && body != null) {
+            Result.success(
+                PagedResult(
+                    items = body.items.map { it.toDomain() },
+                    page = body.page,
+                    pageSize = body.pageSize,
+                    totalItems = body.totalItems,
+                    totalPages = body.totalPages,
+                ),
+            )
+        } else {
+            Result.failure(errorFor(response))
+        }
+    }
+
+    override suspend fun getLandlordVisit(id: String): Result<LandlordVisit> = safeCall {
+        val response = api.getLandlordVisit(id)
+        val body = response.body()
+        if (response.isSuccessful && body != null) Result.success(body.toDomain())
+        else Result.failure(errorFor(response))
+    }
+
+    override suspend fun confirmLandlordVisit(id: String): Result<LandlordVisit> = safeCall {
+        val response = api.confirmLandlordVisit(id)
+        val body = response.body()
+        if (response.isSuccessful && body != null) Result.success(body.toDomain())
+        else Result.failure(errorFor(response))
+    }
+
+    override suspend fun rescheduleLandlordVisit(
+        id: String,
+        scheduledAt: String,
+        note: String?,
+    ): Result<LandlordVisit> = safeCall {
+        val response = api.rescheduleLandlordVisit(
+            id = id,
+            body = RescheduleVisitRequestDto(scheduledAt = scheduledAt, note = note),
+        )
+        val body = response.body()
+        if (response.isSuccessful && body != null) Result.success(body.toDomain())
+        else Result.failure(errorFor(response))
+    }
+
+    override suspend fun cancelLandlordVisit(
+        id: String,
+        reason: String,
+        note: String?,
+    ): Result<LandlordVisit> = safeCall {
+        val response = api.cancelLandlordVisit(
+            id = id,
+            body = LandlordCancelVisitRequestDto(reason = reason, note = note),
+        )
+        val body = response.body()
+        if (response.isSuccessful && body != null) Result.success(body.toDomain())
+        else Result.failure(errorFor(response))
     }
 
     private fun errorFor(response: Response<*>): VisitException {

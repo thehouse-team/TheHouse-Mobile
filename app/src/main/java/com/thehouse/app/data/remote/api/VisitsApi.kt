@@ -2,6 +2,10 @@ package com.thehouse.app.data.remote.api
 
 import com.thehouse.app.data.remote.dto.visits.CancelVisitRequestDto
 import com.thehouse.app.data.remote.dto.visits.CreateVisitRequestDto
+import com.thehouse.app.data.remote.dto.visits.LandlordCancelVisitRequestDto
+import com.thehouse.app.data.remote.dto.visits.LandlordVisitDto
+import com.thehouse.app.data.remote.dto.visits.LandlordVisitListDto
+import com.thehouse.app.data.remote.dto.visits.RescheduleVisitRequestDto
 import com.thehouse.app.data.remote.dto.visits.VisitDto
 import com.thehouse.app.data.remote.dto.visits.VisitsListResponseDto
 import retrofit2.Response
@@ -37,4 +41,34 @@ interface VisitsApi {
         @Path("id") id: String,
         @Body body: CancelVisitRequestDto = CancelVisitRequestDto(),
     ): Response<VisitDto>
+
+    // ===== Arrendador (NV-10 / VisitService real) =====
+
+    @GET("api/v1/landlord/visits")
+    suspend fun getLandlordVisits(
+        @Query("from") from: String? = null,
+        @Query("to") to: String? = null,
+        @Query("status") status: String? = null,
+        @Query("roomId") roomId: String? = null,
+        @Query("page") page: Int = 1,
+        @Query("pageSize") pageSize: Int = 20,
+    ): Response<LandlordVisitListDto>
+
+    @GET("api/v1/landlord/visits/{id}")
+    suspend fun getLandlordVisit(@Path("id") id: String): Response<LandlordVisitDto>
+
+    @POST("api/v1/landlord/visits/{id}/confirm")
+    suspend fun confirmLandlordVisit(@Path("id") id: String): Response<LandlordVisitDto>
+
+    @POST("api/v1/landlord/visits/{id}/reschedule")
+    suspend fun rescheduleLandlordVisit(
+        @Path("id") id: String,
+        @Body body: RescheduleVisitRequestDto,
+    ): Response<LandlordVisitDto>
+
+    @POST("api/v1/landlord/visits/{id}/cancel")
+    suspend fun cancelLandlordVisit(
+        @Path("id") id: String,
+        @Body body: LandlordCancelVisitRequestDto,
+    ): Response<LandlordVisitDto>
 }
