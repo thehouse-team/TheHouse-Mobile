@@ -84,6 +84,7 @@ fun NotificationsDestination(
             when (effect) {
                 is NotificationsEffect.NavigateToTarget -> handleTarget(
                     target = effect.target,
+                    notificationType = effect.type,
                     onNavigateToRequest = onNavigateToRequest,
                     onNavigateToConversation = onNavigateToConversation,
                     onNavigateToVisit = onNavigateToVisit,
@@ -127,6 +128,7 @@ fun NotificationsDestination(
 
 private fun handleTarget(
     target: NotificationTarget,
+    notificationType: String = "",
     onNavigateToRequest: (String) -> Unit,
     onNavigateToConversation: (String) -> Unit,
     onNavigateToVisit: (String) -> Unit,
@@ -135,7 +137,12 @@ private fun handleTarget(
     onNavigateToBuilding: (String) -> Unit,
     onNavigateToRoom: (String) -> Unit = {},
 ) {
-    when (val destination = NotificationDestinationResolver.fromTarget(target)) {
+    val destination = NotificationDestinationResolver.fromTarget(target)
+    if (notificationType == "agreement_proposed" && destination is NotificationDestination.Rental) {
+        onNavigateToAgreement()
+        return
+    }
+    when (destination) {
         is NotificationDestination.Request -> onNavigateToRequest(destination.id)
         is NotificationDestination.Conversation -> onNavigateToConversation(destination.id)
         is NotificationDestination.Visit -> onNavigateToVisit(destination.id)

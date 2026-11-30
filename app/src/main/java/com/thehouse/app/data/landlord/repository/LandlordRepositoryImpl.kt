@@ -189,23 +189,31 @@ class LandlordRepositoryImpl(
         roomsPerFloor: List<Int>,
         base: RoomBase,
     ): Result<PagedRooms> = safeCall {
-        val response = api.generateRooms(
-            id = buildingId,
-            body = GenerateRoomsDto(
-                floors = floors,
-                roomsPerFloor = roomsPerFloor,
-                numbering = "floor_prefix",
-                base = base.toDto(),
-            ),
-        )
-        finish(response) { page ->
-            PagedRooms(
-                items = page.items.map { it.toDomain() },
-                page = page.page,
-                pageSize = page.pageSize,
-                totalItems = page.totalItems,
-                totalPages = page.totalPages,
+        try {
+            val response = api.generateRooms(
+                id = buildingId,
+                body = GenerateRoomsDto(
+                    floors = floors,
+                    roomsPerFloor = roomsPerFloor,
+                    numbering = "floor_prefix",
+                    base = base.toDto(),
+                ),
             )
+            finish(response) { page ->
+                PagedRooms(
+                    items = page.items.map { it.toDomain() },
+                    page = page.page,
+                    pageSize = page.pageSize,
+                    totalItems = page.totalItems,
+                    totalPages = page.totalPages,
+                )
+            }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (processingFailure: Exception) {
+            // Si el servidor respondió 201 pero el cuerpo no pudo procesarse,
+            // no se repite el POST: se reconcilia con el listado real.
+            getRooms(buildingId)
         }
     }
 
