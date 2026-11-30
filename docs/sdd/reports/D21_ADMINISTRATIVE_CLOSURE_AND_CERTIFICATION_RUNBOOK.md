@@ -59,11 +59,10 @@ No se creó protección clásica redundante; no se sobrescribió ninguna políti
 **Verificación de checks sobre PR:** `gh pr view 37 --json statusCheckRollup`
 muestra ambos checks con `conclusion=SUCCESS` para el HEAD
 `9aeb7cbaf16d6bb1955e4279b9adb57cea228fa3`. El workflow declara
-`on: pull_request: branches: [main]`, por lo que ambos checks se ejecutan en eventos
-de PR. La evidencia consultada corresponde a ejecuciones disparadas por `push` a la
-rama feature; **no se inventa una ejecución de PR**: el alcance demostrable es que
-los checks existen, están configurados como requeridos y el workflow los define para
-`pull_request`. No se realizaron pruebas destructivas ni se crearon cambios
+`on: pull_request: branches: [main]`. Tras el push de esta adenda se obtuvo
+evidencia directa de evento PR: run `46365070584` (`event=pull_request`,
+HEAD `cdfd487`, **SUCCESS**) con ambos jobs; el run `46365064445` (`event=push`)
+también SUCCESS. No se realizaron pruebas destructivas ni se crearon cambios
 vulnerables para comprobar el enforcement.
 
 **PR #37:** OPEN / MERGEABLE, **sin merge**.
