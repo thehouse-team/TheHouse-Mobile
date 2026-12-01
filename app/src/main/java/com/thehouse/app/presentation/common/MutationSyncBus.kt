@@ -57,6 +57,10 @@ object MutationSyncBus {
 
     fun configureSessionEpochProvider(provider: () -> Long) {
         sessionEpochProviderRef.set(provider)
+        // Cambiar el proveedor implica nuevo contexto de sesion: resetear versiones.
+        trackedSessionEpoch = Long.MIN_VALUE
+        versionCounters.clear()
+        _versions.value = emptyMap()
     }
 
     fun currentSessionEpoch(): Long = sessionEpochProviderRef.get().invoke()
@@ -101,7 +105,7 @@ object MutationSyncBus {
         val updated = _versions.value.toMutableMap()
         updated[event.resource] = version
         _versions.value = updated
-        val emitted = _events.tryEmit(finalEvent)
+        val emitted = runCatching { _events.tryEmit(finalEvent) }.getOrDefault(false)
         if (emitted) {
             runCatching { _debugFlow.tryEmit("invalidate resource=${event.resource} version=$version epoch=$epoch") }
         }
