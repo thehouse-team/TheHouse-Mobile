@@ -33,6 +33,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.thehouse.app.presentation.components.ErrorStateView
+import com.thehouse.app.presentation.requests.QuickQuestionLabels
 import com.thehouse.app.presentation.components.LoadingView
 import com.thehouse.app.presentation.components.TheHouseScreen
 import com.thehouse.app.presentation.components.TheHouseTextField
@@ -117,6 +118,31 @@ fun ConversationScreen(
                         .weight(1f),
                 )
                 else -> {
+                    if (state.requestQuickQuestions.isNotEmpty() || !state.requestMessage.isNullOrBlank()) {
+                        Surface(
+                            shape = MaterialTheme.shapes.medium,
+                            color = MaterialTheme.colorScheme.surfaceContainerLow,
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(Spacing.md),
+                                verticalArrangement = Arrangement.spacedBy(Spacing.xs),
+                            ) {
+                                state.requestQuickQuestions.forEach { question ->
+                                    Text(
+                                        text = "· ${QuickQuestionLabels.label(question)}",
+                                        style = MaterialTheme.typography.bodySmall,
+                                    )
+                                }
+                                state.requestMessage?.takeIf { it.isNotBlank() }?.let { msg ->
+                                    Text(
+                                        text = msg,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                    )
+                                }
+                            }
+                        }
+                    }
                     LazyColumn(
                         state = listState,
                         modifier = Modifier

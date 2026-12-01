@@ -127,16 +127,14 @@ class CreateRequestViewModel(
     private fun recoverExistingConversation() {
         val useCase = getUserRequests ?: return
         launch {
-            useCase(status = com.thehouse.app.domain.model.RequestStatus.PENDING).fold(
-                onSuccess = { page ->
-                    val conversationId = page.items.firstOrNull { it.room.id == roomId }
-                        ?.conversationId?.takeIf { it.isNotBlank() }
-                    if (conversationId != null) {
-                        updateState { it.copy(existingConversationId = conversationId) }
-                    }
-                },
-                onFailure = { /* Sin cambio de estado: el mensaje de error ya es suficiente. */ },
-            )
+            var found: String? = null
+            for (status in listOf(com.thehouse.app.domain.model.RequestStatus.PENDING, com.thehouse.app.domain.model.RequestStatus.ACCEPTED)) {
+                val id = useCase(status = status).getOrNull()?.items?.firstOrNull { it.room.id == roomId }?.conversationId?.takeIf { it.isNotBlank() }
+                if (id != null) { found = id; break }
+            }
+            if (found != null) {
+                updateState { it.copy(existingConversationId = found) }
+            }
         }
     }
 }

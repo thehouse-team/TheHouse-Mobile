@@ -5,7 +5,13 @@ import com.thehouse.app.domain.error.ChatException
 import com.thehouse.app.domain.error.DomainError
 import com.thehouse.app.domain.model.ChatMessage
 import com.thehouse.app.domain.model.MessagesFetch
+import com.thehouse.app.domain.model.QuickQuestion
+import com.thehouse.app.domain.model.RoomRequest
+import com.thehouse.app.domain.usecase.GetLandlordRequestUseCase
+import com.thehouse.app.domain.usecase.GetLandlordRequestsUseCase
 import com.thehouse.app.domain.usecase.GetMessagesUseCase
+import com.thehouse.app.domain.usecase.GetRequestUseCase
+import com.thehouse.app.domain.usecase.GetUserRequestsUseCase
 import com.thehouse.app.domain.usecase.MarkConversationReadUseCase
 import com.thehouse.app.domain.usecase.SendMessageUseCase
 import com.thehouse.app.presentation.common.BaseViewModel
@@ -29,6 +35,9 @@ data class ConversationUiState(
     val isClosed: Boolean = false,
     val errorCode: ChatErrorCode? = null,
     val errorMessage: String? = null,
+    /** Contexto contractual de la solicitud (preguntas rápidas + mensaje inicial). */
+    val requestQuickQuestions: List<QuickQuestion> = emptyList(),
+    val requestMessage: String? = null,
 )
 
 sealed interface ConversationEvent : UiEvent {
@@ -60,6 +69,11 @@ class ConversationViewModel(
     private val getMessages: GetMessagesUseCase,
     private val sendMessage: SendMessageUseCase,
     private val markRead: MarkConversationReadUseCase,
+    private val requestId: String? = null,
+    private val getRequest: GetRequestUseCase? = null,
+    private val getLandlordRequest: GetLandlordRequestUseCase? = null,
+    private val getUserRequests: GetUserRequestsUseCase? = null,
+    private val getLandlordRequests: GetLandlordRequestsUseCase? = null,
     private val pollIntervalOverrideMs: Long? = null,
     private val onConversationRead: (suspend () -> Unit)? = null,
 ) : BaseViewModel<ConversationUiState, ConversationEvent, ConversationEffect>(
@@ -81,6 +95,7 @@ class ConversationViewModel(
         when (event) {
             ConversationEvent.Load -> {
                 if (pollingJob?.isActive != true) startPolling()
+                loadRequestContext()
             }
             ConversationEvent.StopPolling -> {
                 pollingJob?.cancel()
@@ -93,6 +108,46 @@ class ConversationViewModel(
             ConversationEvent.Send -> send()
             is ConversationEvent.MarkClosed -> updateState { it.copy(isClosed = event.closed) }
         }
+    }
+
+    private var requestContextLoaded = false
+
+    private fun loadRequestContext() {
+        if (requestContextLoaded) return
+        requestContextLoaded = true
+        launch {
+            val resolvedId = resolveRequestId() ?: return@launch
+            val request = fetchRequest(resolvedId) ?: return@launch
+            updateState {
+                it.copy(
+                    requestQuickQuestions = request.quickQuestions,
+                    requestMessage = request.message,
+                )
+            }
+        }
+    }
+
+    private suspend fun resolveRequestId(): String? {
+        requestId?.takeIf { it.isNotBlank() }?.let { return it }
+        // Escaneo defensivo: buscar la solicitud cuya conversación coincida.
+        getUserRequests?.let { useCase ->
+            for (status in listOf(com.thehouse.app.domain.model.RequestStatus.PENDING, com.thehouse.app.domain.model.RequestStatus.ACCEPTED)) {
+                val found = useCase(status = status).getOrNull()?.items?.firstOrNull { it.conversationId == conversationId }?.id
+                if (!found.isNullOrBlank()) return found
+            }
+        }
+        getLandlordRequests?.let { useCase ->
+            for (status in listOf(com.thehouse.app.domain.model.RequestStatus.PENDING, com.thehouse.app.domain.model.RequestStatus.ACCEPTED)) {
+                val found = useCase(status = status).getOrNull()?.items?.firstOrNull { it.conversationId == conversationId }?.id
+                if (!found.isNullOrBlank()) return found
+            }
+        }
+        return null
+    }
+
+    private suspend fun fetchRequest(id: String): RoomRequest? {
+        getRequest?.invoke(id)?.getOrNull()?.let { return it }
+        return getLandlordRequest?.invoke(id)?.getOrNull()
     }
 
     private fun startPolling() {

@@ -41,8 +41,8 @@ object ImageHttpClientFactory {
                     request
                 }
             } else {
-                // Nunca filtrar un Bearer preexistente a destinos no API.
-                if (request.header("Authorization") != null && !isApiHost) {
+                // Nunca filtrar un Bearer preexistente a destinos no API ni a media pública.
+                if (request.header("Authorization") != null) {
                     request.newBuilder().removeHeader("Authorization").build()
                 } else {
                     request
