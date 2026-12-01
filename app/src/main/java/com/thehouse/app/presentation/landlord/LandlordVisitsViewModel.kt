@@ -8,6 +8,7 @@ import com.thehouse.app.domain.usecase.ConfirmLandlordVisitUseCase
 import com.thehouse.app.domain.usecase.GetLandlordVisitsUseCase
 import com.thehouse.app.domain.usecase.RescheduleLandlordVisitUseCase
 import com.thehouse.app.presentation.common.BaseViewModel
+import com.thehouse.app.presentation.common.MutationSyncBus
 import com.thehouse.app.presentation.common.UiEffect
 import com.thehouse.app.presentation.common.UiEvent
 import com.thehouse.app.presentation.visits.VisitErrorMessages
@@ -126,6 +127,7 @@ class LandlordVisitsViewModel(
             )
         }
         sendEffect(LandlordVisitsEffect.ShowMessage(message))
+        MutationSyncBus.emit(MutationSyncBus.Resource.VISIT, id)
         load(clearInfo = false)
     }
 

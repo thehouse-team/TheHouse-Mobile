@@ -12,6 +12,7 @@ import com.thehouse.app.domain.usecase.GetUnreadNotificationsCountUseCase
 import com.thehouse.app.domain.usecase.MarkAllNotificationsReadUseCase
 import com.thehouse.app.domain.usecase.MarkNotificationReadUseCase
 import com.thehouse.app.presentation.common.BaseViewModel
+import com.thehouse.app.presentation.common.MutationSyncBus
 import com.thehouse.app.presentation.common.UiEffect
 import com.thehouse.app.presentation.common.UiEvent
 import kotlinx.coroutines.CancellationException
@@ -230,6 +231,7 @@ class NotificationsViewModel(
                             },
                         )
                     }
+                    MutationSyncBus.emit(MutationSyncBus.Resource.NOTIFICATION, notification.id)
                     refreshUnread()
                     navigateTo(notification)
                 },

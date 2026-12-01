@@ -7,6 +7,7 @@ import com.thehouse.app.domain.usecase.EndAgreementUseCase
 import com.thehouse.app.domain.usecase.GetLandlordAgreementUseCase
 import com.thehouse.app.domain.usecase.IssueAgreementCodeUseCase
 import com.thehouse.app.presentation.common.BaseViewModel
+import com.thehouse.app.presentation.common.MutationSyncBus
 import com.thehouse.app.presentation.common.UiEffect
 import com.thehouse.app.presentation.common.UiEvent
 
@@ -73,7 +74,7 @@ class LandlordAgreementDetailViewModel(
         updateState { it.copy(isBusy = true, errorMessage = null) }
         launch {
             cancelAgreement(agreementId).fold(
-                onSuccess = { a -> updateState { it.copy(isBusy = false, agreement = a) } },
+                onSuccess = { a -> updateState { it.copy(isBusy = false, agreement = a) }; MutationSyncBus.emit(MutationSyncBus.Resource.AGREEMENT, agreementId) },
                 onFailure = { t -> updateState { it.copy(isBusy = false, errorMessage = AgreementErrorMessages.map(t as? AgreementException)) } },
             )
         }
@@ -88,7 +89,7 @@ class LandlordAgreementDetailViewModel(
         updateState { it.copy(isBusy = true, errorMessage = null) }
         launch {
             endAgreement(agreementId, reason?.takeIf { it.isNotBlank() }, note?.takeIf { it.isNotBlank() }).fold(
-                onSuccess = { a -> updateState { it.copy(isBusy = false, agreement = a) } },
+                onSuccess = { a -> updateState { it.copy(isBusy = false, agreement = a) }; MutationSyncBus.emit(MutationSyncBus.Resource.AGREEMENT, agreementId); MutationSyncBus.emit(MutationSyncBus.Resource.RENTAL) },
                 onFailure = { t -> updateState { it.copy(isBusy = false, errorMessage = AgreementErrorMessages.map(t as? AgreementException)) } },
             )
         }

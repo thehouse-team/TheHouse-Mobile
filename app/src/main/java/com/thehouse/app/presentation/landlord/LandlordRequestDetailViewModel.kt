@@ -7,6 +7,7 @@ import com.thehouse.app.domain.usecase.AcceptRequestUseCase
 import com.thehouse.app.domain.usecase.GetRequestUseCase
 import com.thehouse.app.domain.usecase.RejectRequestUseCase
 import com.thehouse.app.presentation.common.BaseViewModel
+import com.thehouse.app.presentation.common.MutationSyncBus
 import com.thehouse.app.presentation.common.UiEffect
 import com.thehouse.app.presentation.common.UiEvent
 import com.thehouse.app.presentation.requests.RequestErrorMessages
@@ -80,6 +81,7 @@ class LandlordRequestDetailViewModel(
             acceptRequest(requestId).fold(
                 onSuccess = { updated ->
                     updateState { it.copy(busyId = null, request = updated) }
+                    MutationSyncBus.emit(MutationSyncBus.Resource.REQUEST, requestId)
                 },
                 onFailure = { throwable ->
                     val exception = throwable as? RequestException
@@ -105,6 +107,7 @@ class LandlordRequestDetailViewModel(
             rejectRequest(requestId, reason, note).fold(
                 onSuccess = { updated ->
                     updateState { it.copy(busyId = null, request = updated) }
+                    MutationSyncBus.emit(MutationSyncBus.Resource.REQUEST, requestId)
                 },
                 onFailure = { throwable ->
                     val exception = throwable as? RequestException

@@ -15,6 +15,7 @@ import com.thehouse.app.domain.usecase.GetUserRequestsUseCase
 import com.thehouse.app.domain.usecase.MarkConversationReadUseCase
 import com.thehouse.app.domain.usecase.SendMessageUseCase
 import com.thehouse.app.presentation.common.BaseViewModel
+import com.thehouse.app.presentation.common.MutationSyncBus
 import com.thehouse.app.presentation.common.UiEffect
 import com.thehouse.app.presentation.common.UiEvent
 import com.thehouse.app.presentation.requests.RequestErrorMessages
@@ -275,6 +276,8 @@ class ConversationViewModel(
                         )
                     }
                     lastMessageId = sent.message.id
+                    MutationSyncBus.emit(MutationSyncBus.Resource.MESSAGE, conversationId)
+                    MutationSyncBus.emit(MutationSyncBus.Resource.CONVERSATION, conversationId)
                     launch {
                         markRead(conversationId, sent.message.id)
                         onConversationRead?.invoke()

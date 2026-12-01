@@ -7,6 +7,7 @@ import com.thehouse.app.domain.model.RoomRequest
 import com.thehouse.app.domain.usecase.CreateRequestUseCase
 import com.thehouse.app.domain.usecase.GetUserRequestsUseCase
 import com.thehouse.app.presentation.common.BaseViewModel
+import com.thehouse.app.presentation.common.MutationSyncBus
 import com.thehouse.app.presentation.common.UiEffect
 import com.thehouse.app.presentation.common.UiEvent
 
@@ -96,6 +97,8 @@ class CreateRequestViewModel(
             result.fold(
                 onSuccess = { request ->
                     updateState { it.copy(isSending = false) }
+                    MutationSyncBus.emit(MutationSyncBus.Resource.REQUEST, request.id)
+                    MutationSyncBus.emit(MutationSyncBus.Resource.CONVERSATION, request.conversationId)
                     sendEffect(CreateRequestEffect.Created(request))
                 },
                 onFailure = { throwable ->

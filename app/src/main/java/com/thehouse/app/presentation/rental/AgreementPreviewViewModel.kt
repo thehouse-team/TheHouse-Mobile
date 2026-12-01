@@ -5,6 +5,7 @@ import com.thehouse.app.domain.model.AgreementPreview
 import com.thehouse.app.domain.usecase.AcceptAgreementUseCase
 import com.thehouse.app.domain.usecase.PreviewAgreementUseCase
 import com.thehouse.app.presentation.common.BaseViewModel
+import com.thehouse.app.presentation.common.MutationSyncBus
 import com.thehouse.app.presentation.common.UiEffect
 import com.thehouse.app.presentation.common.UiEvent
 import com.thehouse.app.presentation.landlord.AgreementErrorMessages
@@ -74,6 +75,8 @@ class AgreementPreviewViewModel(
             acceptAgreement(code = code, qrToken = null, acceptedTerms = true).fold(
                 onSuccess = {
                     updateState { it.copy(isAccepting = false) }
+                    MutationSyncBus.emit(MutationSyncBus.Resource.AGREEMENT)
+                    MutationSyncBus.emit(MutationSyncBus.Resource.RENTAL)
                     sendEffect(AgreementPreviewEffect.NavigateToMyRental)
                 },
                 onFailure = { throwable ->
