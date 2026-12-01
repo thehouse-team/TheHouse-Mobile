@@ -19,6 +19,7 @@ import com.thehouse.app.presentation.catalog.RoomSearchState
 import com.thehouse.app.presentation.catalog.toCatalogState
 import com.thehouse.app.presentation.catalog.toRoomSearchStateError
 import com.thehouse.app.presentation.common.BaseViewModel
+import com.thehouse.app.presentation.common.MutationSyncBus
 import com.thehouse.app.presentation.common.UiEffect
 import com.thehouse.app.presentation.common.UiEvent
 import kotlinx.coroutines.CancellationException

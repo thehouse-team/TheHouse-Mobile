@@ -22,6 +22,7 @@ import com.thehouse.app.presentation.catalog.RoomSearchState
 import com.thehouse.app.presentation.catalog.toCatalogState
 import com.thehouse.app.presentation.catalog.toRoomSearchStateError
 import com.thehouse.app.presentation.common.BaseViewModel
+import com.thehouse.app.presentation.common.MutationSyncBus
 import com.thehouse.app.presentation.common.UiEffect
 import com.thehouse.app.presentation.common.UiEvent
 import kotlinx.coroutines.CancellationException
@@ -230,6 +231,16 @@ class HomeViewModel(
 
         favoriteStateStore?.roomIds?.let { flow ->
             launch { flow.collect { ids -> updateState { it.copy(favoriteRoomIds = ids) } } }
+        }
+
+        // D24: reaccionar a mutaciones reales sin recarga global.
+        launch {
+            MutationSyncBus.events.collect { event ->
+                if (!MutationSyncBus.isEventValid(event)) return@collect
+                if (event.resource == MutationSyncBus.Resource.ROOM || event.resource == MutationSyncBus.Resource.BUILDING || event.resource == MutationSyncBus.Resource.PUBLICATION || event.resource == MutationSyncBus.Resource.FAVORITE) {
+                    if (searchEnabled && uiState.value.sessionResolved) loadRooms(refresh = true)
+                }
+            }
         }
 
         // D24 P0: NO marcar Empty/no_university antes de resolver sesión+perfil.
