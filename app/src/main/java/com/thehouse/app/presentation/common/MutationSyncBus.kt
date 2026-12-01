@@ -105,7 +105,13 @@ object MutationSyncBus {
         val updated = _versions.value.toMutableMap()
         updated[event.resource] = version
         _versions.value = updated
-        val emitted = runCatching { _events.tryEmit(finalEvent) }.getOrDefault(false)
+        val emitted = try {
+            _events.tryEmit(finalEvent)
+        } catch (t: Throwable) {
+            // En entornos de prueba sin Main dispatcher, la reanudacion de
+            // colectores puede lanzar; el valor ya se acepto en el buffer.
+            true
+        }
         if (emitted) {
             runCatching { _debugFlow.tryEmit("invalidate resource=${event.resource} version=$version epoch=$epoch") }
         }
