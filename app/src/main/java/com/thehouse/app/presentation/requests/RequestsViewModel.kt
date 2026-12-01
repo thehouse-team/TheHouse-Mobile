@@ -7,6 +7,7 @@ import com.thehouse.app.domain.model.RoomRequest
 import com.thehouse.app.domain.usecase.CancelRequestUseCase
 import com.thehouse.app.domain.usecase.GetUserRequestsUseCase
 import com.thehouse.app.presentation.common.BaseViewModel
+import com.thehouse.app.presentation.common.MutationSyncBus
 import com.thehouse.app.presentation.common.UiEffect
 import com.thehouse.app.presentation.common.UiEvent
 
@@ -34,8 +35,22 @@ class RequestsViewModel(
     private val cancelRequest: CancelRequestUseCase,
 ) : BaseViewModel<RequestsUiState, RequestsEvent, RequestsEffect>(RequestsUiState()) {
 
+    @Volatile
+    private var suppressReload: Boolean = false
+
     init {
         load()
+        launch {
+            MutationSyncBus.events.collect { event ->
+                if (!MutationSyncBus.isEventValid(event)) return@collect
+                if (event.resource == MutationSyncBus.Resource.REQUEST) {
+                    if (suppressReload) { suppressReload = false; return@collect }
+                    if (MutationSyncBus.tryStartReload("requests")) {
+                        try { load() } finally { MutationSyncBus.finishReload("requests") }
+                    }
+                }
+            }
+        }
     }
 
     override fun onEvent(event: RequestsEvent) {
@@ -87,6 +102,8 @@ class RequestsViewModel(
                             },
                         )
                     }
+                    suppressReload = true
+                    MutationSyncBus.emit(MutationSyncBus.Resource.REQUEST, requestId)
                     sendEffect(RequestsEffect.ShowMessage("Solicitud cancelada."))
                 },
                 onFailure = { throwable ->

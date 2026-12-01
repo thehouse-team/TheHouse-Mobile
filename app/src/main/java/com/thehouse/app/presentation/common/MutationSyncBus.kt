@@ -103,7 +103,7 @@ object MutationSyncBus {
         _versions.value = updated
         val emitted = _events.tryEmit(finalEvent)
         if (emitted) {
-            _debugFlow.tryEmit("invalidate resource=${event.resource} version=$version epoch=$epoch")
+            runCatching { _debugFlow.tryEmit("invalidate resource=${event.resource} version=$version epoch=$epoch") }
         }
         return emitted
     }

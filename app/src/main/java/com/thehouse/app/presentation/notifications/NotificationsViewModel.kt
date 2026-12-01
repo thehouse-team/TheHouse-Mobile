@@ -74,12 +74,25 @@ class NotificationsViewModel(
     private var unreadEtag: String? = null
     private var pollingJob: Job? = null
 
+    @Volatile
+    private var suppressReload: Boolean = false
+
     init {
         // NV-14 Fase B: push foreground = señal; se recarga estado real del Backend.
         launch {
             pushRefreshSignals.collect {
                 refreshUnread()
                 loadNotifications(reset = true)
+            }
+        }
+        launch {
+            MutationSyncBus.events.collect { event ->
+                if (!MutationSyncBus.isEventValid(event)) return@collect
+                if (event.resource == MutationSyncBus.Resource.NOTIFICATION) {
+                    if (suppressReload) { suppressReload = false; return@collect }
+                    refreshUnread()
+                    loadNotifications(reset = true)
+                }
             }
         }
     }
@@ -231,6 +244,7 @@ class NotificationsViewModel(
                             },
                         )
                     }
+                    suppressReload = true
                     MutationSyncBus.emit(MutationSyncBus.Resource.NOTIFICATION, notification.id)
                     refreshUnread()
                     navigateTo(notification)

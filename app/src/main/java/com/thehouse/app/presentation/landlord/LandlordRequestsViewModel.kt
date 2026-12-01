@@ -8,6 +8,7 @@ import com.thehouse.app.domain.usecase.AcceptRequestUseCase
 import com.thehouse.app.domain.usecase.GetLandlordRequestsUseCase
 import com.thehouse.app.domain.usecase.RejectRequestUseCase
 import com.thehouse.app.presentation.common.BaseViewModel
+import com.thehouse.app.presentation.common.MutationSyncBus
 import com.thehouse.app.presentation.common.UiEffect
 import com.thehouse.app.presentation.common.UiEvent
 import com.thehouse.app.presentation.requests.RequestErrorMessages
@@ -43,6 +44,16 @@ class LandlordRequestsViewModel(
 
     init {
         load()
+        launch {
+            MutationSyncBus.events.collect { event ->
+                if (!MutationSyncBus.isEventValid(event)) return@collect
+                if (event.resource == MutationSyncBus.Resource.REQUEST) {
+                    if (MutationSyncBus.tryStartReload("landlord-requests")) {
+                        try { load() } finally { MutationSyncBus.finishReload("landlord-requests") }
+                    }
+                }
+            }
+        }
     }
 
     override fun onEvent(event: LandlordRequestsEvent) {
