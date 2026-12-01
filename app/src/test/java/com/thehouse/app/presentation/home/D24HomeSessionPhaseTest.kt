@@ -4,6 +4,7 @@ import com.thehouse.app.domain.model.SessionState
 import com.thehouse.app.domain.model.University
 import com.thehouse.app.domain.model.UserSession
 import com.thehouse.app.domain.repository.AuthRepository
+import com.thehouse.app.domain.repository.LoginOutcome
 import com.thehouse.app.domain.usecase.LogoutUseCase
 import com.thehouse.app.testutil.TestMainDispatcherRule
 import kotlinx.coroutines.CompletableDeferred
@@ -34,7 +35,7 @@ class D24HomeSessionPhaseTest {
         private val state = MutableStateFlow<SessionState>(SessionState.Anonymous)
         override val session: StateFlow<SessionState> = state
         override suspend fun register(name: String, email: String, password: String, acceptedTerms: Boolean, acceptedPrivacy: Boolean): Result<UserSession?> = Result.success(null)
-        override suspend fun login(email: String, password: String): Result<UserSession?> = Result.success(null)
+        override suspend fun login(email: String, password: String): Result<LoginOutcome> = Result.success(LoginOutcome.Authenticated(null))
         override suspend fun logout(): Result<Unit> = Result.success(Unit)
         override suspend fun refreshAccessToken(): Result<String?> = Result.success(null)
         override suspend fun getCurrentUser(): Result<UserSession?> = Result.success(null)

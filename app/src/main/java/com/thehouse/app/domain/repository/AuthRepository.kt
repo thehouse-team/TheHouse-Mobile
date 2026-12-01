@@ -5,6 +5,12 @@ import com.thehouse.app.domain.model.SessionState
 import com.thehouse.app.domain.model.UserSession
 import kotlinx.coroutines.flow.StateFlow
 
+/** Resultado explícito de login: autenticado, desafío MFA o error (via Result.failure). */
+sealed interface LoginOutcome {
+    data class Authenticated(val session: UserSession?) : LoginOutcome
+    data class MfaRequired(val challenge: MfaChallenge) : LoginOutcome
+}
+
 /**
  * Contrato de autenticación definido en Domain e implementado en Data.
  *
@@ -33,7 +39,7 @@ interface AuthRepository {
         acceptedPrivacy: Boolean,
     ): Result<UserSession?>
 
-    suspend fun login(email: String, password: String): Result<UserSession?>
+    suspend fun login(email: String, password: String): Result<LoginOutcome>
 
     suspend fun logout(): Result<Unit>
 

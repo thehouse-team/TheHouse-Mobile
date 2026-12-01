@@ -199,7 +199,7 @@ class RoomSearchHttpIntegrationTest {
                     private val state = kotlinx.coroutines.flow.MutableStateFlow<com.thehouse.app.domain.model.SessionState>(com.thehouse.app.domain.model.SessionState.Anonymous)
                     override val session = state
                     override suspend fun register(n: String, e: String, p: String, t: Boolean, pr: Boolean) = Result.success(null)
-                    override suspend fun login(e: String, p: String) = Result.success(null)
+                    override suspend fun login(e: String, p: String): Result<com.thehouse.app.domain.repository.LoginOutcome> = Result.success(com.thehouse.app.domain.repository.LoginOutcome.Authenticated(null))
                     override suspend fun logout() = Result.success(Unit)
                     override suspend fun refreshAccessToken() = Result.success(null)
                     override suspend fun getCurrentUser() = Result.success(null)

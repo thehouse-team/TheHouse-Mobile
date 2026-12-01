@@ -26,6 +26,7 @@ class TheHouseApplication : Application() {
         // En tests JVM permanece desactivado: no se toca android.util.Log.
         Perf.enabled = BuildConfig.DEBUG
         PreferencesFlowLogger.enabled = BuildConfig.DEBUG
+        runCatching { org.maplibre.android.MapLibre.getInstance(this) }
         MutationSyncBus.configureSessionEpochProvider { container.sessionEpochProviderPublic() }
         container.notificationChannels.ensureChannels()
         container.appVisibilityTracker.register(this)

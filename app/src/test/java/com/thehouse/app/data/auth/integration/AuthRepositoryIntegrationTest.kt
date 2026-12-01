@@ -7,6 +7,7 @@ import com.thehouse.app.domain.error.DomainError
 import com.thehouse.app.domain.error.DomainException
 import com.thehouse.app.domain.model.SessionState
 import com.thehouse.app.domain.model.UserSession
+import com.thehouse.app.domain.repository.LoginOutcome
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockResponse
@@ -106,7 +107,7 @@ class AuthRepositoryIntegrationTest {
             body("""{"id":"u-real","email":"v@correo.mx","createdAt":"2026-11-05T00:00:00Z"}"""),
         )
         val result = repository.login("v@correo.mx", "PasswordSegura123!")
-        val session = result.getOrNull()
+        val session = (result.getOrNull() as? LoginOutcome.Authenticated)?.session
         assertTrue(result.isSuccess)
         assertEquals("u-real", session?.userId)
         assertEquals("v@correo.mx", session?.email)
@@ -125,7 +126,7 @@ class AuthRepositoryIntegrationTest {
             ),
         )
         val result = repository.login("v@correo.mx", "password123")
-        val session = result.getOrNull()
+        val session = (result.getOrNull() as? LoginOutcome.Authenticated)?.session
         assertTrue(result.isSuccess)
         assertEquals(SessionState.Active(session!!), repository.session.value)
         assertEquals("r1", storage.lastRaw)

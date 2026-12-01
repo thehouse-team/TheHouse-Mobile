@@ -1,5 +1,7 @@
 package com.thehouse.app.domain.repository
 
+import com.thehouse.app.domain.model.UserSession
+
 /** D24 MFA — contrato Backend NV-27. No se inventan roles ni endpoints. */
 data class MfaStatus(
     val enabled: Boolean,
@@ -30,11 +32,11 @@ data class MfaChallenge(
 )
 
 /** Error tipado MFA. No se registran secretos/códigos. */
-class MfaException(message: String) : Exception(message)
+class MfaException(message: String, val code: Int? = null) : Exception(message)
 
 interface MfaRepository {
-    /** Segundo paso login. Devuelve sesión solo tras verificación correcta. */
-    suspend fun verify(mfaToken: String, code: String?, recoveryCode: String?): Result<Unit>
+    /** Segundo paso login. Establece sesión solo tras verificación correcta. */
+    suspend fun verify(mfaToken: String, code: String?, recoveryCode: String?): Result<UserSession?>
 
     /** Requiere usuario autenticado + password. */
     suspend fun setup(password: String?): Result<MfaSetup>

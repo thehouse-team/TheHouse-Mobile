@@ -23,6 +23,7 @@ import com.thehouse.app.data.catalog.repository.UniversityRepositoryImpl
 import com.thehouse.app.data.remote.HttpClientFactory
 import com.thehouse.app.data.remote.RetrofitFactory
 import com.thehouse.app.data.remote.api.AuthApi
+import com.thehouse.app.data.remote.api.MfaApi
 import com.thehouse.app.data.remote.api.ProfileApi
 import com.thehouse.app.data.remote.api.PreferencesApi
 import com.thehouse.app.data.remote.api.SmartMatchApi
@@ -40,6 +41,7 @@ import com.thehouse.app.domain.common.DispatcherProvider
 import com.thehouse.app.domain.connectivity.ConnectivityObserver
 import com.thehouse.app.domain.model.SessionState
 import com.thehouse.app.domain.repository.AuthRepository
+import com.thehouse.app.domain.repository.MfaRepository
 import com.thehouse.app.domain.repository.FavoritesRepository
 import com.thehouse.app.domain.repository.OnboardingRepository
 import com.thehouse.app.domain.repository.PropertyRepository
@@ -145,6 +147,10 @@ class AppContainer(context: Context) {
 
     val sessionStore: InMemorySessionStore by lazy { InMemorySessionStore() }
 
+    /** D24 MFA: desafío temporal en memoria. No se persiste, no se loguea. */
+    @Volatile
+    var pendingMfaChallenge: com.thehouse.app.domain.repository.MfaChallenge? = null
+
     val refreshTokenStorage: EncryptedRefreshTokenStorage by lazy {
         EncryptedRefreshTokenStorage(preferences)
     }
@@ -208,6 +214,7 @@ class AppContainer(context: Context) {
         ImageUrlResolver.resolve(value, config.apiBaseUrl)
 
     val authApi: AuthApi by lazy { retrofit.create(AuthApi::class.java) }
+    val mfaApi: MfaApi by lazy { retrofit.create(MfaApi::class.java) }
 
     private val authRepositoryImpl: AuthRepositoryImpl by lazy {
         AuthRepositoryImpl(
@@ -219,6 +226,13 @@ class AppContainer(context: Context) {
     }
 
     val authRepository: AuthRepository by lazy { authRepositoryImpl }
+
+    val mfaRepository: MfaRepository by lazy {
+        com.thehouse.app.data.mfa.MfaRepositoryImpl(
+            api = mfaApi,
+            establishSession = authRepositoryImpl::handleAuthResponse,
+        )
+    }
 
     /** NV-15: limpieza local de sesión sin red (delete account / logout). */
     val localSessionCleaner: com.thehouse.app.domain.auth.LocalSessionCleaner by lazy {
@@ -332,6 +346,10 @@ class AppContainer(context: Context) {
     /** D20: búsqueda real de habitaciones (GET /api/v1/rooms/search). */
     val roomSearchRepository: RoomSearchRepositoryImpl by lazy { RoomSearchRepositoryImpl(roomApi) }
     val searchRooms: SearchRoomsUseCase by lazy { SearchRoomsUseCase(roomSearchRepository) }
+    val roomMapRepository: com.thehouse.app.domain.usecase.RoomMapRepository by lazy { roomSearchRepository }
+    val mapRooms: com.thehouse.app.domain.usecase.MapRoomsUseCase by lazy { com.thehouse.app.domain.usecase.MapRoomsUseCase(roomMapRepository) }
+    val countRooms: com.thehouse.app.domain.usecase.CountRoomsUseCase by lazy { com.thehouse.app.domain.usecase.CountRoomsUseCase(roomMapRepository) }
+    val searchPlaces: com.thehouse.app.domain.usecase.SearchPlacesUseCase by lazy { com.thehouse.app.domain.usecase.SearchPlacesUseCase(roomMapRepository) }
 
     val getProfile: GetProfileUseCase by lazy { GetProfileUseCase(profileRepository) }
     val updateProfile: UpdateProfileUseCase by lazy { UpdateProfileUseCase(profileRepository) }

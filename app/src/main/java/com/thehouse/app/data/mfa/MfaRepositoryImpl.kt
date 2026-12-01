@@ -1,29 +1,36 @@
 package com.thehouse.app.data.mfa
 
 import com.thehouse.app.data.remote.api.MfaApi
+import com.thehouse.app.data.remote.dto.auth.AuthResponseDto
 import com.thehouse.app.data.remote.dto.auth.MfaConfirmRequestDto
 import com.thehouse.app.data.remote.dto.auth.MfaDisableRequestDto
 import com.thehouse.app.data.remote.dto.auth.MfaSetupRequestDto
 import com.thehouse.app.data.remote.dto.auth.MfaVerifyRequestDto
+import com.thehouse.app.domain.model.UserSession
 import com.thehouse.app.domain.repository.MfaConfirm
 import com.thehouse.app.domain.repository.MfaException
 import com.thehouse.app.domain.repository.MfaRepository
 import com.thehouse.app.domain.repository.MfaSetup
 import com.thehouse.app.domain.repository.MfaStatus
 import kotlinx.coroutines.CancellationException
+import retrofit2.Response
 
 /**
  * D24 MFA — implementación Data. No registra mfaToken, secret, otpauthUri ni
  * códigos de recuperación. No persiste desafío temporal. No crea proveedor MFA.
  */
-class MfaRepositoryImpl(private val api: MfaApi) : MfaRepository {
+class MfaRepositoryImpl(
+    private val api: MfaApi,
+    private val establishSession: suspend (Response<AuthResponseDto>) -> Result<UserSession?>,
+) : MfaRepository {
 
-    override suspend fun verify(mfaToken: String, code: String?, recoveryCode: String?): Result<Unit> =
+    override suspend fun verify(mfaToken: String, code: String?, recoveryCode: String?): Result<UserSession?> =
         runCatching {
-            val response = api.verify(MfaVerifyRequestDto(mfaToken = mfaToken, code = code, recoveryCode = recoveryCode))
-            if (!response.isSuccessful) throw MfaException("mfa_verify_failed:${response.code()}")
-            // La sesión se establece por el flujo de auth; aquí no se expone token en UI.
-            Unit
+            val response = api.verify(
+                MfaVerifyRequestDto(mfaToken = mfaToken, code = code, recoveryCode = recoveryCode),
+            )
+            if (!response.isSuccessful) throw MfaException("mfa_verify_failed:${response.code()}", response.code())
+            establishSession(response).getOrThrow()
         }.rethrowCancellation()
 
     override suspend fun setup(password: String?): Result<MfaSetup> = runCatching {

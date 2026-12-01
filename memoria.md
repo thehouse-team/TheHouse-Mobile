@@ -279,3 +279,9 @@
 - **Backend Víctor (sin modificar)**: quickQuestions/message persistencia; requestId/conversationId; GET estudiante/arrendador; códigos 409 generación; evidencia moderación; generatedBy=genai; tipos NV-20; privacyUrl; recuperación contraseña/verificación correo. NV-27 T05 + rotación Atlas/Upstash ajenos; no credenciales; no interferir; continuar MockWebServer.
 - **Agentes/Skills**: registrar reales; no inventar histórico. **MCP activo 0**.
 
+## M-MOB-088 - D24 Map + MFA final implementation (2026-12-01)
+
+- **Decision:** Ejecutar D24-MAP-MFA-FINAL-IMPLEMENTATION en `fix/d24-final-academic-closure` (HEAD base d670767). Implementar mapa real en Explore con MapLibre (OpenFreeMap style, $0, sin Google Maps), endpoints /rooms/map /rooms/count /places/search, toggle Lista/Mapa, bbox contractual, marcadores con precio, seleccion con tarjeta y navegación a detalle real, ubicación actual puntual con permisos runtime y fallback sin GPS, atribución visible. Completar MFA: login 202 como desafio sin crear sesión, verificación establece sesión, pantalla de desafío, estado/setup/confirm/recovery/disable en perfil, wiring DI, sin persistir secretos/códigos.
+- **Estado:** APROBADO / IMPLEMENTADO / TESTED PARCIAL / EVIDENCIADO. VALIDACION FINAL PENDIENTE (suites PS/SCA/Trivy/SBOM/androidTest emulador no ejecutadas completamente en esta iteración).
+- **Justificacion:** Autorización humana explícita. MapLibre + OpenFreeMap: $0, sin tarjeta, sin clave; atribución obligatoria. No se inventan coords universitarias (contrato no las expone); fallback a approxLocation contractual de resultados.
+- **Impacto:** JVM 906/0. lint 0 errores. assembleDebug/Release OK. compile/assemble androidTest OK. jacoco + verifyDependencyInventory OK. git diff --check OK. Trivy no instalado (EXTERNAL). APK debug generado. Sin secretos, COST $0.

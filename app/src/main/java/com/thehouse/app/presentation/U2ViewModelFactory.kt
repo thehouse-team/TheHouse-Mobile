@@ -307,6 +307,8 @@ class U2ViewModelFactory(
                 profileUniversityState = container.profileRepository.universityState,
                 sessionState = container.sessionStore.state,
                 getUniversities = container.getUniversities,
+                mapRooms = container.mapRooms,
+                deviceLocationProvider = container.deviceLocationProvider,
             ) as T
 
         modelClass.isAssignableFrom(FavoritesViewModel::class.java) ->
@@ -403,6 +405,7 @@ class U2ViewModelFactory(
                 selectUserUniversity = container.selectUserUniversity,
                 getUniversities = container.getUniversities,
                 sessionState = container.sessionStore.state,
+                mfaRepository = container.mfaRepository,
             ) as T
 
         modelClass.isAssignableFrom(PreferencesViewModel::class.java) ->

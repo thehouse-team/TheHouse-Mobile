@@ -286,8 +286,49 @@ fun TheHouseRoot(factory: U2ViewModelFactory, modifier: Modifier = Modifier) {
                                 }
                             }
                         },
+                        onMfaRequired = { challenge ->
+                            container.pendingMfaChallenge = challenge
+                            navController.navigate(AppRoutes.mfaChallenge.route) {
+                                launchSingleTop = true
+                            }
+                        },
                         factory = factory,
                     )
+                }
+                composable(AppRoutes.mfaChallenge.route) {
+                    val challenge = container.pendingMfaChallenge
+                    if (challenge == null) {
+                        androidx.compose.runtime.LaunchedEffect(Unit) {
+                            navController.navigate(AppRoutes.login.route) {
+                                popUpTo(AppRoutes.mfaChallenge.route) { inclusive = true }
+                                launchSingleTop = true
+                            }
+                        }
+                    } else {
+                        com.thehouse.app.presentation.auth.mfa.MfaChallengeScreen(
+                            challenge = challenge,
+                            mfaRepository = container.mfaRepository,
+                            onVerified = {
+                                container.pendingMfaChallenge = null
+                                rootViewModel.consumePendingAfterLogin()?.let { target ->
+                                    navController.navigate(target) {
+                                        popUpTo(AppRoutes.login.route) { inclusive = true }
+                                        launchSingleTop = true
+                                    }
+                                } ?: navController.navigate(AppRoutes.home.route) {
+                                    popUpTo(AppRoutes.login.route) { inclusive = true }
+                                    launchSingleTop = true
+                                }
+                            },
+                            onCancel = {
+                                container.pendingMfaChallenge = null
+                                navController.navigate(AppRoutes.login.route) {
+                                    popUpTo(AppRoutes.mfaChallenge.route) { inclusive = true }
+                                    launchSingleTop = true
+                                }
+                            },
+                        )
+                    }
                 }
                 composable(AppRoutes.register.route) {
                     RegisterScreen(

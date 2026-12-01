@@ -5,6 +5,7 @@ import com.thehouse.app.domain.auth.ProtectedAction
 import com.thehouse.app.domain.model.SessionState
 import com.thehouse.app.domain.model.UserSession
 import com.thehouse.app.domain.repository.AuthRepository
+import com.thehouse.app.domain.repository.LoginOutcome
 import com.thehouse.app.domain.usecase.LogoutUseCase
 import com.thehouse.app.presentation.navigation.BottomTab
 import com.thehouse.app.presentation.navigation.TabNavigationState
@@ -45,8 +46,8 @@ private class HomeGuestFakeRepository : AuthRepository {
         acceptedPrivacy: Boolean,
     ): Result<UserSession?> = Result.success(null)
 
-    override suspend fun login(email: String, password: String): Result<UserSession?> =
-        Result.success(null)
+    override suspend fun login(email: String, password: String): Result<LoginOutcome> =
+        Result.success(LoginOutcome.Authenticated(null))
 
     override suspend fun logout(): Result<Unit> {
         state.value = SessionState.Anonymous

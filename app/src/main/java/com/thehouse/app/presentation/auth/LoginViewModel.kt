@@ -1,7 +1,8 @@
 package com.thehouse.app.presentation.auth
 
 import com.thehouse.app.domain.error.DomainException
-import com.thehouse.app.domain.model.SessionState
+import com.thehouse.app.domain.repository.LoginOutcome
+import com.thehouse.app.domain.repository.MfaChallenge
 import com.thehouse.app.domain.usecase.LoginUseCase
 import com.thehouse.app.presentation.common.BaseViewModel
 import com.thehouse.app.presentation.common.UiErrorMessages
@@ -32,6 +33,7 @@ sealed interface LoginEvent : com.thehouse.app.presentation.common.UiEvent {
 
 sealed interface LoginEffect : com.thehouse.app.presentation.common.UiEffect {
     data object NavigateAfterLogin : LoginEffect
+    data class NavigateToMfa(val challenge: MfaChallenge) : LoginEffect
     data class RegisterCompleted(val name: String?) : LoginEffect
 }
 
@@ -61,9 +63,12 @@ class LoginViewModel(
         updateState { it.copy(isLoading = true, error = null) }
         launch {
             loginUseCase(current.email, current.password).fold(
-                onSuccess = { _ ->
+                onSuccess = { outcome ->
                     updateState { it.copy(isLoading = false) }
-                    sendEffect(LoginEffect.NavigateAfterLogin)
+                    when (outcome) {
+                        is LoginOutcome.Authenticated -> sendEffect(LoginEffect.NavigateAfterLogin)
+                        is LoginOutcome.MfaRequired -> sendEffect(LoginEffect.NavigateToMfa(outcome.challenge))
+                    }
                 },
                 onFailure = { failure ->
                     updateState { it.copy(isLoading = false, error = failure.toErrorText()) }

@@ -5,6 +5,7 @@ import com.thehouse.app.domain.error.DomainException
 import com.thehouse.app.domain.model.SessionState
 import com.thehouse.app.domain.model.UserSession
 import com.thehouse.app.domain.repository.AuthRepository
+import com.thehouse.app.domain.repository.LoginOutcome
 import com.thehouse.app.domain.usecase.LoginUseCase
 import com.thehouse.app.domain.usecase.LogoutUseCase
 import com.thehouse.app.domain.usecase.RegisterUseCase
@@ -29,7 +30,7 @@ import org.junit.Test
  * ViewModel fake de AuthRepository para pruebas unitarias (sin red).
  */
 class FakeAuthRepository(
-    private val loginBehavior: suspend (String, String) -> Result<UserSession?>,
+    private val loginBehavior: suspend (String, String) -> Result<LoginOutcome>,
     private val registerBehavior: suspend (
         String, String, String, Boolean, Boolean,
     ) -> Result<UserSession?>,
@@ -59,10 +60,10 @@ class FakeAuthRepository(
         return result
     }
 
-    override suspend fun login(email: String, password: String): Result<UserSession?> {
+    override suspend fun login(email: String, password: String): Result<LoginOutcome> {
         loginCalls++
         val result = loginBehavior(email, password)
-        result.getOrNull()?.let { user ->
+        (result.getOrNull() as? LoginOutcome.Authenticated)?.session?.let { user ->
             state.value = SessionState.Active(user)
         }
         return result
@@ -96,7 +97,7 @@ class LoginViewModelTest {
             loginBehavior = { email, password ->
                 assertEquals("usuario@correo.mx", email)
                 assertEquals("password123", password)
-                Result.success(UserSession(userId = "u1", displayName = "Victor", email = email))
+                Result.success(LoginOutcome.Authenticated(UserSession(userId = "u1", displayName = "Victor", email = email)))
             },
             registerBehavior = { _, _, _, _, _ -> Result.success(null) },
         )
@@ -114,7 +115,7 @@ class LoginViewModelTest {
     @Test
     fun `login con validación inválida muestra error en español sin llamar red`() = runTest {
         val repo = FakeAuthRepository(
-            loginBehavior = { _, _ -> Result.success(null) },
+            loginBehavior = { _, _ -> Result.success(LoginOutcome.Authenticated(null)) },
             registerBehavior = { _, _, _, _, _ -> Result.success(null) },
         )
         val viewModel = LoginViewModel(LoginUseCase(repo))
@@ -155,7 +156,7 @@ class RegisterViewModelTest {
     @Test
     fun `registro sin aceptar aviso de privacidad muestra error y no consume red`() = runTest {
         val repo = FakeAuthRepository(
-            loginBehavior = { _, _ -> Result.success(null) },
+            loginBehavior = { _, _ -> Result.success(LoginOutcome.Authenticated(null)) },
             registerBehavior = { _, _, _, _, _ -> Result.success(null) },
         )
         val viewModel = RegisterViewModel(RegisterUseCase(repo))
@@ -174,7 +175,7 @@ class RegisterViewModelTest {
     @Test
     fun `registro sin sesión en respuesta NO asume login automático`() = runTest {
         val repo = FakeAuthRepository(
-            loginBehavior = { _, _ -> Result.success(null) },
+            loginBehavior = { _, _ -> Result.success(LoginOutcome.Authenticated(null)) },
             registerBehavior = { _, _, _, _, _ -> Result.success(null) },
         )
         val viewModel = RegisterViewModel(RegisterUseCase(repo))
@@ -192,7 +193,7 @@ class RegisterViewModelTest {
     @Test
     fun `registro con sesión emite navegación a onboarding`() = runTest {
         val repo = FakeAuthRepository(
-            loginBehavior = { _, _ -> Result.success(null) },
+            loginBehavior = { _, _ -> Result.success(LoginOutcome.Authenticated(null)) },
             registerBehavior = { _, _, _, _, _ ->
                 Result.success(UserSession(userId = "u2", displayName = "Victor", email = "v@correo.mx"))
             },
@@ -219,7 +220,7 @@ class LogoutStateTest {
     @Test
     fun `logout fallido en backend limpia sesión local`() = runTest {
         val repo = FakeAuthRepository(
-            loginBehavior = { _, _ -> Result.success(null) },
+            loginBehavior = { _, _ -> Result.success(LoginOutcome.Authenticated(null)) },
             registerBehavior = { _, _, _, _, _ -> Result.success(null) },
             logoutBehavior = { Result.failure(DomainException(DomainError.Server)) },
         )

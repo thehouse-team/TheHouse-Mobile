@@ -12,6 +12,7 @@ import com.thehouse.app.domain.usecase.LogoutUseCase
 import com.thehouse.app.domain.usecase.SearchPropertiesUseCase
 import com.thehouse.app.domain.usecase.SelectUniversityUseCase
 import com.thehouse.app.domain.model.SessionState
+import com.thehouse.app.domain.repository.LoginOutcome
 import com.thehouse.app.presentation.explore.ExploreEvent
 import com.thehouse.app.presentation.explore.ExploreViewModel
 import com.thehouse.app.presentation.home.HomeEvent
@@ -179,7 +180,7 @@ class FakeCatalogAuth : com.thehouse.app.domain.repository.AuthRepository {
     override suspend fun login(
         email: String,
         password: String,
-    ): Result<com.thehouse.app.domain.model.UserSession?> = Result.success(null)
+    ): Result<LoginOutcome> = Result.success(LoginOutcome.Authenticated(null))
 
     override suspend fun logout(): Result<Unit> = Result.success(Unit)
     override suspend fun refreshAccessToken(): Result<String?> = Result.success(null)

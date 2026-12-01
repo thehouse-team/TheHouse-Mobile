@@ -54,6 +54,9 @@ import com.thehouse.app.presentation.components.TheHouseSecondaryButton
 import com.thehouse.app.presentation.components.TheHouseTextField
 import com.thehouse.app.ui.theme.Heights
 import com.thehouse.app.ui.theme.Spacing
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 
 @Composable
 fun ProfileDestination(
@@ -68,6 +71,7 @@ fun ProfileDestination(
 
     LaunchedEffect(Unit) {
         viewModel.onEvent(ProfileEvent.Load)
+        viewModel.onEvent(ProfileEvent.LoadMfaStatus)
     }
 
     LaunchedEffect(Unit) {
@@ -186,6 +190,8 @@ private fun ProfileContent(
         UniversityCard(state = state, onEvent = onEvent)
 
         PreferencesCard(onOpenPreferences = onOpenPreferences)
+
+        MfaSecurityCard(state = state, onEvent = onEvent)
     }
 }
 
@@ -490,4 +496,114 @@ private fun UniversityPickerDialog(
             }
         },
     )
+}
+
+
+@Composable
+private fun MfaSecurityCard(
+    state: ProfileUiState,
+    onEvent: (ProfileEvent) -> Unit,
+) {
+    TheHouseCard {
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
+            SectionHeader(
+                title = "Seguridad",
+                subtitle = "Autenticación en dos pasos",
+            )
+            if (state.mfaLoading && state.mfaStatus == null && state.mfaSetup == null) {
+                LoadingView(message = "Cargando estado de seguridad…")
+                return@TheHouseCard
+            }
+            state.mfaError?.let { InlineMessage(text = it, tone = StatusTone.Error) }
+
+            val status = state.mfaStatus
+            if (status != null) {
+                StatusChip(
+                    label = if (status.enabled) "Activada" else "Desactivada",
+                    tone = if (status.enabled) StatusTone.Success else StatusTone.Warning,
+                )
+                if (status.enabled) {
+                    InfoRow(label = "Códigos de recuperación restantes", value = status.recoveryCodesLeft.toString())
+                    if (state.mfaShowDisable) {
+                        TheHouseTextField(
+                            value = state.mfaPassword,
+                            onValueChange = { onEvent(ProfileEvent.MfaPasswordChanged(it)) },
+                            label = "Contraseña",
+                            visualTransformation = PasswordVisualTransformation(),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                            singleLine = true,
+                        )
+                        TheHouseTextField(
+                            value = state.mfaCode,
+                            onValueChange = { onEvent(ProfileEvent.MfaCodeChanged(it)) },
+                            label = "Código de autenticador",
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            singleLine = true,
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm), modifier = Modifier.fillMaxWidth()) {
+                            TheHouseSecondaryButton(text = "Cancelar", onClick = { onEvent(ProfileEvent.MfaHideDisable) }, modifier = Modifier.weight(1f), enabled = !state.mfaLoading)
+                            TheHousePrimaryButton(text = "Desactivar", onClick = { onEvent(ProfileEvent.MfaDisableRequested) }, modifier = Modifier.weight(1f), loading = state.mfaLoading)
+                        }
+                    } else {
+                        TheHouseSecondaryButton(text = "Desactivar MFA", onClick = { onEvent(ProfileEvent.MfaShowDisable) }, enabled = !state.mfaLoading)
+                    }
+                } else {
+                    val setup = state.mfaSetup
+                    if (setup == null) {
+                        TheHouseTextField(
+                            value = state.mfaPassword,
+                            onValueChange = { onEvent(ProfileEvent.MfaPasswordChanged(it)) },
+                            label = "Contraseña",
+                            visualTransformation = PasswordVisualTransformation(),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                            singleLine = true,
+                        )
+                        TheHousePrimaryButton(
+                            text = "Activar autenticación en dos pasos",
+                            onClick = { onEvent(ProfileEvent.MfaSetupRequested) },
+                            loading = state.mfaLoading,
+                        )
+                    } else {
+                        Text("Configura tu autenticador con esta clave y confirma el código.", style = MaterialTheme.typography.bodyMedium)
+                        InfoRow(label = "Algoritmo", value = setup.algorithm)
+                        InfoRow(label = "Dígitos", value = setup.digits.toString())
+                        InfoRow(label = "Periodo", value = "${setup.period}s")
+                        TheHouseTextField(
+                            value = setup.secret,
+                            onValueChange = {},
+                            label = "Clave secreta (configuración manual)",
+                            enabled = true,
+                            singleLine = false,
+                        )
+                        Text(
+                            text = "URI de configuración disponible para apps autenticadoras.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        TheHouseTextField(
+                            value = state.mfaCode,
+                            onValueChange = { onEvent(ProfileEvent.MfaCodeChanged(it)) },
+                            label = "Código del autenticador",
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            singleLine = true,
+                        )
+                        TheHousePrimaryButton(
+                            text = "Confirmar activación",
+                            onClick = { onEvent(ProfileEvent.MfaConfirmRequested) },
+                            loading = state.mfaLoading,
+                        )
+                    }
+                }
+            }
+
+            val recovery = state.mfaRecoveryCodes
+            if (!recovery.isNullOrEmpty()) {
+                InlineMessage(text = "Guarda estos códigos de recuperación. Se muestran una sola vez.", tone = StatusTone.Warning)
+                recovery.forEach { code ->
+                    Text(text = code, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
+                }
+                TheHouseSecondaryButton(text = "Ya guardé los códigos", onClick = { onEvent(ProfileEvent.MfaClearRecoveryCodes) })
+            }
+        }
+    }
 }
