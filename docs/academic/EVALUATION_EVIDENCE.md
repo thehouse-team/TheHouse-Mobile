@@ -62,6 +62,16 @@
 - **QUESTION_16_STATUS:** CUMPLE (evidencia real de MCP configurado, conectado y ejecutado).
 - **Evidencia:** `opencode.json` normalizado v2; `opencode mcp list`; ejecuciones `execute` con tools `context7.*` y `microsoft-learn.*` (2026-12-01).
 
+## GenAI (D24-GENAI-EVIDENCE-CLOSURE, 2026-12-01)
+
+- **Spec/Task:** D24 / D24-GENAI-EVIDENCE-CLOSURE. Solo evidencia y documentación; sin modificar Backend/GenAI/ML/código productivo Mobile.
+- **Repos inspeccionados (read-only):** Mobile `C:\THEHOUSE\Mobile` (branch `fix/d24-final-academic-closure`, HEAD `426c5014efa1d42effc7a268884c1e06a8c938ad`); Backend `C:\THEHOUSE\TheHouse-backend` (main, `83632814e9b189dc0917de62d4a76ec8decbbeba`); GenAI `C:\THEHOUSE\TheHouse-GenAI` (fix/nv24-provider-timeout, `b8c6ed2da1dd9aa1a206ff35cca231bad7f3abdd`, clean).
+- **GenAI real:** FastAPI/Python 3.12, provider Gemini vía REST httpx (`x-goog-api-key` header), `GENAI_MODEL` configurable (smoke histórico `gemini-3.5-flash-lite`), endpoints `POST /api/v1/generative/explain-match` y `/parse-search`, auth `X-Service-Key`, rate limit, budget, moderación, guardrails, logs/redacción sin secretos/PII.
+- **Integración E2E por código:** Mobile `SmartMatchApi/Repository/ViewModel/RecommendationCard` consume `/api/v1/smart-match/explanations*` y muestra `generatedBy=genai|template`; Backend `SmartMatchExplanationService` + `GenAiExplanationClient` + `GenAiOptions` llama a GenAI con HTTPS+service key, timeout/circuit/cache/fallback/validación; GenAI responde `generated/promptVersion` o fallback.
+- **Evidencia real de inferencia (histórica GenAI):** spec 011 smoke 2026-11-16 (6 llamadas Gemini, STOP, generated true, sintético/free tier); spec 003 pruebas reales v1-v3 2026-11-17 (inyección ignorada, 401 sin clave). **No se capturó artefacto runtime live Mobile con `generatedBy=genai` en esta corrida.**
+- **Despliegue:** GenAI 009 evidence registra deploy real Azure Container Apps `ca-thehouse-genai-u2` (OIDC, digest, attestation, rollback probado). Spec 010 doc en GenAI está PLANNED, pero integración de código existe.
+- **Control 23:** pasa de PARCIAL a CUMPLE con limitación honesta; score académico 84.21% ((26+0.5×12)/38×100), FAIL=0.
+
 ## Restricciones
 
 COST-001 $0. Sin Backend/GenAI/ML/ONNX/Firebase remoto/infra modificados. Sin secretos. Sin Docker/WSL. Sin merge. Sin publicación Play. R8 deshabilitado (`app/build.gradle.kts`: `optimization { enable = false }`). MCP solo en entorno de desarrollo OpenCode; no incorporado al APK.
