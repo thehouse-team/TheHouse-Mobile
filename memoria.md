@@ -299,3 +299,13 @@
 - **Validación ejecutada (parcial):** `:app:testDebugUnitTest` targeted (26 tests, 0 failures) para D24DashboardDedupRegressionTest, MutationSyncBusTest, MfaChallengeViewModelTest, MfaRepositoryImplTest, AuthRepositoryMfaTest.
 - **Pendiente interno:** completar brechas Bloque 2 (matriz pantalla/endpoint sin pruebas efectivas: logout, restauración sesión, MFA setup/confirm/verify/recovery/disable cobertura integral, mapa y navegación a detalle, notificaciones y navegación, RoomForm, MutationSyncBus consumidores, Dashboard, Solicitudes y conversaciones); Bloque 3 (casos MFA restantes a nivel integración/UI según contrato, mapa obsoletas/GPS rechazado, MutationSyncBus consumidores explícitos adicionales); Bloque 5 MCP real; Bloque 6 inspección Backend read-only dirigida; Bloque 7 validación consolidada completa; Bloque 8 question físico; Bloque 9 inventarios/docs/evaluación; Bloque 10 commit/push/CI final.
 - **Restricciones:** sin Backend/infra/secretos/Docker/WSL/costos/merge/publicación. R8 deshabilitado. No certificate pinning/anti-root indiscriminado.
+
+## M-MOB-090 - D24 Etapa 1/3 validación consolidada parcial (2026-12-01)
+
+- **Estado:** EN PROGRESO. JVM consolidado verde; AndroidTest en emulador pendiente.
+- **Validación:** 	estDebugUnitTest lintDebug assembleDebug compileDebugAndroidTestKotlin assembleDebugAndroidTest BUILD SUCCESSFUL. jacocoDebugTestReport OK. git diff --check limpio.
+- **Conteos reales XML:** 925 tests, 0 failures, 0 errors, 0 skipped, 137 XML (pp/build/test-results/testDebugUnitTest).
+- **Cobertura JaCoCo:** LINE 36.32% (9023/24843), BRANCH 34.07% (3596/10554).
+- **AndroidTest:** compilación/ensamblado OK incluyendo DeleteAccountInstrumentedTest; ejecución emulator-5554 NO realizada (no conectado; solo ZY227SWFW4 físico presente, sin autorización automática). PHYSICAL no ejecutado.
+- **Nuevos tests etapa:** MfaRepositoryImplTest(9), MfaChallengeViewModelTest+1, MutationSyncBusTest+2, D24DashboardDedupRegressionTest+1, AccountRepositoryImplIntegrationTest(7), DeleteAccountInstrumentedTest(2).
+- **Pendiente:** ejecutar AndroidTest en emulator-5554 cuando esté disponible; cerrar brechas matriz Bloque 2/3 restantes; recalcular desglose categorías; actualizar TEST_INVENTORY fino; Bloques 5-10.

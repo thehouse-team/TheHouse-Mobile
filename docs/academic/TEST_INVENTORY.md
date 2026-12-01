@@ -1,12 +1,12 @@
 # TEST_INVENTORY — TheHouse Mobile
 
-**Fecha:** 2026-12-01 · **HEAD evaluado:** ver `EVALUATION_EVIDENCE.md` (SHA final) · **Task:** MOBILE-ACADEMIC-FINAL-CLOSURE
+**Fecha:** 2026-12-01 · **HEAD evaluado:** f43c8e4 (PR #40, fix/d24-final-academic-closure) · **Task:** D24-ACADEMIC-TEST-CLOSURE (etapa 1/3)
 
 ## Fuente de verdad (Bloque F)
 
 Conteos extraídos de **XML fresco** generado en esta ejecución:
 
-- JVM: `app/build/test-results/testDebugUnitTest/TEST-*.xml` tras `.\gradlew.bat testDebugUnitTest`.
+- JVM: `app/build/test-results/testDebugUnitTest/TEST-*.xml` tras `.\gradlew.bat testDebugUnitTest lintDebug assembleDebug compileDebugAndroidTestKotlin assembleDebugAndroidTest` (BUILD SUCCESSFUL, 2026-12-01).
 - AndroidTest: `app/build/outputs/androidTest-results/connected/debug/TEST-*.xml` tras `connectedDebugAndroidTest` (emulador `emulator-5554`, XML fresco exigido por `run-instrumented-tests.ps1`, `xmlFresh=true`).
 - JaCoCo: `app/build/reports/jacoco/jacocoDebugTestReport/jacocoDebugTestReport.csv` tras `.\gradlew.bat jacocoDebugTestReport`.
 
@@ -14,7 +14,7 @@ Conteos extraídos de **XML fresco** generado en esta ejecución:
 
 | Categoría | Declaradas | Ejecutadas | Passed | Failed | Skipped | Método |
 |---|---|---|---|---|---|---|
-| **JVM total único** | 876 | 876 | 876 | 0 | 0 | XML `testsuite` sum; 129 clases; `TEST-*.xml`. **JVM_UNIQUE_TESTS_TOTAL=876** (NO se identifica automáticamente como 876 unitarias puras) |
+| **JVM total único** | 925 | 925 | 925 | 0 | 0 | XML `testsuite` sum; 137 archivos XML; `TEST-*.xml`. **JVM_UNIQUE_TESTS_TOTAL=925** (no se identifica automáticamente como 925 unitarias puras) |
 | **Estrictamente unitarias (clase no integración)** | 575 | 575 | 575 | 0 | 0 | clase sin `MockWebServer` y nombre sin `Integration\|Http`; subconjunto de 876; **sin split por método no se garantiza pureza 100% dentro de clase**. **UNIT_TESTS_EXACT=575 (por clase)** |
 | AndroidTest (instrumentadas) | 15 | 15 | 15 | 0 | 0 | XML fresco; 11 existentes (NV-04, D21, `ExampleInstrumentedTest`, multimedia) + 4 nuevas `D23AcademicBlockQInstrumentedTest`. **ANDROIDTEST_TOTAL=15** |
 | Automatización PowerShell (scripts) | 15 | 15 | 15 | 0 | 0 | `automation-regression-tests.ps1` (`RESULT total=15 passed=15 failed=0`). `red-baseline-tests.ps1` requiere `-OldCommonScript` (prueba de regresión contra versión antigua; no se cuenta). **POWERSHELL_TESTS=15** |
@@ -38,10 +38,10 @@ Una misma prueba puede contar en varias categorías. No se suman aparte del tota
 
 ## Cobertura JaCoCo (real, no modificada)
 
-Medido en esta ejecución sobre las 876 pruebas:
+Medido en esta ejecución sobre las 925 pruebas JVM:
 
-- **Líneas:** **35.89%** (covered=8574, missed=15316).
-- **Ramas:** **34.10%** (covered=3385, missed=6543).
+- **Líneas:** **36.32%** (covered=9023, missed=15820).
+- **Ramas:** **34.07%** (covered=3596, missed=6958).
 
 Referencia histórica previa: líneas 36% / ramas 34%. No se manipulan denominadores ni exclusiones. No se impone un % arbitrario. La cobertura **no** equivale a ausencia de vulnerabilidades lógicas. Las brechas prioritarias están en `docs/academic/SCREEN_TEST_MATRIX.md` y `docs/academic/DEVSECOPS_OWASP_MATRIX.md`.
 
@@ -65,3 +65,14 @@ Referencia histórica previa: líneas 36% / ramas 34%. No se manipulan denominad
 - **Clasificación pruebas**: corregir "202 vs 301 integración" → **301 integración** + **18 contrato solapado**. No sumar. **JVM único nuevo**: 889 (876 + 8 + 5 nuevas D24; failures=0 errors=0 skipped=0). AndroidTest compilado; emulador `emulator-5554`; **físico Moto G8 Power ZY227SWFW4 15/15 @ SHA 28c59928 histórico preservado**; **no se atribuye a nuevo SHA**; **PHYSICAL-RETEST-PENDING** sin autorización. No se declara físico nuevo.
 - **R8**: deshabilitado; **no afirmar R8 habilitado**; mejora separada. **M7 OWASP parcial**. **DevSecOps** no inflado. **PR #39 MERGED**. **COST-001 $0**.
 
+
+
+## D24 Etapa 1/3 — Actualización de cierre de pruebas (2026-12-01, HEAD f43c8e4)
+
+- **JVM único:** 925 / 0 failures / 0 errors / 0 skipped (137 XML).
+- **Lint:** 0 errores (lintDebug).
+- **Assemble:** debug OK. **AndroidTest:** compileDebugAndroidTestKotlin + assembleDebugAndroidTest OK; ejecución en emulator-5554 PENDIENTE (emulador no conectado; solo dispositivo físico ZY227SWFW4 presente, no autorizado para ejecución automática).
+- **JaCoCo:** LINE 36.32% (9023/24843), BRANCH 34.07% (3596/10554).
+- **Pruebas nuevas esta etapa:** `MfaRepositoryImplTest`(9), `MfaChallengeViewModelTest`(+1 expiración 410), `MutationSyncBusTest`(+2 consumidor real), `D24DashboardDedupRegressionTest`(+1 invalidación durante carga), `AccountRepositoryImplIntegrationTest`(7), `DeleteAccountInstrumentedTest`(2, AndroidTest representativo simulado, compilación verificada; ejecución pendiente).
+- **Correcciones:** MfaApi DELETE body Retrofit; MfaRepositoryImpl códigos HTTP consistentes; MfaChallengeViewModel 410 expirado; Explore UI scroll/espacio/tarjeta/privacidad overlay.
+- **Desglose por categoría (unitaria/seguridad/integración/contrato):** PENDIENTE recálculo fino sobre 925; no duplicar categorías solapadas.
