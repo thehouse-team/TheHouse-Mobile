@@ -12,6 +12,10 @@ import com.thehouse.app.domain.usecase.GetLandlordProfileUseCase
 import com.thehouse.app.domain.usecase.GetLandlordStatsRoomsUseCase
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import java.util.concurrent.atomic.AtomicBoolean
 import com.thehouse.app.presentation.common.BaseViewModel
 import com.thehouse.app.presentation.common.MutationSyncBus
 import com.thehouse.app.presentation.common.UiEvent
@@ -47,6 +51,10 @@ class LandlordDashboardViewModel(
     LandlordDashboardUiState(),
 ) {
 
+    private val reloadMutex = Mutex()
+    private val reloadRequested = AtomicBoolean(false)
+    private var reloadJob: Job? = null
+
     init {
         load()
         launch {
@@ -56,10 +64,26 @@ class LandlordDashboardViewModel(
                     event.resource == MutationSyncBus.Resource.ROOM ||
                     event.resource == MutationSyncBus.Resource.PUBLICATION
                 ) {
-                    if (MutationSyncBus.tryStartReload("landlord-dashboard")) {
-                        try { load() } finally { MutationSyncBus.finishReload("landlord-dashboard") }
-                    }
+                    // D24 P1: agrupar eventos de una misma mutación; no descartar invalidaciones nuevas.
+                    scheduleDashboardReload()
                 }
+            }
+        }
+    }
+
+    /** Single-flight asíncrono real: no liberar el lock antes de terminar la carga. */
+    private fun scheduleDashboardReload() {
+        reloadRequested.set(true)
+        if (reloadJob?.isActive == true) return
+        reloadJob = launch {
+            try {
+                do {
+                    reloadRequested.set(false)
+                    reloadMutex.withLock { doLoad() }
+                    // Reconciliar invalidaciones que ocurrieron durante la carga.
+                } while (reloadRequested.get())
+            } finally {
+                reloadJob = null
             }
         }
     }
@@ -71,6 +95,12 @@ class LandlordDashboardViewModel(
     }
 
     fun load() {
+        scheduleDashboardReload()
+    }
+
+    private suspend fun doLoad() {
+        // Protección contra respuestas obsoletas.
+        val token = MutationSyncBus.newRequestToken(MutationSyncBus.Resource.BUILDING)
         updateState {
             // No mostrar datos obsoletos junto al estado de error/carga.
             it.copy(
@@ -84,46 +114,47 @@ class LandlordDashboardViewModel(
                 errorMessage = null,
             )
         }
-        launch {
-            val profile = getProfile()
-            profile.fold(
-                onSuccess = { profileValue ->
-                    if (profileValue == null) {
+        val profile = getProfile()
+        profile.fold(
+            onSuccess = { profileValue ->
+                if (profileValue == null) {
+                    if (!MutationSyncBus.isStale(token)) {
                         updateState { it.copy(isLoading = false, notLandlord = true) }
-                        return@launch
                     }
-                    loadDashboardData()
-                },
-                onFailure = { throwable -> handleFailure(throwable) },
-            )
-        }
+                    return
+                }
+                loadDashboardData(token)
+            },
+            onFailure = { throwable -> if (!MutationSyncBus.isStale(token)) handleFailure(throwable) },
+        )
     }
 
-    private fun loadDashboardData() {
-        launch {
-            val (buildingsResult, roomStatsResult) = coroutineScope {
-                val buildingsDeferred = async { getBuildings() }
-                val statsDeferred = async { loadRoomStats() }
-                buildingsDeferred.await() to statsDeferred.await()
-            }
-
-            buildingsResult.fold(
-                onSuccess = { page ->
-                    val stats = roomStatsResult.getOrNull()
-                    updateState {
-                        it.copy(
-                            isLoading = false,
-                            buildingCount = page.totalItems.toInt(),
-                            buildings = page.items,
-                            summary = page.summary,
-                            roomStats = stats.orEmpty(),
-                            roomStatsUnavailable = stats == null,
-                        )
-                    }
-                },
-                onFailure = { throwable -> handleFailure(throwable) },
-            )
+    private suspend fun loadDashboardData(token: MutationSyncBus.RequestToken) {
+        val (buildingsResult, roomStatsResult) = coroutineScope {
+            val buildingsDeferred = async { getBuildings() }
+            val statsDeferred = async { loadRoomStats() }
+            buildingsDeferred.await() to statsDeferred.await()
         }
+
+        // No sobrescribir con una respuesta GET obsoleta.
+        if (MutationSyncBus.isStale(token)) return
+
+        buildingsResult.fold(
+            onSuccess = { page ->
+                val stats = roomStatsResult.getOrNull()
+                updateState {
+                    it.copy(
+                        isLoading = false,
+                        buildingCount = page.totalItems.toInt(),
+                        buildings = page.items,
+                        summary = page.summary,
+                        roomStats = stats.orEmpty(),
+                        roomStatsUnavailable = stats == null,
+                    )
+                }
+            },
+            onFailure = { throwable -> handleFailure(throwable) },
+        )
     }
 
     private suspend fun loadRoomStats(): Result<List<LandlordRoomStats>> {

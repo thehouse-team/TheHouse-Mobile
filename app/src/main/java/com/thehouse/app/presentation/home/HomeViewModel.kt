@@ -43,12 +43,52 @@ import kotlinx.coroutines.flow.emptyFlow
  * Ninguna salida anticipada deja `rooms` en Loading: toda validación que
  * impide la búsqueda escribe un estado terminal Empty/Error.
  */
+/**
+ * Fase explícita de sesión (D24 P0).
+ *
+ * Distingue "sesión todavía no resuelta" de "invitado legítimo" y
+ * "usuario autenticado". No se renderiza Guest/DEMO ni falta de
+ * universidad mientras la sesión o el perfil siguen cargando.
+ */
+enum class HomeSessionPhase {
+    /** Restauración de sesión aún en curso; no decidir Guest/Authenticated. */
+    RESTORING,
+    /** Sesión resuelta: invitado legítimo. */
+    GUEST,
+    /** Sesión resuelta: usuario autenticado. */
+    AUTHENTICATED,
+    /** Sesión suspendida por Backend; no se trata como logout. */
+    SUSPENDED,
+    /** Error temporal recuperable; no se borra sesión válida. */
+    TEMPORARY_ERROR,
+}
+
+/** Fase explícita de carga de perfil/universidad (D24 P0). */
+enum class HomeUniversityPhase {
+    /** Perfil/universidad todavía cargando; no afirmar falta de universidad. */
+    LOADING,
+    /** Universidad disponible. */
+    AVAILABLE,
+    /** Usuario realmente sin universidad (tras sesión+perfil resueltos). */
+    NONE,
+    /** Error temporal recuperable al cargar perfil/universidad. */
+    ERROR,
+}
+
 data class HomeUiState(
     val displayName: String = "",
     val email: String = "",
     val isLoggingOut: Boolean = false,
     val isGuest: Boolean = false,
     val isAuthenticated: Boolean = false,
+    /** D24 P0: sesión resuelta (no restauración transitoria). */
+    val sessionResolved: Boolean = false,
+    /** D24 P0: perfil/universidad cargando. */
+    val profileLoading: Boolean = true,
+    /** D24 P0: fase explícita de sesión. */
+    val sessionPhase: HomeSessionPhase = HomeSessionPhase.RESTORING,
+    /** D24 P0: fase explícita de universidad. */
+    val universityPhase: HomeUniversityPhase = HomeUniversityPhase.LOADING,
     val universities: CatalogLoadState<University> = CatalogLoadState.Loading,
     val properties: CatalogLoadState<Property> = CatalogLoadState.Loading,
     val rooms: RoomSearchState = RoomSearchState.Loading,
@@ -102,6 +142,8 @@ class HomeViewModel(
     private val searchRooms: SearchRoomsUseCase? = null,
     private val favoriteStateStore: FavoriteStateStore? = null,
     private val toggleFavorite: ToggleFavoriteUseCase? = null,
+    /** D24 P0: restauración de sesión aún en curso (RootViewModel). */
+    private val sessionRestoring: StateFlow<Boolean> = MutableStateFlow(false),
 ) : BaseViewModel<HomeUiState, HomeEvent, HomeEffect>(HomeUiState()) {
 
     private var unreadEtag: String? = null
@@ -124,13 +166,14 @@ class HomeViewModel(
 
     init {
         CatalogFlowLogger.home("viewmodel_created", "searchEnabled", searchEnabled)
-        updateState {
-            val isGuest = sessionState.value is SessionState.Anonymous
-            it.copy(
-                isGuest = isGuest,
-                isAuthenticated = !isGuest,
-                favoriteRoomIds = favoriteStateStore?.roomIds?.value.orEmpty(),
-            )
+        // D24 P0: NO marcar Guest antes de resolver sesión/perfil.
+        updateState { it.copy(favoriteRoomIds = favoriteStateStore?.roomIds?.value.orEmpty()) }
+
+        // 0. Restauración de sesión: mientras está en curso, fase RESTORING.
+        launch {
+            sessionRestoring.collect { restoring ->
+                applySessionResolution(restoring, sessionState.value)
+            }
         }
 
         // 1. Preferencia local (guest): StateFlow observable, no solo loadSelected().
@@ -167,12 +210,20 @@ class HomeViewModel(
             sessionState.collect { session ->
                 val active = session is SessionState.Active
                 CatalogFlowLogger.home("session_state", "active", active)
-                updateState { it.copy(isGuest = !active, isAuthenticated = active) }
+                applySessionResolution(sessionRestoring.value, session)
                 if (active) {
+                    updateState { it.copy(profileLoading = true) }
                     val refreshed = runCatching { refreshProfile() }.isSuccess
                     CatalogFlowLogger.home("load_trigger", "event", "profile_refresh", "success", refreshed)
-                } else if (searchEnabled) {
-                    favoriteStateStore?.clear()
+                    // D24 P0: perfil cargado; recién ahora se puede afirmar falta de universidad.
+                    updateState { it.copy(profileLoading = false) }
+                    recomputeUniversityPhase()
+                    if (searchEnabled) maybeLoadOrClearRooms()
+                } else {
+                    updateState { it.copy(profileLoading = false) }
+                    recomputeUniversityPhase()
+                    if (searchEnabled) maybeLoadOrClearRooms()
+                    if (searchEnabled) favoriteStateStore?.clear()
                 }
             }
         }
@@ -181,11 +232,7 @@ class HomeViewModel(
             launch { flow.collect { ids -> updateState { it.copy(favoriteRoomIds = ids) } } }
         }
 
-        // Estado inicial terminal: nunca Loading sin búsqueda posible.
-        if (searchEnabled && uiState.value.selectedUniversityId.isNullOrBlank()) {
-            CatalogFlowLogger.home("state_transition", "to", "Empty", "reason", "no_university")
-            updateState { it.copy(rooms = RoomSearchState.Empty) }
-        }
+        // D24 P0: NO marcar Empty/no_university antes de resolver sesión+perfil.
 
         loadUniversities()
         if (!searchEnabled) loadProperties()
@@ -221,9 +268,57 @@ class HomeViewModel(
     /** Aplica una universidad resuelta y dispara la búsqueda si cambió. */
     private fun applyUniversity(id: String, source: String) {
         val current = uiState.value
-        if (current.selectedUniversityId == id && lastLoadedUniversity == id) return
+        if (current.selectedUniversityId == id && lastLoadedUniversity == id) {
+            recomputeUniversityPhase()
+            return
+        }
         updateState { it.copy(selectedUniversityId = id, universitySource = source) }
+        recomputeUniversityPhase()
         if (searchEnabled) loadRooms(refresh = true)
+    }
+
+    /** D24 P0: resolver fase de sesión sin inventar Guest durante restauración. */
+    private fun applySessionResolution(restoring: Boolean, session: SessionState) {
+        val resolved = !restoring
+        val phase = when {
+            restoring -> HomeSessionPhase.RESTORING
+            session is SessionState.Active -> HomeSessionPhase.AUTHENTICATED
+            session is SessionState.Suspended -> HomeSessionPhase.SUSPENDED
+            else -> HomeSessionPhase.GUEST
+        }
+        updateState {
+            it.copy(
+                sessionResolved = resolved,
+                sessionPhase = phase,
+                isGuest = resolved && phase == HomeSessionPhase.GUEST,
+                isAuthenticated = resolved && phase == HomeSessionPhase.AUTHENTICATED,
+            )
+        }
+        recomputeUniversityPhase()
+    }
+
+    /** D24 P0: universidad pendiente vs realmente sin universidad. */
+    private fun recomputeUniversityPhase() {
+        val state = uiState.value
+        val universityPhase = when {
+            !state.sessionResolved || state.profileLoading -> HomeUniversityPhase.LOADING
+            !state.selectedUniversityId.isNullOrBlank() -> HomeUniversityPhase.AVAILABLE
+            else -> HomeUniversityPhase.NONE
+        }
+        if (universityPhase != state.universityPhase) {
+            updateState { it.copy(universityPhase = universityPhase) }
+        }
+    }
+
+    /** D24 P0: solo marcar Empty cuando sesión+perfil resueltos y sin universidad. */
+    private fun maybeLoadOrClearRooms() {
+        if (!searchEnabled) return
+        val state = uiState.value
+        if (!state.sessionResolved || state.profileLoading) return
+        if (state.selectedUniversityId.isNullOrBlank()) {
+            CatalogFlowLogger.home("state_transition", "to", "Empty", "reason", "no_university")
+            updateState { it.copy(rooms = RoomSearchState.Empty) }
+        }
     }
 
     private fun refreshUnread() {
@@ -332,8 +427,13 @@ class HomeViewModel(
         CatalogFlowLogger.home("repository_available", "value", true)
         val universityId = uiState.value.selectedUniversityId
         if (universityId.isNullOrBlank()) {
-            CatalogFlowLogger.home("state_transition", "to", "Empty", "reason", "no_university")
-            updateState { it.copy(rooms = RoomSearchState.Empty) }
+            // D24 P0: no afirmar falta de universidad antes de resolver sesión+perfil.
+            if (uiState.value.sessionResolved && !uiState.value.profileLoading) {
+                CatalogFlowLogger.home("state_transition", "to", "Empty", "reason", "no_university")
+                updateState { it.copy(rooms = RoomSearchState.Empty) }
+            } else {
+                updateState { it.copy(rooms = RoomSearchState.Loading) }
+            }
             return
         }
         val filtersKey = "$universityId|default"

@@ -39,7 +39,22 @@ data class ConversationUiState(
     /** Contexto contractual de la solicitud (preguntas rápidas + mensaje inicial). */
     val requestQuickQuestions: List<QuickQuestion> = emptyList(),
     val requestMessage: String? = null,
+    /** D24 P0: contexto cargando / disponible / sin preguntas / error recuperable. */
+    val requestContextStatus: RequestContextStatus = RequestContextStatus.LOADING,
+    val requestContextError: String? = null,
 )
+
+/** Estado del contexto de solicitud para preguntas rápidas (D24 P0). */
+enum class RequestContextStatus {
+    /** Contexto todavía cargando. */
+    LOADING,
+    /** Solicitud recuperada. */
+    AVAILABLE,
+    /** Solicitud sin preguntas contractuales. */
+    NONE,
+    /** Error recuperando contexto; no ocultar como "sin preguntas". */
+    ERROR,
+}
 
 sealed interface ConversationEvent : UiEvent {
     /** Carga inicial + inicio de polling (al entrar a la pantalla). */
@@ -116,13 +131,38 @@ class ConversationViewModel(
     private fun loadRequestContext() {
         if (requestContextLoaded) return
         requestContextLoaded = true
+        updateState { it.copy(requestContextStatus = RequestContextStatus.LOADING, requestContextError = null) }
         launch {
-            val resolvedId = resolveRequestId() ?: return@launch
-            val request = fetchRequest(resolvedId) ?: return@launch
+            val resolvedId = resolveRequestId()
+            if (resolvedId.isNullOrBlank()) {
+                // Sin requestId resoluble: no afirmar "sin preguntas"; es contexto no disponible.
+                updateState {
+                    it.copy(
+                        requestContextStatus = RequestContextStatus.ERROR,
+                        requestContextError = "No se pudo recuperar el contexto de la solicitud.",
+                    )
+                }
+                return@launch
+            }
+            val request = fetchRequest(resolvedId)
+            if (request == null) {
+                updateState {
+                    it.copy(
+                        requestContextStatus = RequestContextStatus.ERROR,
+                        requestContextError = "No se pudo recuperar el contexto de la solicitud.",
+                    )
+                }
+                return@launch
+            }
             updateState {
                 it.copy(
                     requestQuickQuestions = request.quickQuestions,
                     requestMessage = request.message,
+                    requestContextStatus =
+                        if (request.quickQuestions.isEmpty() && request.message.isNullOrBlank()) {
+                            RequestContextStatus.NONE
+                        } else RequestContextStatus.AVAILABLE,
+                    requestContextError = null,
                 )
             }
         }

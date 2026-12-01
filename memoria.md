@@ -262,3 +262,20 @@
 - **Git/CI:** commits coherentes; push PR #39; gh pr checks 39 + gh pr view 39; gh pr checks 39/pr view SHA final; ver docs/academic/EVALUATION_EVIDENCE.md. **NO MERGE; NO --admin; NO Rulesets; NO PLAY.**
 - **Artefactos:** APK Debug pp-debug.apk ruta/tamaño/SHA256/HEAD/versionCode 10101/versionName 1.1.1; Release PASS; AAB undleRelease + firma env proc; **no bump; no verificar/inventar Play versionCode; no keys; no publicar; no merge.** COST-001 .
 - **Restricciones §26 respetadas.** No se afirma evidencia no ejecutada. Baseline histórica NO atribuida al nuevo HEAD. docs/academic/* (8) + D23_MUTATION_MATRIX.
+
+---
+
+## D24-FINAL-ACADEMIC-CLOSURE (2026-12-01)
+
+- Spec activa D24; task D24-FINAL-ACADEMIC-CLOSURE; AUTORIZADO. Rama `fix/d24-final-academic-closure` desde main `bd7dd95`. HEAD_INITIAL `28c59928`. PR #39 MERGED. Sin Backend/Firebase/infra/GenAI/ML/ONNX/Play/costos. No merge.
+- **GUEST_FLASH corregido**: HomeSessionPhase + HomeUniversityPhase; sessionRestoring/profileLoading; no Guest/DEMO transitorio; no falta-universidad antes de perfil; no Empty inicial. No se modifica solo RootViewModel. Regresión D24HomeSessionPhaseTest. Causa raíz: sessionState inicial Anonymous + isGuest antes de resolver + rooms=Empty sin universidad + perfil async. No se borra sesión válida; refresh single-flight preservado; sessionEpoch; logout/eliminación.
+- **Preguntas rápidas**: U2ViewModelFactory.conversation inyecta requestId + GetRequest + GetLandlordRequest + GetUserRequests + GetLandlordRequests; ConversationRoute propaga requestId; resolución desde conversación existente; estudiante/arrendador; no scope por perfil; RequestContextStatus; no POST extra; siete QuickQuestion; no fabricar. **D23QuickQuestionsHeaderTest** creada real. AndroidTest conectada. Pendiente Víctor (contrato).
+- **Reactividad**: RoomFormViewModel emite MutationSyncBus tras éxito confirmado updateRoom/generateRooms/deleteRoom/uploadRoomPhoto/removePhoto; no en fallo/409; granularidad; RequestToken/isStale usado; sessionEpoch; consumidores conectados LandlordDashboard + BuildingDetail; no recarga global.
+- **Dedup**: LandlordDashboard single-flight async Mutex + reloadRequested reconciliación; no lock antes de completar; no descartar invalidación nueva; no delays/polling; no tryEmit->true; no exceptions->true. Corregir afirmación previa "dedup PASS".
+- **Generación/409**: 201; rooms_limit/room_number_taken/building_in_review/building_state/version_conflict; no 409 éxito; no POST repetido; isSaving; recoverAfterConflict sin sobrescribir; no bloqueo permanente. Backend read-only NV-12/NV-13. Pendiente Víctor códigos históricos.
+- **Pruebas**: JVM 889 (876+13 nuevas D24; 0/0/0); AndroidTest compila; emulador emulator-5554; físico histórico Moto G8 Power ZY227SWFW4 15/15 @28c59928 preservado; no atribuir nuevo SHA; PHYSICAL-RETEST-PENDING. Conservadas 876 + 15. No @Ignore; no assertions removidas.
+- **Académico**: 38 controles; baseline 77.63 PASS=21 PARTIAL=17 FAIL=0; fórmula; no cambiar pesos; proyección 84.21 si A1/A2/A3/A4/A6 pasan; no inventar; no confundir DevSecOps. Corregir D23QuickQuestionsHeaderTest inexistente, consumidores no conectados, RequestToken/isStale, dedup PASS, GUEST_FLASH PASS, 202/301, contrato solapado, R8 deshabilitado, PR#39 MERGED, automatización física ejecutada, histórico vs nuevo.
+- **DevSecOps**: objetivo mantener 91/100 justificado; no manipular; CERO HIGH/CRITICAL SCA; R8 deshabilitado no afirmar; M7 parcial; no pinning/anti-root por inflar; no certificaciones bancarias. 
+- **Backend Víctor (sin modificar)**: quickQuestions/message persistencia; requestId/conversationId; GET estudiante/arrendador; códigos 409 generación; evidencia moderación; generatedBy=genai; tipos NV-20; privacyUrl; recuperación contraseña/verificación correo. NV-27 T05 + rotación Atlas/Upstash ajenos; no credenciales; no interferir; continuar MockWebServer.
+- **Agentes/Skills**: registrar reales; no inventar histórico. **MCP activo 0**.
+

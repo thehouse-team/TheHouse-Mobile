@@ -1311,18 +1311,26 @@ fun TheHouseRoot(factory: U2ViewModelFactory, modifier: Modifier = Modifier) {
                             type = NavType.BoolType
                             defaultValue = false
                         },
+                        navArgument(ConversationRoute.REQUEST_ID_ARGUMENT) {
+                            type = NavType.StringType
+                            nullable = true
+                            defaultValue = null
+                        },
                     ),
                 ) { entry ->
                     val conversationId =
                         entry.arguments?.getString(ConversationRoute.ID_ARGUMENT).orEmpty()
                     val initialClosed = entry.arguments?.getBoolean("closed") ?: false
+                    val requestId = entry.arguments?.getString(ConversationRoute.REQUEST_ID_ARGUMENT)
                     if (!isAuthenticated) {
                         LaunchedEffect(Unit) {
                             navController.navigate(AppRoutes.login.route) { launchSingleTop = true }
                         }
                     } else {
                         val conversationFactory =
-                            remember(factory, conversationId) { factory.conversation(conversationId, initialClosed) }
+                            remember(factory, conversationId, requestId) {
+                                factory.conversation(conversationId, initialClosed, requestId)
+                            }
                         com.thehouse.app.presentation.chat.ConversationDestination(
                             conversationId = conversationId,
                             initialClosed = initialClosed,

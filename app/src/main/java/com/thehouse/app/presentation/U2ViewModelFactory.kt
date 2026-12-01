@@ -117,7 +117,11 @@ class U2ViewModelFactory(
         }
     }
 
-    fun conversation(conversationId: String, initialClosed: Boolean): ViewModelProvider.Factory =
+    fun conversation(
+        conversationId: String,
+        initialClosed: Boolean,
+        requestId: String? = null,
+    ): ViewModelProvider.Factory =
         viewModelFactory {
             initializer {
                 com.thehouse.app.presentation.chat.ConversationViewModel(
@@ -125,6 +129,12 @@ class U2ViewModelFactory(
                     getMessages = container.getMessages,
                     sendMessage = container.sendMessage,
                     markRead = container.markConversationRead,
+                    // D24 P0: inyectar contexto de solicitud real (preguntas rápidas).
+                    requestId = requestId,
+                    getRequest = container.getRequest,
+                    getLandlordRequest = container.getLandlordRequest,
+                    getUserRequests = container.getUserRequests,
+                    getLandlordRequests = container.getLandlordRequests,
                     onConversationRead = {
                         // NV-14: leer conversación marca aviso como leído; refrescar unread count.
                         container.getUnreadNotificationsCount(null)
