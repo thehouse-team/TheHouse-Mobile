@@ -72,6 +72,34 @@
 - **Despliegue:** GenAI 009 evidence registra deploy real Azure Container Apps `ca-thehouse-genai-u2` (OIDC, digest, attestation, rollback probado). Spec 010 doc en GenAI está PLANNED, pero integración de código existe.
 - **Control 23:** pasa de PARCIAL a CUMPLE con limitación honesta; score académico 84.21% ((26+0.5×12)/38×100), FAIL=0.
 
+## Moderación imágenes y texto (D24-MODERATION-EVIDENCE-CLOSURE, 2026-12-01)
+
+- **Spec/Task:** D24 / D24-MODERATION-EVIDENCE-CLOSURE. Rama `fix/d24-final-academic-closure`, PR #40. Solo evidencia y documentación; sin modificar Backend/GenAI/código productivo Mobile/infra.
+- **Repos inspeccionados (read-only):** Mobile `C:\THEHOUSE\Mobile` (`fix/d24-final-academic-closure`, HEAD base `c991c8d63751dad95a208a9d82386fa5439a02e5`); Backend `C:\THEHOUSE\TheHouse-backend` (`main`, `8363281`, remoto `https://github.com/thehouse-team/TheHouse-Backend.git`). Sin repos admin frontend separados en local ni en `gh repo list thehouse-team`.
+
+### P17 - Moderación de imágenes (admin humano + controles técnicos/automatizados existentes)
+
+- **Sistema administrativo:** API staff/admin en Backend NV-21 1.1.0 (`TheHouse/Http/AdminEndpoint.cs`, `TheHouse.Application/UseCases/ModerationServices.cs` - `StaffService`, `ReviewService`, `ModerationService`, `ReportService`). No se identificó UI web separada; el control se acredita por endpoints y flujo backend.
+- **Tecnología:** .NET 10 / ASP.NET Core Minimal API / MongoDB / JWT Bearer. Colecciones/entidades de moderación: `staff_roles`, `verification_reviews`, `reports`, `user_suspensions`, `audit_events`, `moderation_rejections`.
+- **Autenticación/autorización:** Bearer JWT; rol por solicitud (`reviewer` o `admin`, admin incluye reviewer). NV-27 R02 exige sesión con MFA (`amr=mfa`) para staff cuando `MfaOptions.RequireForStaff` está activo. Rol solo por CLI (`--grant-role/--revoke-role`), no por API.
+- **Endpoints admin relevantes:** `GET /api/v1/admin/buildings?status=in_review&page&pageSize`, `GET /api/v1/admin/buildings/{id}`, `POST /api/v1/admin/buildings/{id}/approve|request-changes|reject|suspend|unsuspend`, `POST /api/v1/admin/users/{id}/suspend|unsuspend`, reports/audit/rejections. Rate limit admin por usuario.
+- **Revisión de fotos/inmueble:** `ReviewService.DetailAsync` devuelve edificio, cuartos con fotos (`snapshot.Room(room.Id)`), foto edificio (`snapshot.Building`), landlord (fullName/rentalMode/rfc, sin teléfono), última decisión y documentos de verificación (`media.DocumentsAsync`). La revisión es a nivel inmueble/edificio.
+- **Flujo:** arrendador sube foto (`PUT /landlord/buildings/{id}/photo`, `POST /landlord/rooms/{id}/photos`, max 4 por cuarto, 5 MiB, JPEG/PNG/WebP por firma) → `MediaService.StorePhotoAsync` valida/procesa y ejecuta `IContentModerator.ImageAsync` (Azure Content Safety, moderación automatizada de imagen antes de guardar; documentos INE/comprobante excluidos) → publicación de edificio pasa a `in_review` (NV-12) → staff revisa cola/detalle → aprueba/rechaza/solicita cambios con versión, razón cuando aplica, auditoría y notificación al dueño (`BuildingApproved/ChangesRequested/Rejected/Suspended/Unsuspended`).
+- **Estados:** `draft`, `in_review`, `verified`, `rejected`, `suspended`. `EnsureEditable`: Draft/Verified editables; InReview → 409 `building_in_review`; Rejected/Suspended → 409 `building_state`. Rechazado no editable (borrable por dueño). Decisión requiere versión; conflicto 409 `version_conflict`; no puede decidir propio edificio.
+- **Evidencia:** NV-21 spec 1.1.0/1.2.0 y evidence (`23/23 PASS` Azure 1.1.0; `10/10 PASS` Azure 1.2.0 con Content Safety; CI 1058/1058). Mobile: `MediaValidation`, `MediaSignature`, `ModerationErrorParser`, `LandlordPhotoHttpIntegrationTest`, `D23MediaHttpClientTest`.
+- **Limitaciones:** no se identificó UI admin separada; revisión humana a nivel edificio (no acción individual por foto); `StorePhotoAsync` no fuerza transición a `in_review` al cambiar foto en edificio `verified` (`EnsureEditable` permite Verified) - riesgo de cambio post-aprobación documentado; no prueba manual productiva realizada; documentos NV-13 excluidos de moderación automática.
+
+### P18 - Moderación automatizada de texto
+
+- **Proveedor/mecanismo real:** Azure AI Content Safety REST GA `2023-10-01` (`text:analyze`, `image:analyze`) vía `AzureContentSafetyClient`. Auth por identidad administrada (`ContainerAppsIdentityTokenSource`, `IDENTITY_ENDPOINT/IDENTITY_HEADER/client_id`, recurso `https://cognitiveservices.azure.com`), sin llave local. Config `ContentSafety__Endpoint` (solo `*.cognitiveservices.azure.com`), `ContentSafety__IdentityClientId`, umbrales, blocklist. Si no configurado: `DisabledContentSafetyClient` (solo blocklist/local).
+- **Modelo/categorías:** severidades 0/2/4/6. Umbral default 4; `Hate=2`, `Violence=2` (appsettings). Categorías: hate, sexual, violence, self_harm; además `blocklist` local español (normaliza acentos, palabra completa, plural -s/-es, frases).
+- **Campos moderados (evidencia código):** `profile.name`, `landlord.fullName`, `building.name`, `request.message`, `request.rejectionNote`, `chat.text`, `visit.message`, `visit.rescheduleNote`, `visit.cancelNote`, `review.comment`, `roommate.about`, `roommate.contact`, `report.details`. Imágenes: `building.photo`, `room.photo`. Documentos verificación excluidos.
+- **Contrato:** 422 `content_rejected` con `field` y `categories`; 503 `moderation_unavailable` con `Retry-After: 30`; falla cerrada (nada se guarda). Timeout 3s, 1 reintento en 5xx; 429/4xx/token/timeout -> unavailable. Rechazos registrados sin contenido en `moderation_rejections` (TTL 180 días), consultables por staff.
+- **Pruebas:** Backend NV-21 1.2.0 evidencia CI 1058/1058, prueba HTTP real Azure 10/10 con Content Safety, unit/integration/security específicas; Mobile `ModerationErrorParser`, `D21HardeningValidationTest` y tests MockWebServer para 422/503.
+- **Limitaciones:** pruebas Mobile simuladas/contractuales; no nueva llamada cloud en esta corrida; no se afirma cobertura de campos no conectados.
+
+- **Resultado académico:** P17 CUMPLE, P18 CUMPLE. **ACADEMIC_EVIDENCE_PERCENTAGE = 86.84%** ((28+0.5*10)/38*100), PASS=28, PARCIAL=10, FAIL=0. Denominador/pesos sin cambio.
+
 ## Restricciones
 
 COST-001 $0. Sin Backend/GenAI/ML/ONNX/Firebase remoto/infra modificados. Sin secretos. Sin Docker/WSL. Sin merge. Sin publicación Play. R8 deshabilitado (`app/build.gradle.kts`: `optimization { enable = false }`). MCP solo en entorno de desarrollo OpenCode; no incorporado al APK.
