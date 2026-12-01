@@ -44,6 +44,24 @@
 - **versionCode:** `10101` · **versionName:** `1.1.1`
 - **No se generaron llaves. No se incrementó versionCode. No merge. No publicación.**
 
+## MCP (D24-MCP-INTEGRATION, 2026-12-01)
+
+- **OPENCODE_CONFIG_VALID:** sí (`opencode.json`, v2 `mcp.servers`, JSON válido).
+- **OpenCode:** `v2.0.21`.
+- **MCP_CONFIGURED_TOTAL:** 4 · **MCP_ENABLED_TOTAL:** 2 · **MCP_CONNECTED_TOTAL:** 2 · **MCP_EXECUTED_TOTAL:** 2.
+- **`opencode mcp list` (2026-12-01):** `context7 connected`, `microsoft-learn connected`, `firebase disabled`, `github disabled`.
+
+| Servidor | Proveedor | URL oficial | Transporte | Auth | Permisos | Costo | Conexión | Herramienta(s) | Consulta | Resultado (sanitizado) | Utilidad TheHouse |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| context7 | Upstash/Context7 | https://mcp.context7.com/mcp | Remote HTTP | No requerida (API key opcional no usada) | Lectura docs/ejemplos | $0 | CONNECTED | `resolve-library-id`, `query-docs` | Retrofit DELETE con body / `@HTTP(method=DELETE, hasBody=true)` | Resolve retornó `/lysine-dev/retrofit` (High, 65.8, 632 snippets); query-docs retornó docs de declaraciones Retrofit (`@Body`, métodos HTTP; fuente lysine-dev/retrofit declarations.md). Ejecución real; snippet exacto `hasBody` no apareció en top results. | Verifica ruta de consulta documental para fix real M-MOB-089 en `MfaApi.kt` (DELETE con body). |
+| microsoft-learn | Microsoft | https://learn.microsoft.com/api/mcp | Remote HTTP | No requerida | Lectura docs oficiales MS/Azure | $0 | CONNECTED | `microsoft_docs_search`, `microsoft_docs_fetch` | "ASP.NET Core Web API authentication bearer token security best practices mobile app" | Search devolvió docs oficiales (JWT bearer ASP.NET Core, Identity/Blazor token auth, auth .NET MAUI); fetch obtuvo contenido markdown con advertencias de seguridad token/cookie. | Referencia oficial para seguridad/auth Bearer en APIs .NET consumidas por TheHouse Mobile. |
+| firebase | Google/Firebase | local npx firebase-tools mcp | Local stdio | CLI Firebase (no configurada) | Deshabilitado por gobernanza | $0 | DISABLED | — | — | No ejecutado (AGENTS §18, spec FCM futura). | N/A |
+| github | GitHub | https://api.githubcopilot.com/mcp/ | Remote HTTP | `${GITHUB_MCP_TOKEN}` env (ausente) | Read-only si habilitado | $0 | DISABLED | — | — | No ejecutado; sin token/autorización. | N/A |
+
+- **SECRETS_EXPOSED:** no.
+- **QUESTION_16_STATUS:** CUMPLE (evidencia real de MCP configurado, conectado y ejecutado).
+- **Evidencia:** `opencode.json` normalizado v2; `opencode mcp list`; ejecuciones `execute` con tools `context7.*` y `microsoft-learn.*` (2026-12-01).
+
 ## Restricciones
 
-COST-001 $0. Sin Backend/GenAI/ML/ONNX/Firebase remoto/infra modificados. Sin secretos. Sin Docker/WSL. Sin merge. Sin publicación Play. R8 deshabilitado (`app/build.gradle.kts`: `optimization { enable = false }`).
+COST-001 $0. Sin Backend/GenAI/ML/ONNX/Firebase remoto/infra modificados. Sin secretos. Sin Docker/WSL. Sin merge. Sin publicación Play. R8 deshabilitado (`app/build.gradle.kts`: `optimization { enable = false }`). MCP solo en entorno de desarrollo OpenCode; no incorporado al APK.

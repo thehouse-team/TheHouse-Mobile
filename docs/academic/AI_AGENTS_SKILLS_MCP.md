@@ -64,18 +64,64 @@ Adicionalmente el harness OpenCode expone la skill `opencode` (no reside en `.op
 - **SKILLS_TOTAL (pregunta 9):** **16 instaladas** en repo (+1 harness `opencode` = 17 disponibles). **Ejecutadas vía tool en esta sesión: 1 (`evidence-generation`).** No se infla.
 ## 3. MCP (Model Context Protocol)
 
-Configuración real: `opencode.json`. **Sin secretos.**
+### 3.1 Qué es MCP
 
-Servidores configurados: **2**, ambos `"enabled": false`:
+Model Context Protocol (MCP) es un protocolo abierto para conectar clientes/agentes de IA con servidores que exponen herramientas, recursos, prompts e instrucciones estructuradas. En TheHouse Mobile se usa **solo en el entorno de desarrollo OpenCode** (no se incorpora al APK, no se agrega dependencia productiva Android, no se envían secretos ni datos privados del proyecto).
 
-1. `firebase` — `npx -y firebase-tools@latest mcp`; **deshabilitado / no usado** hasta spec FCM autorizada; no se instala ni ejecuta (AGENTS §18).
-2. `github` — `https://api.githubcopilot.com/mcp/`; `Authorization: Bearer ${GITHUB_MCP_TOKEN}` (variable de entorno; **nunca** se imprime valor); modo **read-only recomendado**; **deshabilitado** en esta corrida.
+### 3.2 Configuración real
 
-- **Servidores MCP realmente utilizados:** **0 confirmado.**
-- **Herramientas CLI no se cuentan como MCP:** `gh` CLI, `adb`, `git`, Gradle, **Trivy**, `gitleaks`, `npx`, etc. **no** son servidores MCP. Ver Bloque C en `DEVSECOPS_OWASP_MATRIX.md`.
-- Herramientas `tools.opencode.*` (list_mcp_resources/read_mcp_resource/session_*) del harness no equivalen a servidores MCP de negocio; **0 servidores MCP externos conectados** en esta evidencia. Si no hay evidencia suficiente → **NO VERIFICADO / 0 confirmado**.
+- **Archivo:** `opencode.json` (raíz, formato OpenCode v2 `mcp.servers`).
+- **Fecha de integración/validación:** 2026-12-01.
+- **OpenCode:** `v2.0.21`.
+- **Validación:** `opencode mcp list` muestra `context7 connected`, `microsoft-learn connected`, `firebase disabled`, `github disabled`.
+- **OPENCODE_CONFIG_VALID:** sí (JSON válido, formato v2, sin secretos).
 
-**MCP_TOTAL = 0 confirmado** (2 configurados deshabilitados). **MCP_NAMES = ninguno activo; configurados deshabilitados: firebase, github.**
+### 3.3 Inventario MCP
+
+| Servidor | Proveedor | URL oficial | Transporte | Auth | Permisos | Costo | Estado |
+|---|---|---|---|---|---|---|---|
+| `context7` | Upstash / Context7 | https://mcp.context7.com/mcp (docs: https://github.com/upstash/context7) | Remote Streamable HTTP | No requerida para uso básico; API key opcional para rate limits mayores (no usada) | Lectura de documentación/código de ejemplo | $0 | **ENABLED / CONNECTED / EXECUTED** |
+| `microsoft-learn` | Microsoft | https://learn.microsoft.com/api/mcp (docs: https://learn.microsoft.com/en-us/training/support/mcp-get-started) | Remote Streamable HTTP | No requerida | Lectura de documentación oficial Microsoft/Azure | $0 | **ENABLED / CONNECTED / EXECUTED** |
+| `firebase` | Google/Firebase | local: `npx -y firebase-tools@latest mcp` | Local stdio | Según CLI Firebase (no configurada) | Deshabilitado por gobernanza (AGENTS §18) | $0 | **DISABLED / NOT USED** |
+| `github` | GitHub | https://api.githubcopilot.com/mcp/ | Remote HTTP | `Authorization: Bearer ${GITHUB_MCP_TOKEN}` (variable de entorno, **no presente/no usada**) | Read-only recomendado si se habilita | $0 | **DISABLED / NOT USED** |
+
+- **MCP_CONFIGURED_TOTAL:** 4
+- **MCP_ENABLED_TOTAL:** 2
+- **MCP_CONNECTED_TOTAL:** 2 (verificado por `opencode mcp list`)
+- **MCP_EXECUTED_TOTAL:** 2 (herramientas reales ejecutadas en esta sesión)
+
+### 3.4 Ejecuciones reales (evidencia)
+
+#### 3.4.1 Context7
+
+- **Servidor:** `context7`
+- **Herramientas MCP invocadas:** `resolve-library-id`, `query-docs` (ejecutadas vía `execute` en OpenCode; llamadas reales, no simuladas).
+- **Fecha de ejecución:** 2026-12-01.
+- **Consulta 1:** `resolve-library-id` con `libraryName="Retrofit"`, `query="HTTP DELETE request with body using @HTTP hasBody=true annotation in Retrofit"`.
+- **Resultado 1 (sanitizado):** resolvió Retrofit a ID Context7 `/lysine-dev/retrofit` (High reputation, Benchmark 65.8, 632 snippets).
+- **Consulta 2:** `query-docs` con `libraryId="/square/retrofit"`, `query="How to send HTTP DELETE request with a request body using @HTTP annotation and hasBody=true"`, `language="Kotlin"`.
+- **Resultado 2 (sanitizado):** retornó documentación de Retrofit sobre declaraciones `@Body`, métodos HTTP y uso de anotaciones; fuente `github.com/lysine-dev/retrofit/.../declarations.md`. La consulta específica sobre `@HTTP(..., hasBody=true)` no apareció en los snippets top devueltos, pero la ejecución fue real y verificable.
+- **Utilidad para TheHouse:** valida el enfoque de documentación para el fix real aplicado en M-MOB-089 (`MfaApi.kt` cambió `@DELETE`+`@Body` inválido por `@HTTP(method="DELETE", path="api/v1/users/me/mfa", hasBody=true)`). Confirma que Context7 puede consultarse para Retrofit/Kotlin/Android desde OpenCode sin credenciales ni costo.
+
+#### 3.4.2 Microsoft Learn
+
+- **Servidor:** `microsoft-learn`
+- **Herramientas MCP invocadas:** `microsoft_docs_search`, `microsoft_docs_fetch` (ejecutadas vía `execute` en OpenCode; llamadas reales).
+- **Fecha de ejecución:** 2026-12-01.
+- **Consulta:** `microsoft_docs_search` con `query="ASP.NET Core Web API authentication bearer token security best practices mobile app"`.
+- **Resultado (sanitizado):** devolvió resultados oficiales Microsoft Learn relevantes, incluyendo "Secure ASP.NET Core Blazor WebAssembly with ASP.NET Core Identity" (`/aspnet/core/blazor/security/webassembly/standalone-with-identity/`), "Configure JWT bearer authentication in ASP.NET Core" y "Authentication and authorization" (.NET MAUI architecture). Se ejecutó `microsoft_docs_fetch` sobre el primer resultado; contenido obtenido en markdown (sección token/cookie authentication, advertencia de seguridad sobre tokens en browser/mobile, recomendación de cookies donde aplique).
+- **Utilidad para TheHouse:** aporta referencia oficial Microsoft para decisiones de autenticación Bearer/token en backends .NET/ASP.NET Core consumidos por app móvil; útil para contrastar prácticas de seguridad y para preguntas de evaluación sobre autenticación/seguridad de APIs.
+
+### 3.5 Seguridad y límites
+
+- **Sin secretos en repo:** `opencode.json` no contiene tokens; GitHub MCP usa `${GITHUB_MCP_TOKEN}` por referencia de entorno (no presente/no impreso).
+- **Privilegio mínimo:** solo servidores remotos de lectura; GitHub/Firebase deshabilitados.
+- **Sin datos sensibles:** consultas MCP no incluyeron secretos, tokens, PII, credenciales ni datos privados del proyecto.
+- **Sin cambios productivos:** MCP no modifica APK, Backend, GenAI, infra, Firebase remoto ni código productivo Android.
+- **Sin instalaciones globales/Docker/WSL/servicios de pago:** no requeridos.
+- **CLI no es MCP:** `gh`, `adb`, `git`, Gradle, Trivy, gitleaks, `npx` no se cuentan como MCP.
+
+**MCP_NAMES (habilitados/ejecutados):** `context7`, `microsoft-learn`. **MCP_NAMES (configurados deshabilitados):** `firebase`, `github`.
 
 ## 4. Memoria
 
