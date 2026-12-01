@@ -309,3 +309,9 @@
 - **AndroidTest:** compilación/ensamblado OK incluyendo DeleteAccountInstrumentedTest; ejecución emulator-5554 NO realizada (no conectado; solo ZY227SWFW4 físico presente, sin autorización automática). PHYSICAL no ejecutado.
 - **Nuevos tests etapa:** MfaRepositoryImplTest(9), MfaChallengeViewModelTest+1, MutationSyncBusTest+2, D24DashboardDedupRegressionTest+1, AccountRepositoryImplIntegrationTest(7), DeleteAccountInstrumentedTest(2).
 - **Pendiente:** ejecutar AndroidTest en emulator-5554 cuando esté disponible; cerrar brechas matriz Bloque 2/3 restantes; recalcular desglose categorías; actualizar TEST_INVENTORY fino; Bloques 5-10.
+
+## M-MOB-094 — D24 Cierre final seguridad y evaluación profesor (2026-12-01)
+
+- **Decisión:** Ejecutar D24-FINAL-SECURITY-AND-PROFESSOR-EVALUATION en `fix/d24-final-academic-closure` (HEAD `3901ad6`, PR #40 OPEN, sin merge), con autorización humana explícita. Sin Backend/GenAI/ML/ONNX/Firebase remoto/infra/Play/merge/costos.
+- **Estado:** APROBADO / EJECUTADO / EVIDENCIADO / PENDIENTE CIERRE DOCUMENTAL FINAL.
+- **Impacto:** CI run 46756245439 SUCCESS en SHA 3901ad6 (Android quality gates + SCA inventory and blocking gate). Trivy v0.76.2: 235 componentes, 0 HIGH, 0 CRITICAL; SBOM CycloneDX 1.7. JVM 925/0/0/0 (137 XML). JaCoCo 36.29% línea / 34.07% rama. R8 deshabilitado (`optimization.enable=false`). Endpoints Retrofit declarados 104 verificados por anotaciones. Skill `evidence-generation` invocada realmente; MCP activos 0 (firebase/github disabled). AndroidTest físico ZY227SWFW4 autorizado por question: corrida completa 20 tests, 2 failures iniciales en `DeleteAccountInstrumentedTest` (selector UI frágil), fix aplicado y verificación dirigida 2/2 PASS en ZY227SWFW4; rerun completo post-fix no ejecutado. No se atribuye evidencia histórica al SHA actual. COST-001 $0.

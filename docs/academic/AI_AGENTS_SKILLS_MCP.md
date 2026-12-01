@@ -36,7 +36,7 @@ Clasificación por rol:
 
 ### 1.2 Agente principal que ejecuta esta tarea
 
-- **Un único agente conversacional** (este asistente) actúa como agente de implementación + revisión en la sesión `MOBILE-ACADEMIC-FINAL-CLOSURE`, con autorización humana explícita del usuario. **No se cuenta cada sesión como agente distinto.**
+- **Un único agente conversacional** (este asistente) actúa como agente de implementación + revisión en la sesión `D24-FINAL-SECURITY-AND-PROFESSOR-EVALUATION`, con autorización humana explícita del usuario. **No se cuenta cada sesión como agente distinto.** No se invocaron subagentes (`subagent` no usado).
 
 ### 1.3 Herramientas conversacionales y modelos LLM (no son agentes independientes)
 
@@ -60,8 +60,8 @@ Adicionalmente el harness OpenCode expone la skill `opencode` (no reside en `.op
 
 - **AGENTS.md §12 obligatorio (9):** `sdd-compliance`, `android-architecture`, `compose-quality`, `networking`, `local-persistence-sync`, `mobile-security`, `mobile-devsecops`, `testing`, `release-play`.
 - **Instaladas:** **16** (repo) + 1 harness.
-- **Ejecutadas en esta sesión:** no se invocó la herramienta `skill` en esta corrida; el agente aplicó los procedimientos leyendo gobernanza + specs + skills disponibles. **0 ejecutadas vía herramienta `skill` en esta sesión.** Históricamente `memoria.md` registra uso de skills/agentes previos, pero **no un conteo exhaustivo** → **NO VERIFICADO**.
-- **SKILLS_TOTAL (pregunta 9):** **16 instaladas** (17 con harness `opencode`); **N ejecutadas = verificar trazas; no inflar.**
+- **Ejecutadas en esta sesión (vía herramienta `skill`):** `evidence-generation` (invocada realmente en esta sesión para cierre de evidencia D24). Otras skills se aplicaron por lectura/procedimiento, pero **no se cuentan como invocadas por herramienta** si no hubo llamada `skill`. Históricamente no hay conteo exhaustivo → **NO VERIFICADO**.
+- **SKILLS_TOTAL (pregunta 9):** **16 instaladas** en repo (+1 harness `opencode` = 17 disponibles). **Ejecutadas vía tool en esta sesión: 1 (`evidence-generation`).** No se infla.
 ## 3. MCP (Model Context Protocol)
 
 Configuración real: `opencode.json`. **Sin secretos.**

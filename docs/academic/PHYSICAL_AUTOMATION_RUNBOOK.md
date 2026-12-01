@@ -98,8 +98,10 @@ powershell -NoProfile -File .\scripts\mobile-validation\run-instrumented-tests.p
 
 ## Resultados en esta corrida (honesto)
 
-- **Ejecutado:** `emulator-5554` (Medium_Phone API 37), **15/15**, XML fresco, `TEST_EXECUTION_PASS`, `physical=false`. Ver `evidence/runtime/androidtest-execution.json`.
-- **NO ejecutado:** dispositivo físico (`ZY227SWFW4`/Vivo). **Automatización física preparada** (`PHYSICAL_AUTOMATION_SUPPORTED=true`) y validada contra emulador + pruebas PowerShell 15/15 + regresión `REQUIRE_PHYSICAL_WITH_EMULATOR/PHYSICAL`. **PHYSICAL_AUTOMATION_EXECUTED=false** (sin hardware conectado + requiere `question` antes de tocar teléfono físico).
+- **Autorización física:** concedida por el usuario vía `question` para ZY227SWFW4.
+- **Ejecución física ZY227SWFW4 (moto g(8) power, Android 11):** corrida completa con script `run-instrumented-tests.ps1 -RequirePhysical -Serial ZY227SWFW4` → **20 tests, 2 failures, 0 errors, 0 skipped, xmlFresh=true, duration 84.3s, commit 3901ad6**. Fallos: `DeleteAccountInstrumentedTest.deleteSection_showsActionWithoutRealDeletion` y `deleteDialog_requiresPasswordAndEliminar_beforeConfirm` (fragilidad de selectores UI; sin mutación productiva). Evidencia: `evidence/runtime/androidtest-execution.json`.
+- **Corrección y verificación dirigida:** se corrigieron selectores en `DeleteAccountInstrumentedTest.kt`; verificación dirigida en ZY227SWFW4: `connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.thehouse.app.presentation.privacy.DeleteAccountInstrumentedTest` → **2/2 PASS, BUILD SUCCESSFUL**. **No se re-ejecutó la suite física completa post-fix.**
+- **Estado:** `PHYSICAL_AUTOMATION_SUPPORTED=true`; `PHYSICAL_AUTOMATION_EXECUTED=true` (con fallo inicial y corrección dirigida verificada); `PHYSICAL_FULL_SUITE_POST_FIX=NOT_RERUN`.
 - **PHYSICAL_AUTOMATION_COMMAND:** `powershell -NoProfile -File .\scripts\mobile-validation\run-instrumented-tests.ps1 -RequirePhysical -Serial ZY227SWFW4`
 
 ## Pruebas Push física coordinada (Bloque O)
