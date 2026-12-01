@@ -2,6 +2,7 @@ package com.thehouse.app
 
 import android.app.Application
 import com.thehouse.app.di.AppContainer
+import com.thehouse.app.presentation.common.MutationSyncBus
 import com.thehouse.app.perf.Perf
 import com.thehouse.app.preferences.flow.PreferencesFlowLogger
 
@@ -25,6 +26,7 @@ class TheHouseApplication : Application() {
         // En tests JVM permanece desactivado: no se toca android.util.Log.
         Perf.enabled = BuildConfig.DEBUG
         PreferencesFlowLogger.enabled = BuildConfig.DEBUG
+        MutationSyncBus.configureSessionEpochProvider { container.sessionEpochProviderPublic() }
         container.notificationChannels.ensureChannels()
         container.appVisibilityTracker.register(this)
         container.observePushSession()

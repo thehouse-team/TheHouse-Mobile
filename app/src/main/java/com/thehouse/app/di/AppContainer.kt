@@ -139,6 +139,7 @@ class AppContainer(context: Context) {
      */
     private val sessionEpoch = java.util.concurrent.atomic.AtomicLong(0)
     private val sessionEpochProvider: () -> Long = { sessionEpoch.get() }
+    val sessionEpochProviderPublic: () -> Long = sessionEpochProvider
 
     // ===== NV-04 Auth + Onboarding (D3: sesión persistente) =====
 

@@ -51,11 +51,14 @@ class LandlordDashboardViewModel(
         load()
         launch {
             MutationSyncBus.events.collect { event ->
+                if (!MutationSyncBus.isEventValid(event)) return@collect
                 if (event.resource == MutationSyncBus.Resource.BUILDING ||
                     event.resource == MutationSyncBus.Resource.ROOM ||
                     event.resource == MutationSyncBus.Resource.PUBLICATION
                 ) {
-                    load()
+                    if (MutationSyncBus.tryStartReload("landlord-dashboard")) {
+                        try { load() } finally { MutationSyncBus.finishReload("landlord-dashboard") }
+                    }
                 }
             }
         }
