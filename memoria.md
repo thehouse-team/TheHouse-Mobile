@@ -285,3 +285,17 @@
 - **Estado:** APROBADO / IMPLEMENTADO / TESTED PARCIAL / EVIDENCIADO. VALIDACION FINAL PENDIENTE (suites PS/SCA/Trivy/SBOM/androidTest emulador no ejecutadas completamente en esta iteración).
 - **Justificacion:** Autorización humana explícita. MapLibre + OpenFreeMap: $0, sin tarjeta, sin clave; atribución obligatoria. No se inventan coords universitarias (contrato no las expone); fallback a approxLocation contractual de resultados.
 - **Impacto:** JVM 906/0. lint 0 errores. assembleDebug/Release OK. compile/assemble androidTest OK. jacoco + verifyDependencyInventory OK. git diff --check OK. Trivy no instalado (EXTERNAL). APK debug generado. Sin secretos, COST $0.
+
+## M-MOB-089 - D24 Cierre Académico: fixes internos, MFA/Mapa pruebas y UI Explore (2026-12-01)
+
+- **Decision:** Continuar D24-ACADEMIC-EXECUTION-CLOSURE en `fix/d24-final-academic-closure` (PR #40) con autorización humana explícita. No auditoría; implementación y pruebas.
+- **Estado:** EN PROGRESO / PARCIAL. Validación consolidada completa pendiente.
+- **Cambios reales:**
+  - **MfaApi DELETE body:** corregido `@DELETE`+`@Body` inválido para Retrofit a `@HTTP(method="DELETE", path="api/v1/users/me/mfa", hasBody=true)`. Bug real detectado por prueba.
+  - **MfaRepositoryImpl:** códigos HTTP propagados en errores setup/confirm/status/disable (consistencia con verify).
+  - **MfaChallengeViewModel:** manejo 410 (desafío expirado) como error válido sin navegación/sesión.
+  - **Explore UI (Bloque 4):** padding superior reducido; modo Lista con un solo scroll vertical y encabezado descriptivo desplazable dentro de LazyColumn; modo Mapa con mayor espacio (`weight(1f)`), tarjeta seleccionada compacta, aviso de privacidad fuera del overlay de marcadores (no cubre marcadores), gestos de arrastre/zoom preservados por MapLibre.
+  - **Pruebas añadidas:** `MfaRepositoryImplTest` (9 tests: verify éxito establece sesión por callback, 401 no sesión, 410 expirado no sesión, recovery code, setup, confirm recovery codes, status, disable éxito, disable fallido); `MfaChallengeViewModelTest` +1 caso desafío expirado 410; `MutationSyncBusTest` reemplazo de placeholder por 2 tests reales de consumidor (recibe evento válido, ignora/rechaza evento de sesión anterior); `D24DashboardDedupRegressionTest` +1 test "invalidaciones independientes durante una carga no se pierden" (gate + reconciliación).
+- **Validación ejecutada (parcial):** `:app:testDebugUnitTest` targeted (26 tests, 0 failures) para D24DashboardDedupRegressionTest, MutationSyncBusTest, MfaChallengeViewModelTest, MfaRepositoryImplTest, AuthRepositoryMfaTest.
+- **Pendiente interno:** completar brechas Bloque 2 (matriz pantalla/endpoint sin pruebas efectivas: logout, restauración sesión, MFA setup/confirm/verify/recovery/disable cobertura integral, mapa y navegación a detalle, notificaciones y navegación, RoomForm, MutationSyncBus consumidores, Dashboard, Solicitudes y conversaciones); Bloque 3 (casos MFA restantes a nivel integración/UI según contrato, mapa obsoletas/GPS rechazado, MutationSyncBus consumidores explícitos adicionales); Bloque 5 MCP real; Bloque 6 inspección Backend read-only dirigida; Bloque 7 validación consolidada completa; Bloque 8 question físico; Bloque 9 inventarios/docs/evaluación; Bloque 10 commit/push/CI final.
+- **Restricciones:** sin Backend/infra/secretos/Docker/WSL/costos/merge/publicación. R8 deshabilitado. No certificate pinning/anti-root indiscriminado.

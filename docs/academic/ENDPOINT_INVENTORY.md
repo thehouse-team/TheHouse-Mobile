@@ -15,7 +15,7 @@
 
 ## Total
 
-**ENDPOINTS_TOTAL = 96**. **DECLARED=96** (Retrofit) + `TokenRefresher` OkHttp dedup; **CONSUMED=96** verificado estáticamente: cada `fun` tiene call-site `.fun(` en otro archivo de `app/src/main` (repositorio/VM); **no runtime 100%; no se afirma consumo productivo por cada pantalla; sin consumidores declarados en repo=NO; servicios externos separados.**
+**ENDPOINTS_TOTAL = 104**. **DECLARED=104** (Retrofit) + `TokenRefresher` OkHttp dedup; **CONSUMED=104** verificado estáticamente en código actual (incluye `rooms/map`, `rooms/count`, `places/search`, `auth/mfa/verify`, `users/me/mfa*`); **no runtime 100%; no se afirma consumo productivo por cada pantalla; sin consumidores declarados en repo=NO; servicios externos separados.**
 
 ### Por dominio
 
@@ -27,6 +27,7 @@
 | DELETE | /api/v1/landlord/rooms/{id} | LandlordApi.kt | Landlord | Arrendador (rol) |
 | DELETE | /api/v1/smart-match/dismissals/{roomId} | SmartMatchApi.kt | SmartMatch | Autenticado |
 | DELETE | /api/v1/users/me/devices/{installationId} | DeviceApi.kt | PushDevices | Autenticado |
+| DELETE | /api/v1/users/me/mfa | MfaApi.kt | Users/Profile/Preferences | Autenticado |
 | DELETE | /api/v1/users/me/favorites/{propertyId} | FavoritesApi.kt | Favorites | Autenticado |
 | GET | /api/v1/conversations/{id}/messages | ChatApi.kt | Chat | Autenticado |
 | GET | /api/v1/conversations | ChatApi.kt | Chat | Autenticado |
@@ -49,6 +50,9 @@
 | GET | /api/v1/properties | CatalogApis.kt | Rooms/Catalog | Autenticado |
 | GET | /api/v1/rooms/{id} | RoomApi.kt | Rooms/Catalog | Autenticado |
 | GET | /api/v1/rooms/search | RoomApi.kt | Rooms/Catalog | Autenticado |
+| GET | /api/v1/rooms/map | RoomApi.kt | Rooms/Catalog | Autenticado |
+| GET | /api/v1/rooms/count | RoomApi.kt | Rooms/Catalog | Autenticado |
+| GET | /api/v1/places/search | RoomApi.kt | Rooms/Catalog | Autenticado |
 | GET | /api/v1/smart-match/explanations/{roomId} | SmartMatchApi.kt | SmartMatch | Autenticado |
 | GET | /api/v1/smart-match/recommendations | SmartMatchApi.kt | SmartMatch | Autenticado |
 | GET | /api/v1/universities/{id} | CatalogApis.kt | Catalog | Público |
@@ -60,6 +64,7 @@
 | GET | /api/v1/users/me/favorites | FavoritesApi.kt | Favorites | Autenticado |
 | GET | /api/v1/users/me/notifications/unread-count | NotificationsApi.kt | Notifications | Autenticado |
 | GET | /api/v1/users/me/notifications | NotificationsApi.kt | Notifications | Autenticado |
+| GET | /api/v1/users/me/mfa | MfaApi.kt | Users/Profile/Preferences | Autenticado |
 | GET | /api/v1/users/me/preferences | PreferencesApi.kt | Users/Profile/Preferences | Autenticado |
 | GET | /api/v1/users/me/profile | ProfileApi.kt | Users/Profile/Preferences | Autenticado |
 | GET | /api/v1/users/me/rental | AgreementsApi.kt | Users/Profile/Preferences | Autenticado |
@@ -75,6 +80,7 @@
 | POST | /api/v1/agreements/preview | AgreementsApi.kt | Agreements | Autenticado |
 | POST | /api/v1/auth/login | AuthApi.kt | Auth | Público |
 | POST | /api/v1/auth/logout | AuthApi.kt | Auth | Autenticado |
+| POST | /api/v1/auth/mfa/verify | MfaApi.kt | Auth | Autenticado (flujo MFA) |
 | POST | /api/v1/auth/refresh | AuthApi.kt | Auth | Público |
 | POST | /api/v1/auth/register | AuthApi.kt | Auth | Público |
 | POST | /api/v1/conversations/{id}/messages | ChatApi.kt | Chat | Autenticado |
@@ -104,6 +110,8 @@
 | POST | /api/v1/smart-match/recommendations/query | SmartMatchApi.kt | SmartMatch | Autenticado |
 | POST | /api/v1/smart-match/scores | SmartMatchApi.kt | SmartMatch | Autenticado |
 | POST | /api/v1/users/me/deletion | AccountApi.kt | AccountDeletion | Autenticado |
+| POST | /api/v1/users/me/mfa/setup | MfaApi.kt | Users/Profile/Preferences | Autenticado |
+| POST | /api/v1/users/me/mfa/confirm | MfaApi.kt | Users/Profile/Preferences | Autenticado |
 | POST | /api/v1/users/me/notifications/{id}/read | NotificationsApi.kt | Notifications | Autenticado |
 | POST | /api/v1/users/me/notifications/read-all | NotificationsApi.kt | Notifications | Autenticado |
 | POST | /api/v1/users/me/requests/{id}/cancel | RequestsApi.kt | Requests | Autenticado |
@@ -118,21 +126,21 @@
 | PUT | /api/v1/users/me/preferences | PreferencesApi.kt | Users/Profile/Preferences | Autenticado |
 | PUT | /api/v1/users/me/university | ProfileApi.kt | Users/Profile/Preferences | Autenticado |
 
-### Conteo verificado por dominio (suma = 96)
+### Conteo verificado por dominio (suma = 104)
 
 - Landlord: 26
-- Users/Profile/Preferences: 8
+- Users/Profile/Preferences: 12
 - Agreements: 8
 - SmartMatch: 7
 - Visits (landlord): 5
-- Rooms/Catalog: 4
+- Rooms/Catalog: 7
 - Notifications: 4
 - Visits: 4
 - Requests: 4
 - Requests (landlord): 4
 - Chat: 4
 - Favorites: 4
-- Auth: 4
+- Auth: 5
 - PushDevices: 3
 - Catalog: 3
 - AccountDeletion: 2

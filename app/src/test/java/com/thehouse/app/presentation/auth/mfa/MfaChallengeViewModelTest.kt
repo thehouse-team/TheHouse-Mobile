@@ -106,6 +106,17 @@ class MfaChallengeViewModelTest {
     }
 
     @Test
+    fun `desafio expirado 410 muestra error y no navega`() = runTest {
+        val repo = FakeMfaRepository(Result.failure(MfaException("mfa_verify_failed:410", 410)))
+        val vm = MfaChallengeViewModel(challenge, repo)
+        vm.onEvent(MfaChallengeEvent.CodeChanged("123456"))
+        vm.onEvent(MfaChallengeEvent.Submit)
+        advanceUntilIdle()
+        assertTrue(vm.uiState.value.error?.contains("válido") == true)
+        assertFalse(vm.uiState.value.isLoading)
+    }
+
+    @Test
     fun `doble submit no dispara segunda verificacion`() = runTest {
         var calls = 0
         val repo = object : MfaRepository {

@@ -165,17 +165,14 @@ fun ExploreMapSection(
                 }
             }
 
-            Text(
-                text = "Ubicación aproximada por privacidad",
-                modifier = Modifier
-                    .align(Alignment.BottomStart)
-                    .padding(Spacing.sm)
-                    .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.88f), RoundedCornerShape(8.dp))
-                    .padding(horizontal = 8.dp, vertical = 4.dp),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
         }
+
+        Text(
+            text = "Ubicación aproximada por privacidad",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = Spacing.xs),
+        )
 
         when (mapState) {
             is MapLoadState.ViewportTooWide -> MapInfoCard(mapState.message, action = "Acercar mapa", onAction = onCenterUniversity)
@@ -274,18 +271,31 @@ private fun GroupSelectionCard(items: List<RoomMapMarker>, onSelect: (RoomMapMar
 
 @Composable
 private fun SelectedRoomCard(marker: RoomMapMarker, room: RoomSearchItem?, onOpen: () -> Unit) {
-    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
-        Column(modifier = Modifier.fillMaxWidth().padding(Spacing.md), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-            Text(room?.title ?: "Alojamiento seleccionado", style = MaterialTheme.typography.titleMedium)
-            Text("$${marker.price} MXN/mes", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
-            Text(
-                "Aprox. ${String.format(Locale.US, "%.1f", marker.distanceKm)} km · ${room?.walkingMinutes?.let { "$it min caminando (estimado)" } ?: "tiempo estimado"}",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text("La ubicación mostrada es aproximada por privacidad.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Spacer(Modifier.height(Spacing.xs))
-            TheHousePrimaryButton(text = "Ver alojamiento", onClick = onOpen)
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        shape = RoundedCornerShape(16.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.md, vertical = Spacing.sm),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = room?.title ?: "Alojamiento seleccionado",
+                    style = MaterialTheme.typography.titleSmall,
+                    maxLines = 1,
+                )
+                Text(
+                    text = "$${marker.price} MXN/mes · ${String.format(Locale.US, "%.1f", marker.distanceKm)} km",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    maxLines = 1,
+                )
+            }
+            Button(onClick = onOpen, modifier = Modifier.heightIn(min = 40.dp)) {
+                Text("Ver", maxLines = 1)
+            }
         }
     }
 }

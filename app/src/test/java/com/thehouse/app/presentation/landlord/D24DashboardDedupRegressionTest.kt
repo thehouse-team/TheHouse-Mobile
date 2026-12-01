@@ -23,6 +23,7 @@ import com.thehouse.app.domain.usecase.GetLandlordProfileUseCase
 import com.thehouse.app.domain.usecase.GetLandlordStatsRoomsUseCase
 import com.thehouse.app.presentation.common.MutationSyncBus
 import com.thehouse.app.testutil.TestMainDispatcherRule
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -93,5 +94,48 @@ class D24DashboardDedupRegressionTest {
         assertEquals(baseProfile + 1, profileCalls)
         assertEquals(baseBuildings + 1, buildingsCalls)
         assertEquals(baseStats + 1, statsCalls)
+    }
+
+    @Test
+    fun `invalidaciones independientes durante una carga no se pierden`() = runTest {
+        var profileCalls = 0
+        var buildingsCalls = 0
+        var statsCalls = 0
+        val gate = CompletableDeferred<Unit>()
+
+        val repo = object : FakeLandlordRepo() {
+            override suspend fun getProfile(): Result<LandlordProfile?> {
+                profileCalls++; return super.getProfile()
+            }
+            override suspend fun getBuildings(page: Int, pageSize: Int): Result<PagedBuildings> {
+                buildingsCalls++
+                if (buildingsCalls == 2) gate.await()
+                return super.getBuildings(page, pageSize)
+            }
+            override suspend fun getLandlordStatsRooms(from: String, to: String, buildingId: String?, page: Int, pageSize: Int): Result<PagedLandlordRoomStats> {
+                statsCalls++; return super.getLandlordStatsRooms(from, to, buildingId, page, pageSize)
+            }
+        }
+
+        LandlordDashboardViewModel(
+            getProfile = GetLandlordProfileUseCase(repo),
+            getBuildings = GetLandlordBuildingsUseCase(repo),
+            getLandlordStatsRooms = GetLandlordStatsRoomsUseCase(repo),
+        )
+        advanceUntilIdle()
+        val baseBuildings = buildingsCalls
+
+        MutationSyncBus.emit(MutationSyncBus.Resource.BUILDING)
+        advanceUntilIdle() // entra a la recarga y se bloquea en getBuildings
+        assertEquals(baseBuildings + 1, buildingsCalls)
+
+        MutationSyncBus.emit(MutationSyncBus.Resource.ROOM) // llega durante la carga
+        gate.complete(Unit)
+        advanceUntilIdle()
+
+        // La invalidación independiente durante la carga debe disparar otra recarga lógica.
+        assertEquals(baseBuildings + 2, buildingsCalls)
+        assertEquals(profileCalls, buildingsCalls) // misma cantidad de recargas lógicas completas
+        assertEquals(statsCalls, buildingsCalls)
     }
 }

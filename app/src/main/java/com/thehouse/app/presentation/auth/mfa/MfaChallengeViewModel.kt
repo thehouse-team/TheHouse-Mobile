@@ -85,7 +85,7 @@ class MfaChallengeViewModel(
 fun Throwable.toMfaErrorText(): String {
     val mfa = this as? MfaException
     return when (mfa?.code) {
-        401 -> "El código o el desafío no es válido. Verifica e intenta de nuevo."
+        401, 410 -> "El código o el desafío no es válido. Verifica e intenta de nuevo."
         429 -> "Demasiados intentos. Espera un momento antes de volver a intentar."
         503 -> "El servicio no está disponible temporalmente. Intenta más tarde."
         400 -> "La solicitud no es válida. Verifica el código ingresado."

@@ -10,8 +10,8 @@ import com.thehouse.app.data.remote.dto.auth.MfaStatusResponseDto
 import com.thehouse.app.data.remote.dto.auth.MfaVerifyRequestDto
 import retrofit2.Response
 import retrofit2.http.Body
-import retrofit2.http.DELETE
 import retrofit2.http.GET
+import retrofit2.http.HTTP
 import retrofit2.http.Headers
 import retrofit2.http.POST
 
@@ -35,6 +35,6 @@ interface MfaApi {
     suspend fun status(): Response<MfaStatusResponseDto>
 
     @Headers("Cache-Control: no-store, no-cache")
-    @DELETE("api/v1/users/me/mfa")
+    @HTTP(method = "DELETE", path = "api/v1/users/me/mfa", hasBody = true)
     suspend fun disable(@Body body: MfaDisableRequestDto): Response<Unit>
 }

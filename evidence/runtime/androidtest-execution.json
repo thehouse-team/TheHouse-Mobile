@@ -1,17 +1,17 @@
 ﻿{
-    "commit":  "a804bb5746d98772696926cc241d89c250631ca5",
-    "serial":  "emulator-5554",
-    "model":  "sdk_gphone64_x86_64",
-    "physical":  false,
-    "requirePhysical":  false,
-    "selectedVia":  "ANDROID_SERIAL",
+    "commit":  "28c59928e76fcb79af2d62681b72ba3c650adabc",
+    "serial":  "ZY227SWFW4",
+    "model":  "moto_g_8__power",
+    "physical":  true,
+    "requirePhysical":  true,
+    "selectedVia":  "PARAM_SERIAL",
     "result":  "TEST_EXECUTION_PASS",
     "tests":  15,
     "failures":  0,
     "skipped":  0,
     "xmlFresh":  true,
-    "durationSeconds":  120.5,
-    "startedUtc":  "2026-12-01T14:10:32.9785166Z",
+    "durationSeconds":  134.6,
+    "startedUtc":  "2026-12-01T16:32:53.4123371Z",
     "error":  null,
-    "collectedAtUtc":  "2026-12-01T14:12:33.4579183Z"
+    "collectedAtUtc":  "2026-12-01T16:35:08.0307139Z"
 }
