@@ -105,3 +105,86 @@ powershell -NoProfile -File .\scripts\mobile-validation\run-instrumented-tests.p
 ## Pruebas Push física coordinada (Bloque O)
 
 Preparar (no ejecutar sin otra cuenta autorizada + autorización explícita; **no enviar notificaciones productivas indiscriminadamente**): teléfono A + cuenta de prueba A; segunda cuenta autorizada B; disparar flujo de negocio real que genere notificación; verificar token FCM registrado `PUT /users/me/devices/{installationId}`, foreground, background, apertura→navegación, `agreement_proposed`→Introducir código, logout→desvinculación `DELETE`, aislamiento entre cuentas. Registrar evidencia real; **no inferir recepción por HTTP 200**.
+
+---
+
+## 6. Demostraciones académicas breves para el profesor (A–H)
+
+**No acción destructiva; no mutación productiva; sin `question` no se toca físico.** Cada demo: Pantalla · Acción · Resultado esperado · Evidencia Logcat · Endpoint · Dependencia externa. **Simulación ≠ validación real del servicio externo.** Entorno aislado/cuenta desechable autorizada; `MockWebServer`/fixtures sintéticos; no IDs reales; no mensajes/eliminaciones productivas automáticos.
+
+### A. Persistencia de sesión al cerrar y reabrir
+- **Pantalla:** cualquier; inicio tras login.
+- **Acción:** iniciar sesión (cuenta autorizada); cerrar app (no logout); reabrir.
+- **Resultado esperado:** **pantalla neutra durante restauración; cero Guest/DEMO;** sesión restaurada; `sessionEpoch`; refresh `POST /auth/refresh` si procede; no nav dup; no exponer sesión previa en errores.
+- **Evidencia Logcat:** `TheHouseHttp` request `GET /api/v1/users/me` + refresh; sin token logs; sin PII. `Restauración` tests.
+- **Endpoint:** `GET /api/v1/users/me`, `POST /api/v1/auth/refresh`.
+- **Dependencia externa:** Backend disponible; keystore; red. **No prod.**
+- **Prueba:** `PersistentSessionIntegrationTest`, `D21HardeningAuthSessionTest`, `D23`, `sessionEpoch`. AndroidTest arranque.
+
+### B. Logout mediante endpoint
+- **Pantalla:** Perfil/Drawer.
+- **Acción:** `Cerrar sesión`.
+- **Resultado esperado:** `POST /api/v1/auth/logout` consumido; `DELETE /users/me/devices/{installationId}` antes de revocar; purga local; tokens; caché privada; notificaciones; `sessionEpoch`; `clearForAccountSwitch`; Guest; error de red no expone sesión previa; **no se afirma remoto si falla.**
+- **Evidencia Logcat:** `POST .../auth/logout`, `DELETE .../devices/...`, sin tokens. 
+- **Endpoint:** `POST /api/v1/auth/logout` + `DELETE /api/v1/users/me/devices/{installationId}`.
+- **Dependencia externa:** Backend; FCM. **No prod.**
+- **Prueba:** `D21LogoutUseCase`, `LocalSessionClearTest`, `D21H02*`, `D21DeviceSyncCoordinatorTest`, `PushTokenCoordinatorTest`.
+
+### C. Moderación de texto (aceptación + rechazo, casos autorizados)
+- **Pantalla:** mensaje/solicitud/descripción/reseña/perfil.
+- **Acción:** enviar texto normal (fixture) vs fixture que Backend marca `content_rejected`.
+- **Resultado esperado:** normal aceptado; `content_rejected` 422 honesto + campos afectados/categorías; `moderation_unavailable` 503 retryable + `Retry-After`; no éxito si rechaza; no listas de palabras Mobile; no Backend modificado; `D23` no fabricar.
+- **Evidencia Logcat:** `422 content_rejected`, `503 moderation_unavailable`, sin contenido sensible logs.
+- **Endpoint:** `POST /conversations/{id}/messages`, `POST /rooms/{roomId}/requests`, `POST /users/me/deletion`, `POST /reports`, `PATCH/PUT`, etc.
+- **Dependencia externa:** servicio de moderación **Backend**; **simulado ≠ validación real**. **Prueba simulada (MockWebServer).**
+
+### D. Moderación de imágenes (aceptación + rechazo, fixtures seguros)
+- **Pantalla:** foto edificio/habitación/avatar/otras.
+- **Acción:** seleccionar fixture seguro vs fixture `content_rejected`.
+- **Resultado esperado:** tamaño/MIME/firma/formato + Backend `content_rejected`/`moderation_unavailable`+`Retry-After`; no éxito si rechaza; no ficticia; Photo Picker; compresión; multipart; **documentos NV-13 revisor humano NO auto-moderación.** No contenido inapropiado real.
+- **Evidencia Logcat:** `PUT/POST .../photo`, `422/503`, sin URLs privadas en logs.
+- **Endpoint:** `PUT /landlord/buildings/{id}/photo`, `POST /landlord/rooms/{id}/photos`, DELETE photo, documents.
+- **Dependencia externa:** Backend moderación; **fixtures sintéticos.**
+
+### E. SmartMatch (recomendaciones, matchScore, modelo)
+- **Pantalla:** SmartMatch.
+- **Acción:** abrir SmartMatch; consultar; ver breakdown; fallback.
+- **Resultado esperado:** `matchScore` 0..100; breakdown `points/maxPoints` clamp; `roomId` real→`cuarto/{roomId}`; `SERVER_MODEL=logreg-1.0.0`; `LOCAL_MODEL=1.0.0`; `EQUIVALENCE=UNKNOWN`; **no heurístico=entrenado; no remota=local;** estimación local etiquetada; `missing` 422 honesto; fallback; `generatedBy` GenAI separado.
+- **Evidencia Logcat:** `POST /api/v1/smart-match/recommendations/query`, `GET/POST explanations`, sin PII.
+- **Endpoint:** `GET/POST /api/v1/smart-match/*`.
+- **Dependencia externa:** Backend ML; **no modificar ML/ONNX; no certificación equivalencia.**
+
+### F. GenAI (explicación `generatedBy=genai` cuando contrato lo permita)
+- **Pantalla:** SmartMatch explanation.
+- **Acción:** solicitar explicación.
+- **Resultado esperado:** texto; **`generatedBy=genai` evidencia contractual; si `template` fallback; no afirmar GenAI por latencia/apariencia; si Backend no expone evidencia suficiente documentar + validación coordinada; no GenAI modificado; no secretos/prompts privados.**
+- **Evidencia Logcat:** `GET/POST /api/v1/smart-match/explanations*`, `generatedBy`, sin credenciales.
+- **Endpoint:** `GET /api/v1/smart-match/explanations/{roomId}`, `POST .../explanations/query`.
+- **Dependencia externa:** **GenAI Backend**; no validación real sin contrato.
+
+### G. Push (recepción en segundo plano + navegación al destino)
+- **Pantalla:** notificación.
+- **Acción:** (coordinado, **otra cuenta autorizada**, entorno prueba) disparar evento; app en background; tap.
+- **Resultado esperado:** token; registro; fg/bg; tap→nav; NV-20; `agreement_proposed`→Introducir código; **no inferir recepción por HTTP 200; no prod indiscriminado.**
+- **Evidencia Logcat:** `PUT /users/me/devices/...`, `onMessageReceived`, `NotificationDestination`, sin PII/token.
+- **Endpoint:** `PUT/DELETE/GET /users/me/devices/{installationId}`.
+- **Dependencia externa:** **FCM**; segunda cuenta autorizada; `google-services`. **Físico pendiente; no afirmar sin ejecutar.**
+
+### H. Eliminación de cuenta (prueba aislada / cuenta desechable autorizada)
+- **Pantalla:** Eliminar cuenta.
+- **Acción:** (cuenta de prueba aislada; **nunca cuenta real; no automático**) `GET` preview; `POST` `"ELIMINAR"`+password.
+- **Resultado esperado:** confirmación; 204; errores 403/409/429/503; cancelación; purga local; tokens; push; caché privada; `sessionEpoch`; Guest; back stack limpio.
+- **Evidencia Logcat:** `GET/POST /api/v1/users/me/deletion`, `DELETE .../devices`, sin password/token logs.
+- **Endpoint:** `GET`/`POST /api/v1/users/me/deletion`.
+- **Dependencia externa:** Backend; **evidencia histórica no re-verificada; no cuenta real.**
+
+---
+
+## 7. Bloqueo `privacyUrl` (NV-03 / BLOCKED-PRIVACY-URL)
+
+- **Origen:** `GET /api/v1/legal` (`LegalApi`) `LegalInfo.privacyUrl`. Mobile `PrivacyViewModel` + `PrivacyPolicyUrl.normalize`; si `privacyUrl=null/blank` → **mensaje honesto "no publicado"**, **no URL inventada**, no contenido fabricado; no mantiene URL local obsoleta (D19.1).
+- **Estado actual:** `privacyUrl` **externo/no publicado**; `BLOCKED-PRIVACY-URL`; **NV-03 no ejecutada**; no Play; no merge.
+- **Qué requiere el contrato:** que `GET /api/v1/legal` devuelva `privacyUrl` válida.
+- **Qué configuración falta:** publicar **aviso de privacidad externo** (landing/legal) y que Backend **`GET /api/v1/legal`** la exponga; confirmar `privacyStatus`; aprobación humana NV-03.
+- **No inventar URL. No modificar Backend ni infraestructura.**
+- **Acción exacta que debe realizar el responsable autorizado:** (1) publicar aviso de privacidad en URL estable; (2) (Backend responsable, **no se toca desde Mobile**) configurar `privacyUrl` en `GET /api/v1/legal`; (3) verificar `PUT /users/me/legal` no rompe 409; (4) re-ejecutar `PrivacyViewModelTest`, `PrivacyPolicyUrlTest`, `D191*`, CI; (5) autorizar NV-03 separadamente. Mientras tanto Mobile muestra estado honesto. **EXTERNAL_BLOCKER.**

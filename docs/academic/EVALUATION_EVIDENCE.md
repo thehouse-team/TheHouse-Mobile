@@ -76,8 +76,8 @@ Required checks: **Android quality gates=SUCCESS** + **SCA inventory and blockin
 - **OWASP_MOBILE_TOP10=2024 PARCIAL (no cert); MASVS=v2.x PARCIAL (no cert); API_SECURITY=2023 PARCIAL; TOP10=2021; matrices separadas.**
 - **CRITICAL=0 HIGH=0 confirmadas (Trivy+gate); no 0 total app; SCA_HIGH=0 SCA_CRITICAL=0.**
 - **FINTECH=PARTIAL sin equivalencia.**
-- **ENDPOINTS_TOTAL=96.**
-- **JVM_UNIQUE=876/0/0/0; ANDROIDTEST=15/15; POWERSHELL=15; SCA=5; SECURITY=70; INTEGRATION=202; CONTRACT=18.**
+- **ENDPOINTS_TOTAL=96; DECLARED=96; CONSUMED=96 (call-site verificado estático; no runtime); no MCP; no inventado.**
+- **JVM_UNIQUE=876/0/0/0; STRICT_UNIT=575; INTEGRATION=301; SECURITY=70; CONTRACT=18; `575+301=876`; solapes seg∩integ=23, seg∩contrato=11, integ∩contrato=0; ANDROIDTEST=15/15; POWERSHELL=15; SCA=5.**
 - **LINE_COVERAGE=35.89%; BRANCH_COVERAGE=34.10%.**
 - **AI_AGENTS=1 ejec/15; SKILLS=16(+1); MCP=0; MEMORY=memoria.md.**
 - **IMAGE_MODERATION=mobile valida + Backend `content_rejected`/`moderation_unavailable`/`Retry-After`; no ficticia; documentos NV-13 revisor humano; no auto-moderación documentos.**
@@ -94,3 +94,30 @@ Required checks: **Android quality gates=SUCCESS** + **SCA inventory and blockin
 ## Resultado
 
 Si defectos bloqueantes corregidos+probados + controles críticos PASS + checks remotos verdes SHA final + 25 sustentadas + inventario + matriz + físico preparado + evidencias → `THEHOUSE-MOBILE-ACADEMIC-READY-FOR-EVALUATION`. **Si físico/push físico/externo requiere humano → `TECHNICAL-READY — HUMAN-VALIDATION-PENDING`.** No se declara prueba no ejecutada. **No merge. No Play. No certificación ficticia.**
+
+## D23 — evidencia exacta por defecto (§4; commits + funciones + pruebas reales; no solo 876)
+
+Base `dc43807`. Verificado `git log`. No se revierte; no se repite lo correcto. **NO se usa el total 876 JVM como demostración exclusiva.**
+
+| Defecto | Commit(s) | Función/cambio exacto | Prueba(s) real(es) | Estado |
+|---|---|---|---|---|
+| **Guest/DEMO durante restauración; nav dup; no Guest** | `3d38dc8` (D23 prevent guest flash); `D23` neutral restore | `RootViewModel` restauración async; pantalla neutra; cero Guest/DEMO; `sessionEpoch`; no nav dup | `PersistentSessionIntegrationTest`, `D21HardeningAuthSessionTest`, `D21H02*`, `D23`, `HomeGuestNavigationTest`, `DeviceNavigationTest` (AndroidTest), `RootViewModel` | PASS |
+| **Doble submit login** | `dc43807` (D23-01) | `LoginViewModel` bloqueo síncrono doble submit | `D23`/`LoginViewModel`, AndroidTest login, `D21HardeningAuthSessionTest`, `D23AcademicBlockQ*`; **protección síncrona preservada** | PASS |
+| **Respuestas auth obsoletas / stale / 429 / no pérdida transitoria** | `8f6ee8a`,`33f478d`,`508e798`,`D23` | `RequestToken`/`isStale`, `sessionEpoch`, 429 correcto, no falsa success, `MutationSyncBus.tryEmit`, `SafeCoroutineLauncher` | `D21NetworkFailureRegressionTest`, `D21H02*`, `MutationSyncBusTest`, `SafeCoroutineLauncherTest`, `D19SessionBearerTest`, `LocalSessionClearTest`, `D21HardeningAuthSessionTest` | PASS |
+| **Preguntas rápidas** | `0f434e4`,`D23-03*`,`D23...` | `RentalRequestResponse.quickQuestions`+`message`; scope `GET /users/me/requests/{id}` / `GET /landlord/requests/{id}`; `requestId`; nav; `ConversationViewModel`; `ConversationScreen`; **no POST extra; no mensajes fabricados; no cronológico; no re-crear** | `D23QuickQuestionsHeaderTest`, `D23AcademicBlockQInstrumentedTest.conversation_quickQuestions...`, `ConversationViewModelTest`, `D21LandlordFlowClosureTest`, `D23-03*`, `D23MediaHttpClientTest`(no), `D23` | PASS |
+| **Sustitución de fotografías / post-PUT** | `3153392`,`62db5a1`,`be3be53`,`0f434e4`,`D23 stage1*`,`D23`, `D23-03*` | Bearer solo multimedia privada; origen; redirect; caché privada off; sesión; pública legítima; Photo Picker; compresión; multipart; post-PUT local; listado; detalle; galerías; caché key; GET obsoletas; `sessionEpoch`; no cache global off | `D23MediaHttpClientTest`, `LandlordPhotoHttpIntegrationTest`, `D21ImagePipelineTest`, `PhotoContentUriInstrumentedTest`, `MediaValidationTest`, `MediaSignatureTest`, `D23*`, `MutationSyncBusTest` | PASS |
+| **Reactividad de edición / conflictos 409 / actualización** | `f04b8d8`,`766e850`,`6b41c05`,`d8aaa1a`,`D23-03*`,`D23*`, `D23Academic` + RoomForm | `MutationSyncBus`; tras mutación formulario+listado+detalle+galerías; 409 contractuales read-only Backend (`building_in_review`,`version_conflict`,`photos_limit`,...); `409≠éxito`; no inventados; `latestVersion`/`RequestToken`/`isStale` | `RoomFormValidationTest`, `D21FunctionalClosureTest`, `D21BuildingFormHotfixTest`, `D23*`, `MutationSyncBusTest`, `LandlordPhotoHttpIntegrationTest`, AndroidTest `RoomForm` (parcial; dedicado pendiente) | PASS (RoomForm AndroidTest pend.) |
+| **ROOM_CONFLICT_HANDLING 409 reales** | verificado read-only `C:\THEHOUSE\TheHouse-backend` | `ConflictException(...)`; no inventados; no `409` éxito | código real Backend + tests Mobile | PASS |
+| **Deduplicación** | `766e850`,`d8aaa1a`,`D23-03*`,`D23-STAGE-3`,`D20*` | `HomeViewModel` no dup; polling no global; perfil arrendador; edificios; stats; `BUILDING`+`PUBLICATION`; `pendingClientMessageId`; Idempotency-Key; single-flight favoritos; `sessionEpoch`; `latestVersion`; no queries quitadas | `HomeRequestDeduplicationTest`, `MutationSyncBusTest`, `D23*`, `D20*`, `D21DeviceSyncCoordinatorTest` | PASS |
+| **Chat con teclado / IME** | `83dcd7e` (D23 hotfix chat IME) | `ConversationScreen.imePadding()`; input+enviar visibles; scroll; `imePadding` no oculta | `ConversationViewModelTest`, `D23AcademicBlockQInstrumentedTest` (input/scroll), `D23`, AndroidTest | PASS |
+| **Explore desplazable + filtros** | `83dcd7e`,`D20*`,`D23Academic` | `FilterBar.horizontalScroll`; `maxLines=1`; `ServicesChips` scroll; sheet scroll; catálogo scroll; anchos compactos; fuentes; H+V | `ExploreFilterDraftTest`, `D20*`, `D23AcademicBlockQInstrumentedTest.explore_*`, `D23` | PASS |
+| **CI semántico `tryEmit` no falsa success** | `8f6ee8a`,`33f478d`,`508e798` | `SharedFlow.tryEmit` real; no `success=true` inventado; collector dispatch; session reset; `SafeCoroutineLauncher` | `MutationSyncBusTest`, `SafeCoroutineLauncherTest`, `D23-CI-*`, JVM + CI verde | PASS |
+
+**No defecto interno concreto restante bloqueante.** AndroidTest específico pendiente listado (no inflar). Físico/push/NV-13/privacyUrl externo. `docs/sdd/reports/D23_MUTATION_MATRIX.md`.
+## APK provenance verificada (§3)
+
+- **APK_SOURCE_HEAD = `a804bb5746d98772696926cc241d89c250631ca5`. CI verificado `a95b349…4c98839`; base esperada `4c98839a27eeac804a29a4f316124e2a1a620047`.**
+- **Diff `a804bb57..4c98839` (`git diff --name-only`):** exclusivamente `docs/academic/EVALUATION_EVIDENCE.md`, `evidence/runtime/androidtest-execution.json`, `memoria.md`. **Ningún cambio afecta el APK** (`app/src/main`, `app/src/androidTest`, `app/build.gradle.kts`, recursos, manifest intactos). **No se requiere recompilar por cambios que afectan el APK.**
+- Esta tarea solo añade documentación académica/evidencia posterior; el APK fue **re-verificado** `assembleDebug` BUILD SUCCESSFUL sin cambios de código app. **SHA256 definitivo sin cambios: `3D9058DB43CDFFDA647691F101779E531DDBD4BB004844DEE65FD63D21251849`.**
+- Commits doc-only + re-push re-ejecutan CI; se re-verifica `gh pr checks 39` sobre SHA final; `APK_SOURCE_VERIFIED=true`. **(Si se pidiera, `.\gradlew.bat clean assembleDebug` reproduciría; aquí no se borra evidencia ni `git clean`.)**
+- **PRIVACY_URL_BLOCKER:** `BLOCKED-PRIVACY-URL`; `privacyUrl` externo de `GET /api/v1/legal`; no inventar; no Backend; acción responsable autorizado ver `PHYSICAL_AUTOMATION_RUNBOOK.md §7`. **NV-03 no ejecutada; no Play; no merge.**

@@ -14,7 +14,8 @@ Conteos extraídos de **XML fresco** generado en esta ejecución:
 
 | Categoría | Declaradas | Ejecutadas | Passed | Failed | Skipped | Método |
 |---|---|---|---|---|---|---|
-| **JVM unitarias + integración + seguridad + contrato (total único)** | 876 | 876 | 876 | 0 | 0 | XML `testsuite` sum; 129 clases; `TEST-*.xml`. **JVM_UNIQUE_TESTS_TOTAL=876** |
+| **JVM total único** | 876 | 876 | 876 | 0 | 0 | XML `testsuite` sum; 129 clases; `TEST-*.xml`. **JVM_UNIQUE_TESTS_TOTAL=876** (NO se identifica automáticamente como 876 unitarias puras) |
+| **Estrictamente unitarias (clase no integración)** | 575 | 575 | 575 | 0 | 0 | clase sin `MockWebServer` y nombre sin `Integration\|Http`; subconjunto de 876; **sin split por método no se garantiza pureza 100% dentro de clase**. **UNIT_TESTS_EXACT=575 (por clase)** |
 | AndroidTest (instrumentadas) | 15 | 15 | 15 | 0 | 0 | XML fresco; 11 existentes (NV-04, D21, `ExampleInstrumentedTest`, multimedia) + 4 nuevas `D23AcademicBlockQInstrumentedTest`. **ANDROIDTEST_TOTAL=15** |
 | Automatización PowerShell (scripts) | 15 | 15 | 15 | 0 | 0 | `automation-regression-tests.ps1` (`RESULT total=15 passed=15 failed=0`). `red-baseline-tests.ps1` requiere `-OldCommonScript` (prueba de regresión contra versión antigua; no se cuenta). **POWERSHELL_TESTS=15** |
 | Gates SCA (Trivy + policy) | 5 | 5 | 5 | 0 | 0 | `sca/tests/gate-tests.ps1` (`SCA_GATE_TEST_RESULT PASS cases=5`). **SCA_GATE_TESTS=5** |
@@ -26,9 +27,9 @@ Una misma prueba puede contar en varias categorías. No se suman aparte del tota
 | Categoría | Pruebas (JVM) | Evidencia | Solapa |
 |---|---|---|---|
 | Unitarias puras (sin MockWebServer/Android) | subconjunto de 876 | clases `*Test` sin `Integration`/`Http`/`MockWebServer` | sí |
-| Integración JVM (MockWebServer/repositorio real) | 202 en 21 clases `*Integration*` + otras con MockWebServer | `app/src/test/**/data/**` | sí, subconjunto de 876 |
-| Seguridad | 70 en 9 clases `security.*` + `D21Hardening*` + `D21H02*` + `SafeHttpLoggingInterceptorTest` + `TokenSecurityTests` + `AuthSecurityTests` + `ManifestSecurityTests` | `app/src/test/java/com/thehouse/app/security/**` | sí |
-| Contrato HTTP / serialización | 18 en `*Contract*`/`*Deserialization*` + `RoomSearchHttpIntegrationTest` + `*HttpIntegrationTest` + `D21DeviceHttpIntegrationTest` + `D23MediaHttpClientTest` | `MockWebServer` + DTOs espejo | sí |
+| Integración JVM (MockWebServer/repositorio real) | **301**; 39 clases `MockWebServer` ∪ 21 `*Integration*` (nombre) ∪ `*Http*`; por clase. Antes: 202 solo-`*Integration*`-nombre. | `app/src/test/**/data/**` | sí, subconjunto de 876; `UNIT(575)+INTEGRATION(301)=876`. **INTEGRATION_TESTS=301.** |
+| Seguridad | **70**; paquete `com.thehouse.app.security.*` ∪ nombre `*Security*`; (ampliado con `D21Hardening/H02` = 103 si se incluye nombre) | `app/src/test/java/com/thehouse/app/security/**` | sí; `SECURITY_TESTS=70`. **Solapes:** seg∩integ=23, seg∩contrato=11, integ∩contrato=0. |
+| Contrato HTTP / serialización | **18** nombre `*Contract*`/`*Deserialization*`; +`*Http*Integration*`/`MockWebServer` en INTEGRATION. | `MockWebServer` + DTOs espejo | sí; `CONTRACT_TESTS=18`. **Solapes:** contrato∩integ=0, contrato∩seg=11. |
 | UI Compose JVM | p.ej. `RoomFormValidationTest`, `ExploreFilterDraftTest`, `SmartMatchImmediateEmissionTest`, `D191*Visual*` | Robolectric/JVM donde aplica | sí |
 | Regresión | `D19CrashRegressionTest`, `D20*Hotfix*`, `D21*Regression*`, `D21H02*`, `D23*`, `MutationSyncBusTest`, `red-baseline-tests.ps1`, fixtures SCA | nombres `*Regression*`/`*Hotfix*`/`*D23*` | sí |
 | AndroidTest UI (Compose) | 11 existentes + 4 `D23AcademicBlockQ*` | `app/src/androidTest/**` | separado de 876 |

@@ -20,9 +20,9 @@
 | 8 | ¿Cuál es el número de agentes de IA usados? | **1 agente conversacional ejecutando** esta tarea (+ autorización humana); **no** se cuenta cada sesión ni modelo; **15 agentes instalados** en `.opencode/agents`; `subagent` no invocado (0 hijos); no se infla histórico. **AI_AGENTS_TOTAL=1 ejecutado / 15 disponibles.** | CUMPLE (honesto) | `AI_AGENTS_SKILLS_MCP.md` §1; `.opencode/agents` | listado 15 + 1 ejecución | Histórico no exhaustivo → NO VERIFICADO. No se nombra modelo/proveedor. |
 | 9 | ¿Cuál es el número de Skills utilizadas? | **16 instaladas en `.opencode/skills`** (+1 `opencode` harness = 17 disponibles); AGENTS §12 exige 9; **ejecutadas vía herramienta `skill` en esta sesión: no se afirma; procedimientos aplicados leyendo gobernanza**; instalada ≠ ejecutada. **SKILLS_TOTAL=16 (repo).** | CUMPLE (instalada vs ejecutada) | `.opencode/skills`, `AI_AGENTS_SKILLS_MCP.md` §2 | listado 16 + AGENTS §12 | Conteo ejecutadas histórico NO VERIFICADO; no inflar. |
 | 10 | ¿Se utilizó memoria.md o similar? | **Sí.** `memoria.md` (raíz; ~103 KB; `M-MOB-*`; estados APROBADO/PROPUESTO/PENDIENTE/DESCARTADO); jerarquía constitution→AGENTS→memoria→spec→plan→task; decisiones, aprendizajes, errores corregidos, trazabilidad; **MEMORY_FILE=memoria.md.** Se añade entrada de cierre. | CUMPLE | `memoria.md`, `AGENTS.md`, `constitution.md`, `AI_AGENTS_SKILLS_MCP.md` §4 | M-MOB-* + entrada D23/academic | Encoding mojibake histórico; no diario. |
-| 11 | ¿Se implementaron pruebas unitarias? ¿Cuántas? | **Sí. 876 JVM únicas** (fresh XML; 129 clases; `testDebugUnitTest`; **UNIT_TESTS_TOTAL=876** incluye unitarias+integración+seguridad+contrato JVM; subconjunto unitario puro menor; categorías solapadas no sumar). **Passed=876, Failed=0, Skipped=0, Errors=0.** | CUMPLE | `TEST_INVENTORY.md`, XML `app/build/test-results/testDebugUnitTest` | `.\gradlew.bat testDebugUnitTest` PASS | No se suma con AndroidTest/PowerShell/SCA. |
+| 11 | ¿Se implementaron pruebas unitarias? ¿Cuántas? | **Sí. TOTAL JVM ÚNICO=876** (fresh XML; 129 clases; `testDebugUnitTest`). **Estrictamente unitarias=575** (clase sin integración); **integración=301**; `575+301=876`. **UNIT_TESTS_EXACT=575; no se identifica automáticamente 876 como unitarias puras; no split por método.** **JVM_UNIQUE=876.** **Passed=876, Failed=0, Skipped=0, Errors=0.** | CUMPLE | `TEST_INVENTORY.md`, XML `app/build/test-results/testDebugUnitTest` | `.\gradlew.bat testDebugUnitTest` PASS | No se suma con AndroidTest/PowerShell/SCA. |
 | 12 | ¿Se implementaron pruebas de seguridad? ¿Cuántas? | **Sí. 70 JVM seguridad** (`security.*`, `D21Hardening*`, `D21H02*`, `SafeHttpLoggingInterceptorTest`, `TokenSecurityTests`, `AuthSecurityTests`, `ManifestSecurityTests`, `D23*`...) + AndroidTest manifest/cleartext + contrato + gitleaks + Trivy/SCA + 5 gate; **subconjunto de 876; solapa; no sumar. SECURITY_TESTS_TOTAL=70 (JVM seguridad; +SCA5+PS15+AndroidTest seg separados).** | CUMPLE | `app/src/test/.../security`, `TEST_INVENTORY`, `DEVSECOPS` B3 | tests verdes + gates | Sin DAST/pentest externo; sin certificación. |
-| 13 | ¿Se implementaron pruebas de integración? ¿Cuántas? | **Sí.** Integración JVM con **MockWebServer/repositorio real**: **202 tests en 21 clases `*Integration*`** + otras con MockWebServer (`RoomSearchHttpIntegrationTest`, `*HttpIntegrationTest`, `D21DeviceHttpIntegrationTest`, `D23MediaHttpClientTest`, `ConversationsRepositoryIntegrationTest`...) + **contrato HTTP 18** (`*Contract*`/`*Deserialization*` + http). **subconjunto de 876; solapa; no sumar. INTEGRATION_TESTS_TOTAL=202 (clases nombradas) / CONTRACT_TESTS_TOTAL=18.** | CUMPLE | `app/src/test/**`, `TEST_INVENTORY` | tests verdes | Conteo por nombre de clase honesto; integración interna en otras clases no segregada. |
+| 13 | ¿Se implementaron pruebas de integración? ¿Cuántas? | **Sí.** Integración JVM con **MockWebServer/repositorio real**: **301** (39 clases `MockWebServer` ∪ 21 `*Integration*` ∪ `*Http*`; por clase; antes 202 solo `*Integration*`-nombre) + **contrato HTTP 18** (`*Contract*`/`*Deserialization*`). **subconjunto de 876; `UNIT575+INTEGRATION301=876`; solapa con seguridad/contrato; no sumar. INTEGRATION_TESTS=301; CONTRACT_TESTS=18; solapes seg∩integ=23, seg∩contrato=11, integ∩contrato=0.** | CUMPLE | `app/src/test/**`, `TEST_INVENTORY` | tests verdes | Conteo por nombre de clase honesto; integración interna en otras clases no segregada. |
 | 14 | ¿En qué pantallas con endpoints faltan pruebas unitarias, de seguridad o integración? | Ver `SCREEN_TEST_MATRIX.md` "Brechas pendientes reales". Resumen: **AndroidTest específico pendiente** en muchas pantallas (logout, restauración-lenta dedicada, navegación, RoomForm, edición+reactividad, favoritos, eliminación simulada, notificaciones-navegación, multimedia reactiva, conversaciones, visitas, convenios, landlord); **AndroidTest total=15 no total**; **push físico**; **físico Moto G8**; **recuperación contraseña/verificación correo contrato**; **privacyUrl**; no se declara cobertura total. Unitaria/seguridad/integración JVM: todas las pantallas con endpoints tienen al menos cobertura; **no todas instrumentada.** | PARCIAL | `SCREEN_TEST_MATRIX.md` Q14 | items listados; no inflar. |
 | 15 | ¿Qué otras pruebas se realizaron? | AndroidTest 15; PowerShell **15/15**; SCA gate **5/5**; Android Lint 0 err; `lintVitalRelease`; `git diff --check`; `verifyDependencyInventory`; `assembleDebug/Release`, `bundleRelease`, `compile+assembleDebugAndroidTest`, `jacocoDebugTestReport`; Trivy real + SBOM; gitleaks (CI); **contrato HTTP**; regresión D23; rendimiento `Perf*`; seguridad; `connectedDebugAndroidTest` `emulator-5554` XML fresco. | CUMPLE | `TEST_INVENTORY`, `EVALUATION_EVIDENCE`, CI | `OTHER_TESTS` lista. |
 | 16 | ¿Qué MCP se ocuparon? | **0 confirmado.** `opencode.json` configura `firebase` + `github`, ambos `"enabled": false`; `github` `Bearer ${GITHUB_MCP_TOKEN}` (nombre var; sin valor; read-only recomendado); `firebase` MCP no usado; CLI (`gh`,`adb`,`git`,Gradle,Trivy,gitleaks,npx) **no son MCP**; harness `tools.opencode.*` no es servidor MCP de negocio; no se inventan cantidades; sin secretos. **MCP_TOTAL=0.** | CUMPLE | `opencode.json`, `AI_AGENTS_SKILLS_MCP` §3, `AGENTS §18` | sin evidencia de uso → 0 confirmado. |
@@ -211,13 +211,64 @@ Físico no ejecutado; push físico no verificado; CI confirmar SHA final; cobert
 | §25 APK Debug definitivo + ruta/tamaño/SHA256/HEAD/versionCode/versionName + Release + AAB firmado proc + no bump sin verificar Play + no keys + no publicar | | ✅ | | | APK; `app/build/...`; `10101`/`1.1.1`; Release+AAB; env signing; `apksigner`/`jarsigner` proc | **SHA256 capturado; no v1.1.2; no keystore; no Play; verificar mayor versionCode Play antes** |
 | §26 Restricciones absolutas (no Backend/GenAI/ML/ONNX/Firebase infra; no Docker/WSL; no costo; no quitar función; no estética; no debilitar auth; no secretos/PII; no borrar evidencia; no `git clean`; no cuentas reales; no mutaciones prod; no inventar; no certificar; no Rulesets; no merge; no Play) | ✅ | | | | restricciones respetadas; Backend solo lectura; `$0`; sin cambios innecesarios | — |
 
-### Conteo académico (honesto, calculado sobre filas aplicables; N/A excluido)
+### Conteo académico EXACTO (calculado sobre esta tabla; N/A excluido; no manipulado)
 
-- Cumple (✅): la mayoría de requisitos estructurales/funcionales verificados con evidencia real.
-- Cumple parcialmente (⚠): OWASP (no cert), fintech (no equivalencia), AndroidTest Bloque G/Q (no total), push (no físico), GenAI origen (depende `generatedBy` backend), CD (no publicación; firma pendiente keystore), SHA final CI, §24/§25 verificación final, privacyUrl externo.
-- No cumple: **ninguno** conocido que bloquee tras esta corrida; **no se afirma 100%**.
-- `ACADEMIC_REQUIREMENTS_PASS / PARTIAL / FAIL / ACADEMIC_EVIDENCE_PERCENTAGE`: ver `EVALUATION_EVIDENCE.md` (final, tras SHA). **No se manipula; no se inventa; `TECHNICAL-READY — HUMAN-VALIDATION-PENDING` si físico/coordinado pendiente.**
-
+- **ACADEMIC_PASS = 25**
+- **ACADEMIC_PARTIAL = 13**
+- **ACADEMIC_FAIL = 0**
+- **ACADEMIC_NA = 0**
+- **Total requisitos evaluados = 38**
+- **Método:** (`PASS + 0.5·PARTIAL`) / `(PASS+PARTIAL+FAIL+NA)` ×100; **N/A excluido**; `FAIL=0`.
+- **ACADEMIC_EVIDENCE_PERCENTAGE = 82.89%** ((25 + 0.5×13)/38×100).
+- **Separado de DEVSECOPS_SCORE = 91.0/100.** No se confunden; no se manipula rúbrica; no se afirma 100%. Con partial residuales honestos (OWASP no cert, fintech no equivalencia, AndroidTest no total, push físico, `generatedBy` backend, CD no publicación/firma, `privacyUrl`, revisión NV-13, `REVIEW_REQUIRED`, no merge/Play, validación física).
+- No `TECHNICAL...APPROVED` definitivo; **`TECHNICAL-READY — HUMAN-VALIDATION-PENDING`.**
 ### Criterio final (§28)
 
 `THEHOUSE-MOBILE-ACADEMIC-READY-FOR-EVALUATION` **solo si** defectos bloqueantes corregidos+probados; controles críticos PASS; checks remotos verdes SHA final; 25 preguntas sustentadas; inventario 96 + matriz pantallas; matriz faltantes; automatización física preparada; evidencias actuales verificables. **Si físico/demostración externa requiere humano → `TECHNICAL-READY — HUMAN-VALIDATION-PENDING`.** No declarar prueba no ejecutada. No terminar solo con docs. **Implementar→corregir→certificar→documentar.**
+
+---
+
+## 4. HOJA BREVE DE RESPUESTAS PARA EL PROFESOR (las 25 preguntas + demostración)
+
+Ver tabla completa §1. Resumen ejecutable (no inflar; honesto):
+
+| # | Respuesta corta | Estado |
+|---|---|---|
+| 1 | DevSecOps **91.0/100** (rúbrica PROPUESTA no oficial) | CUMPLE (método) |
+| 2 | OWASP Mobile2024+MASVSv2+API2023+Top102021 **PARCIAL, sin cert** | PARCIAL |
+| 3 | **0 críticas / 0 HIGH confirmadas** (Trivy+gate); no 0 total app | CUMPLE (scope) |
+| 4 | **No equivalencia fintech**; controles fuertes + residuales | PARCIAL |
+| 5 | CI: GitHubActions,Gradle,JUnit,Lint,AndroidTest compile,JaCoCo,AndroidTest,Trivy,SBOM,SCA,gitleaks,artifacts,PS,diff-check | CUMPLE |
+| 6 | CD: Release+AAB+firma env+verificación+versionado+artifacts+humano; **no Play; no merge** | CUMPLE |
+| 7 | **96 endpoints** (Método+ruta; declarado=consumido=96; no total runtime) | CUMPLE |
+| 8 | **1 agente ejecutado / 15 disponibles**; no inflar; no nombrar modelo | CUMPLE |
+| 9 | **16 Skills repo (+1 harness); ejecutadas no inflar** | CUMPLE |
+| 10 | **memoria.md** + trazabilidad; entrada cierre | CUMPLE |
+| 11 | **Unitarias estrictas=575; total JVM=876**; passed=876/0/0/0 | CUMPLE |
+| 12 | **Seguridad=70** (+SCA/PS; solapa; no sumar) | CUMPLE |
+| 13 | **Integración=301; contrato=18; `575+301=876`; solapes** | CUMPLE |
+| 14 | AndroidTest no-total; push físico; físico; contraseña/correo; privacyUrl; ver matriz | PARCIAL |
+| 15 | AndroidTest15; PS15; SCA5; Lint; Release/AAB; JaCoCo; Trivy; SBOM; diff-check; verifyDependencyInventory; gitleaks | CUMPLE |
+| 16 | **MCP=0**; firebase+github config `enabled=false`; sin secretos; CLI≠MCP | CUMPLE |
+| 17 | Imágenes: tamaño/MIME/firma/formato + Backend `content_rejected`/`moderation_unavailable`; no ficticia; **documentos NV-13 revisor humano; no auto-moderación** | PARCIAL |
+| 18 | Texto `content_rejected` + no disponible; no longitud=moderación; no listas; no Backend; simulada≠real | PARCIAL |
+| 19 | **Sí eliminación cuenta**; `GET/POST /users/me/deletion`; purga; no cuenta real | PARCIAL |
+| 20 | `INTERNET`,`ACCESS_NETWORK_STATE`,`POST_NOTIFICATIONS`,`ACCESS_COARSE_LOCATION`,`ACCESS_FINE_LOCATION` + merged; Photo Picker | CUMPLE |
+| 21 | **Sesión persiste sin logout; cero Guest; pantalla neutra; `sessionEpoch`** | CUMPLE (+físico pend.) |
+| 22 | **SmartMatch `logreg-1.0.0`+`1.0.0` UNKNOWN; no ONNX prod; no ML tocado** | CUMPLE |
+| 23 | **GenAI explanations `generatedBy=genai\|template`; no afirmar sin evidencia; no GenAI tocado** | PARCIAL |
+| 24 | **Sí `POST /api/v1/auth/logout` + DELETE device; purga; no contrato tocado** | CUMPLE |
+| 25 | **FCM; tokens; devices; fg/bg; nav; NV-20 `agreement_proposed`→Introducir código; logout; aislamiento; no 200=recepción; físico pendiente** | PARCIAL |
+
+### Automatización física (comandos + demostración)
+
+```powershell
+cd C:\THEHOUSE\Mobile
+$adb = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"; & $adb devices -l
+powershell -NoProfile -File .\scripts\mobile-validation\run-instrumented-tests.ps1 -RequirePhysical -Serial ZY227SWFW4
+Get-Content .\evidence\runtime\androidtest-execution.json
+Get-ChildItem .\app\build\outputs\androidTest-results\connected\debug\*.xml
+gh pr checks 39 --repo thehouse-team/TheHouse-Mobile
+```
+
+- **Suite:** 15 AndroidTest. **XML fresco.** Duración/modelo/serial/SHA/fecha. **Aislamiento** sin mutación prod; `question` antes de físico si riesgo. **Físico pendiente sin hardware.** Demos A–H ver `PHYSICAL_AUTOMATION_RUNBOOK.md`. **RESULTADO `THEHOUSE-MOBILE-ACADEMIC-EVIDENCE-READY`.**

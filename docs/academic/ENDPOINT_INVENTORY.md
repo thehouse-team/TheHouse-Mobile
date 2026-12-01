@@ -7,7 +7,7 @@
 
 - Fuente: interfaces Retrofit en `app/src/main/.../data/remote/api/*.kt` (`@GET/@POST/@PUT/@PATCH/@DELETE/@HTTP`).
 - **Unicidad:** clave = Método HTTP + ruta normalizada; las plantillas `{id}`, `{roomId}`, `{photoId}`, `{installationId}`, `{propertyId}` se conservan tal cual en código.
-- **Declarado** = anotación presente. **Utilizado realmente** = consumidor Mobile verificado estáticamente en `app/src/main` (repositorios/ViewModels). No se cuentan llamadas repetidas como endpoints distintos.
+- **Declarado** = anotación presente. **Utilizado realmente** = consumidor Mobile verificado estáticamente (call-site `.fun(` en otro archivo `app/src/main`; **no** inferencia por runtime). **Sin consumidores** = ninguno detectado (0). No se cuentan llamadas repetidas como endpoints distintos.
 - `POST /api/v1/auth/refresh` se emite por Retrofit y por OkHttp directo en `TokenRefresher` sobre la misma ruta (deduplicado).
 - **Multimedia:** descarga de imágenes vía Coil + `MediaHttpClient`/OkHttp sobre URLs de Backend (no operación REST declarada); upload multipart sí es Retrofit (`PUT/POST .../photo(s)`, `PUT .../documents/...`). No se inventan rutas.
 - **Servicios externos:** Firebase Cloud Messaging (token FCM → `PUT /api/v1/users/me/devices/{installationId}`); API base `BuildConfig.API_BASE_URL`; SmartMatch/GenAI usan `api/v1/smart-match/*` (inferencia en Backend; fallback local D16 no es endpoint; no hay llamada Mobile→ONNX en runtime productivo). Firebase MCP no se usa.
@@ -15,7 +15,7 @@
 
 ## Total
 
-**ENDPOINTS_TOTAL = 96** operaciones HTTP únicas (Método + ruta normalizada) declaradas en Retrofit y con consumidor Mobile real salvo nota explícita.
+**ENDPOINTS_TOTAL = 96**. **DECLARED=96** (Retrofit) + `TokenRefresher` OkHttp dedup; **CONSUMED=96** verificado estáticamente: cada `fun` tiene call-site `.fun(` en otro archivo de `app/src/main` (repositorio/VM); **no runtime 100%; no se afirma consumo productivo por cada pantalla; sin consumidores declarados en repo=NO; servicios externos separados.**
 
 ### Por dominio
 
