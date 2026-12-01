@@ -1,13 +1,34 @@
 package com.thehouse.app.presentation.common
 
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.runBlocking
+import com.thehouse.app.testutil.TestMainDispatcherRule
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 
 class MutationSyncBusTest {
+    @get:Rule
+    val mainDispatcherRule = TestMainDispatcherRule(StandardTestDispatcher())
+
+    @Before
+    fun setUp() {
+        MutationSyncBus.configureSessionEpochProvider { 0L }
+    }
+
+    @After
+    fun tearDown() {
+        // Reset provider to avoid leaking state between tests.
+        MutationSyncBus.configureSessionEpochProvider { 0L }
+    }
+
     @Test
     fun emitsCorrespondingResource() {
         MutationSyncBus.configureSessionEpochProvider { 1L }
