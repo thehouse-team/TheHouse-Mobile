@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -270,11 +272,16 @@ private fun FilterBar(
     onToggle: () -> Unit,
     onQuickApply: (ExploreFiltersUi) -> Unit,
 ) {
-    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+    ) {
         FilterChip(
             selected = expanded,
             onClick = onToggle,
-            label = { Text("Filtros") },
+            label = { Text("Filtros", maxLines = 1) },
             modifier = Modifier.heightIn(min = 48.dp),
         )
         FilterChip(
@@ -284,7 +291,7 @@ private fun FilterBar(
                 onQuickApply(filters.copy(roomType = next))
             },
             label = {
-                Text(filters.roomType?.let { RoomSearchCatalog.label(RoomSearchCatalog.Kind.ROOM_TYPE, it) } ?: "Tipo cuarto")
+                Text(filters.roomType?.let { RoomSearchCatalog.label(RoomSearchCatalog.Kind.ROOM_TYPE, it) } ?: "Tipo cuarto", maxLines = 1)
             },
             modifier = Modifier.heightIn(min = 48.dp),
         )
@@ -295,7 +302,7 @@ private fun FilterBar(
                 val next = RoomSearchCatalog.SORTS[(idx + 1) % RoomSearchCatalog.SORTS.size]
                 onQuickApply(filters.copy(sort = next))
             },
-            label = { Text("Orden: " + RoomSearchCatalog.label(RoomSearchCatalog.Kind.SORT, filters.sort)) },
+            label = { Text("Orden: " + RoomSearchCatalog.label(RoomSearchCatalog.Kind.SORT, filters.sort), maxLines = 1) },
             modifier = Modifier.heightIn(min = 48.dp),
         )
     }
@@ -477,7 +484,10 @@ private fun ServicesChips(
 ) {
     val services = listOf("wifi", "parking", "laundry", "kitchen")
     Text("Servicios", style = MaterialTheme.typography.titleSmall)
-    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+    Row(
+        modifier = Modifier.horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+    ) {
         services.forEach { code ->
             FilterChip(
                 selected = code in selected,
