@@ -6,9 +6,9 @@
 
 - **HEAD_INITIAL:** `dc43807723cd80855481ee09de2e78790d72b974` (base; no se reescribe historia; no `git clean`; no `--force`; commits legítimos D23 preservados).
 - **Commits de esta tarea:** `MOBILE-ACADEMIC-FINAL-CLOSURE` (1 commit coherente; evidencia + docs siguen).
-- **HEAD_FINAL / APK_SOURCE_HEAD:** ver `git rev-parse HEAD` + `REMOTE_HEAD` final; evidencia AndroidTest ligada a `commit` en `evidence/runtime/androidtest-execution.json`.
+- **HEAD_FINAL:** `a95b3494bb8f5df3f36edb7f4702b53b92084461`; **APK_SOURCE_HEAD:** `a804bb5746d98772696926cc241d89c250631ca5`; **REMOTE_HEAD:** `a95b3494bb8f5df3f36edb7f4702b53b92084461`; evidencia AndroidTest ligada a `commit` en `evidence/runtime/androidtest-execution.json`.
 - **Rama:** `fix/d23-physical-runtime-hardening`; **PR #39**; **no merge; no `--admin`; no Rulesets; no otros PR.**
-- **REMOTE_HEAD / PR39_STATUS / CI:** verificar `gh pr checks 39` + `gh pr view 39 ...headRefOid,statusCheckRollup` sobre **SHA final exacto** (anexo abajo tras push).
+- **REMOTE_HEAD (CI-verificado):** `a95b3494bb8f5df3f36edb7f4702b53b92084461`. **PR39_STATUS:** `state=OPEN, mergeable=MERGEABLE, mergeStateStatus=BLOCKED (REVIEW_REQUIRED; no merge), reviewDecision=REVIEW_REQUIRED`. **CI:** `Android quality gates=SUCCESS`, `SCA inventory and blocking gate=SUCCESS` sobre `a95b349...`. Un commit posterior de solo documentación actualiza este anexo; se re-verifica CI sobre el SHA final exacto con `gh pr checks 39` + `gh pr view 39`.
 
 ## Quality gates (esta corrida, honesto)
 
@@ -39,14 +39,14 @@ gh pr checks 39 --repo thehouse-team/TheHouse-Mobile
 gh pr view 39 --repo thehouse-team/TheHouse-Mobile --json state,mergeable,mergeStateStatus,reviewDecision,headRefOid,statusCheckRollup
 ```
 
-Required checks: **Android quality gates** + **SCA inventory and blocking gate**. Trivy real + inventario + SBOM. **No `continue-on-error`. No tolerar fallos. No `--admin`. No merge. No Rulesets.** Nota honesta: en una corrida CI previa `Android quality gates` falló por resolución remota de lock-state (transitorio de caché Gradle) mientras SCA verde; se re-valida sobre SHA final. Resultado real anexado tras `gh` (no se inventa verde).
+Required checks: **Android quality gates=SUCCESS** + **SCA inventory and blocking gate=SUCCESS** sobre `a95b3494bb8f5df3f36edb7f4702b53b92084461`. Trivy real + inventario + SBOM. **No `continue-on-error`. No tolerar fallos. No `--admin`. No merge. No Rulesets.** Nota honesta: una corrida CI previa `Android quality gates` falló por resolución remota de lock-state (transitorio de caché Gradle; sin cambios de código) mientras SCA verde; la re-validación sobre `a95b349` fue verde. Resultado real obtenido con `gh`.
 
 ## Artefactos de entrega (§25)
 
 - **APK_DEBUG_PATH:** `C:\THEHOUSE\Mobile\app\build\outputs\apk\debug\app-debug.apk`
 - **APK_DEBUG_SIZE:** `25353450` bytes
 - **APK_DEBUG_SHA256:** `3D9058DB43CDFFDA647691F101779E531DDBD4BB004844DEE65FD63D21251849`
-- **APK_SOURCE_HEAD:** `a804bb5746d98772696926cc241d89c250631ca5` (rebuild final verificado tras commits; re-verificar tras push final)
+- **APK_SOURCE_HEAD:** `a804bb5746d98772696926cc241d89c250631ca5`; **CI-verified SHA:** `a95b3494bb8f5df3f36edb7f4702b53b92084461`.
 - **versionCode:** `10101` · **versionName:** `1.1.1` (`app/build.gradle.kts`; `VERSIONING.md`). **No se incrementa v1.1.2; no se verifica/inventa mayor versionCode Play; preparación v1.1.2 autorización posterior.**
 - **Release:** `assembleRelease` + `app/build/outputs/apk/release/app-release.apk` PASS.
 - **AAB firmado (procedimiento, no ejecutado sin keystore):** `.\gradlew.bat bundleRelease` con env `keystoreSigning` (storePath/storePassword/keyAlias/keyPassword); `apksigner verify` / `jarsigner -verify`; **no crear llaves; no exponer secretos; no publicar; no merge.** AAB generado sin firmar en esta corrida (no keystore env). **No Google Play; NV-03 no ejecutada; `BLOCKED-PRIVACY-URL`.**
