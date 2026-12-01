@@ -1,6 +1,13 @@
 # D21 — Compila y ejecuta instrumented tests si hay dispositivo autorizado.
 # Nunca borra datos ni desinstala la app.
-param([switch]$RequirePhysical, [switch]$CompileOnly)
+param(
+    [switch]$RequirePhysical,
+    [switch]$CompileOnly,
+    # Serial explícito del dispositivo autorizado. Si se omite, se usa
+    # ANDROID_SERIAL; con varios dispositivos conectados es OBLIGATORIO
+    # seleccionar uno (nunca se elige al azar).
+    [string]$Serial
+)
 
 . (Join-Path $PSScriptRoot 'common.ps1')
 
@@ -18,7 +25,8 @@ try {
     $adb = Resolve-Adb
     # Assert-OneDevice fija ANDROID_SERIAL en ámbito Process: connectedDebugAndroidTest
     # ejecuta sobre el dispositivo autorizado, nunca sobre uno elegido al azar.
-    $device = Assert-OneDevice -Adb $adb -RequirePhysical:$RequirePhysical
+    $selectedSerial = if (-not [string]::IsNullOrWhiteSpace($Serial)) { $Serial } else { $env:ANDROID_SERIAL }
+    $device = Assert-OneDevice -Adb $adb -RequirePhysical:$RequirePhysical -Serial $selectedSerial
     if ($env:ANDROID_SERIAL -ne $device.Serial) {
         throw 'ANDROID_SERIAL no coincide con el dispositivo autorizado.'
     }
@@ -56,19 +64,27 @@ try {
         $result = 'TEST_EXECUTION_FAILED'
         if (-not $executionError) { $executionError = 'STALE_OR_MISSING_INSTRUMENTATION_XML' }
     }
+    $finishedUtc = (Get-Date).ToUniversalTime()
+    $durationSeconds = [math]::Round(($finishedUtc - $startedUtc).TotalSeconds, 1)
     Write-Evidence -Name 'androidtest-execution' -Data ([pscustomobject]@{
         commit = Get-CommitUnderTest
         serial = $device.Serial
+        model = $device.Model
         physical = [bool]$device.Physical
-        selectedVia = 'ANDROID_SERIAL'
+        requirePhysical = [bool]$RequirePhysical
+        selectedVia = if (-not [string]::IsNullOrWhiteSpace($Serial)) { 'PARAM_SERIAL' } elseif ($env:ANDROID_SERIAL) { 'ANDROID_SERIAL' } else { 'AUTO_SINGLE_DEVICE' }
         result = $result
         tests = $tests
         failures = $failures
         skipped = $skipped
         xmlFresh = $xmlFresh
+        durationSeconds = $durationSeconds
+        startedUtc = $startedUtc.ToString('o')
         error = $executionError
-        collectedAtUtc = (Get-Date).ToUniversalTime().ToString('o')
+        collectedAtUtc = $finishedUtc.ToString('o')
     })
+    Write-Host ("RESUMEN AndroidTest: result=$result tests=$tests failures=$failures skipped=$skipped xmlFresh=$xmlFresh " +
+        "device=$($device.Serial) model=$($device.Model) physical=$($device.Physical) durationSeconds=$durationSeconds commit=$(Get-CommitUnderTest)")
     if ($executionError) { throw $executionError }
     exit 0
 } catch {

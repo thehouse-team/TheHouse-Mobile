@@ -1,13 +1,13 @@
 ﻿{
-    "commit":  "d8aaa1aa55e0af7133c7351af0a9f203c55d5e5d",
+    "commit":  "dc43807723cd80855481ee09de2e78790d72b974",
     "serial":  "emulator-5554",
     "physical":  false,
     "selectedVia":  "ANDROID_SERIAL",
-    "result":  "TEST_EXECUTION_FAILED",
-    "tests":  11,
+    "result":  "TEST_EXECUTION_PASS",
+    "tests":  15,
     "failures":  0,
     "skipped":  0,
     "xmlFresh":  true,
-    "error":  "WARNING: A terminally deprecated method in sun.misc.Unsafe has been called",
-    "collectedAtUtc":  "2026-12-01T05:15:37.9983870Z"
+    "error":  null,
+    "collectedAtUtc":  "2026-12-01T13:42:19.5051970Z"
 }
