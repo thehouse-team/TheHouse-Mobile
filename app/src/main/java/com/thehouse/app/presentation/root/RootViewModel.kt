@@ -53,18 +53,25 @@ class RootViewModel(
      * llevar a Login (no a Home como Guest) y la sesión no debe restaurarse.
      */
     private var accountDeleted = false
+    private var restoreFinished = false
 
     init {
         viewModelScope.launch {
-            // Restauración silenciosa al arranque; el estado resultante
-            // (Active/Anonymous) se observa vía [collect] para decidir la ruta.
+            // Restauración silenciosa al arranque. Mientras no termina, un
+            // SessionState.Anonymous inicial no debe interpretarse como Guest.
             runCatching { restoreSession() }
+            restoreFinished = true
+            resolve(session.value)
         }
     }
 
     fun collect(sessionFlow: Flow<SessionState>) {
         viewModelScope.launch {
-            sessionFlow.collect { value -> resolve(value) }
+            sessionFlow.collect { value ->
+                if (value is SessionState.Active || restoreFinished) {
+                    resolve(value)
+                }
+            }
         }
     }
 

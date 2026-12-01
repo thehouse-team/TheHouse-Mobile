@@ -139,6 +139,7 @@ class AppContainer(context: Context) {
      */
     private val sessionEpoch = java.util.concurrent.atomic.AtomicLong(0)
     private val sessionEpochProvider: () -> Long = { sessionEpoch.get() }
+    val sessionEpochProviderPublic: () -> Long = sessionEpochProvider
 
     // ===== NV-04 Auth + Onboarding (D3: sesión persistente) =====
 
@@ -188,7 +189,12 @@ class AppContainer(context: Context) {
     }
 
     /** D21 hotfix: Coil NO comparte el cliente Bearer de Retrofit. */
-    val imageHttpClient: OkHttpClient by lazy { ImageHttpClientFactory.create() }
+    val imageHttpClient: OkHttpClient by lazy {
+        ImageHttpClientFactory.create(
+            apiBaseUrl = config.apiBaseUrl,
+            accessTokenProvider = { sessionStore.accessToken },
+        )
+    }
 
     val imageLoader: ImageLoader by lazy {
         ImageLoaderFactory.create(
@@ -437,6 +443,10 @@ class AppContainer(context: Context) {
 
     val getLandlordRequests: com.thehouse.app.domain.usecase.GetLandlordRequestsUseCase by lazy {
         com.thehouse.app.domain.usecase.GetLandlordRequestsUseCase(requestsRepository)
+    }
+
+    val getLandlordRequest: com.thehouse.app.domain.usecase.GetLandlordRequestUseCase by lazy {
+        com.thehouse.app.domain.usecase.GetLandlordRequestUseCase(requestsRepository)
     }
 
     val acceptRequest: com.thehouse.app.domain.usecase.AcceptRequestUseCase by lazy {

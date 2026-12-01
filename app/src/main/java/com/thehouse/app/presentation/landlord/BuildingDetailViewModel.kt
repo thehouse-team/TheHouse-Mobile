@@ -21,6 +21,7 @@ import com.thehouse.app.domain.usecase.UploadBuildingPhotoUseCase
 import com.thehouse.app.domain.usecase.UploadIneDocumentUseCase
 import com.thehouse.app.domain.usecase.UploadPropertyProofDocumentUseCase
 import com.thehouse.app.presentation.common.BaseViewModel
+import com.thehouse.app.presentation.common.MutationSyncBus
 import com.thehouse.app.presentation.common.UiEvent
 import java.io.File
 
@@ -195,6 +196,8 @@ class BuildingDetailViewModel(
             result.fold(
                 onSuccess = {
                     refreshBuildingAndPublication("Foto del edificio actualizada.")
+                    MutationSyncBus.emit(MutationSyncBus.Resource.BUILDING, buildingId)
+                    MutationSyncBus.emit(MutationSyncBus.Resource.PUBLICATION, buildingId)
                     updateState { it.copy(isUploadingPhoto = false) }
                 },
                 onFailure = { throwable ->
@@ -212,6 +215,8 @@ class BuildingDetailViewModel(
             deleteBuildingPhoto(buildingId).fold(
                 onSuccess = {
                     refreshBuildingAndPublication("Foto del edificio eliminada.")
+                    MutationSyncBus.emit(MutationSyncBus.Resource.BUILDING, buildingId)
+                    MutationSyncBus.emit(MutationSyncBus.Resource.PUBLICATION, buildingId)
                     updateState { it.copy(isUploadingPhoto = false) }
                 },
                 onFailure = { throwable ->
@@ -279,6 +284,8 @@ class BuildingDetailViewModel(
                     sendEffect(BuildingDetailEffect.Published(building))
                     refreshGuide()
                     loadPublication()
+                    MutationSyncBus.emit(MutationSyncBus.Resource.BUILDING, buildingId)
+                    MutationSyncBus.emit(MutationSyncBus.Resource.PUBLICATION, buildingId)
                 },
                 onFailure = { throwable -> handleFailure(throwable, saving = true) },
             )
@@ -320,6 +327,8 @@ class BuildingDetailViewModel(
                     }
                     // room_ready depende del estado real de los cuartos: se recarga sin reiniciar.
                     loadPublication()
+                    MutationSyncBus.emit(MutationSyncBus.Resource.ROOM, roomId)
+                    MutationSyncBus.emit(MutationSyncBus.Resource.PUBLICATION, buildingId)
                 },
                 onFailure = { throwable ->
                     handleFailure(throwable, saving = false)

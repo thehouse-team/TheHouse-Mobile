@@ -110,7 +110,7 @@ class U2ViewModelFactory(
         initializer {
             com.thehouse.app.presentation.landlord.LandlordRequestDetailViewModel(
                 requestId = requestId,
-                getRequest = container.getRequest,
+                getLandlordRequest = container.getLandlordRequest,
                 acceptRequest = container.acceptRequest,
                 rejectRequest = container.rejectRequest,
             )

@@ -5,6 +5,7 @@ import com.thehouse.app.domain.error.ChatException
 import com.thehouse.app.domain.model.Conversation
 import com.thehouse.app.domain.usecase.GetConversationsUseCase
 import com.thehouse.app.presentation.common.BaseViewModel
+import com.thehouse.app.presentation.common.MutationSyncBus
 import com.thehouse.app.presentation.common.UiEffect
 import com.thehouse.app.presentation.common.UiEvent
 import com.thehouse.app.presentation.requests.RequestErrorMessages
@@ -28,6 +29,20 @@ class ConversationsViewModel(
 ) : BaseViewModel<ConversationsUiState, ConversationsEvent, ConversationsEffect>(
     ConversationsUiState(),
 ) {
+    init {
+        launch {
+            MutationSyncBus.events.collect { event ->
+                if (!MutationSyncBus.isEventValid(event)) return@collect
+                if (event.resource == MutationSyncBus.Resource.CONVERSATION ||
+                    event.resource == MutationSyncBus.Resource.MESSAGE
+                ) {
+                    if (MutationSyncBus.tryStartReload("conversations")) {
+                        try { load() } finally { MutationSyncBus.finishReload("conversations") }
+                    }
+                }
+            }
+        }
+    }
 
     override fun onEvent(event: ConversationsEvent) {
         when (event) {

@@ -1,0 +1,3667 @@
+{
+  "SchemaVersion": 2,
+  "Trivy": {
+    "Version": "0.76.2"
+  },
+  "ReportID": "01a231c1-9e1e-7722-8d4b-5be8691c4eff",
+  "CreatedAt": "2026-12-01T07:18:22.2384675-06:00",
+  "ArtifactName": "app/gradle.lockfile",
+  "ArtifactType": "filesystem",
+  "Results": [
+    {
+      "Target": "gradle.lockfile",
+      "Class": "lang-pkgs",
+      "Type": "gradle",
+      "Packages": [
+        {
+          "ID": "androidx.activity:activity:1.13.0",
+          "Name": "androidx.activity:activity",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.activity/activity@1.13.0",
+            "UID": "f343b1f9ce0f4419"
+          },
+          "Version": "1.13.0",
+          "Locations": [
+            {
+              "StartLine": 7,
+              "EndLine": 7
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.activity:activity-compose:1.13.0",
+          "Name": "androidx.activity:activity-compose",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.activity/activity-compose@1.13.0",
+            "UID": "a3d3ea40e38f9ede"
+          },
+          "Version": "1.13.0",
+          "Locations": [
+            {
+              "StartLine": 5,
+              "EndLine": 5
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.activity:activity-ktx:1.13.0",
+          "Name": "androidx.activity:activity-ktx",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.activity/activity-ktx@1.13.0",
+            "UID": "217141ac64f253ae"
+          },
+          "Version": "1.13.0",
+          "Locations": [
+            {
+              "StartLine": 6,
+              "EndLine": 6
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.annotation:annotation:1.10.0",
+          "Name": "androidx.annotation:annotation",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.annotation/annotation@1.10.0",
+            "UID": "acc36dbc04ed6190"
+          },
+          "Version": "1.10.0",
+          "Locations": [
+            {
+              "StartLine": 10,
+              "EndLine": 10
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.annotation:annotation-experimental:1.5.0",
+          "Name": "androidx.annotation:annotation-experimental",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.annotation/annotation-experimental@1.5.0",
+            "UID": "53987c13f1798348"
+          },
+          "Version": "1.5.0",
+          "Locations": [
+            {
+              "StartLine": 8,
+              "EndLine": 8
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.annotation:annotation-jvm:1.10.0",
+          "Name": "androidx.annotation:annotation-jvm",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.annotation/annotation-jvm@1.10.0",
+            "UID": "7aad3245c6baa048"
+          },
+          "Version": "1.10.0",
+          "Locations": [
+            {
+              "StartLine": 9,
+              "EndLine": 9
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.appcompat:appcompat-resources:1.7.1",
+          "Name": "androidx.appcompat:appcompat-resources",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.appcompat/appcompat-resources@1.7.1",
+            "UID": "3bc14f124b11d0c6"
+          },
+          "Version": "1.7.1",
+          "Locations": [
+            {
+              "StartLine": 11,
+              "EndLine": 11
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.arch.core:core-common:2.2.0",
+          "Name": "androidx.arch.core:core-common",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.arch.core/core-common@2.2.0",
+            "UID": "13c2125f02787cdd"
+          },
+          "Version": "2.2.0",
+          "Locations": [
+            {
+              "StartLine": 12,
+              "EndLine": 12
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.arch.core:core-runtime:2.2.0",
+          "Name": "androidx.arch.core:core-runtime",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.arch.core/core-runtime@2.2.0",
+            "UID": "264b0d9d7eceecd2"
+          },
+          "Version": "2.2.0",
+          "Locations": [
+            {
+              "StartLine": 13,
+              "EndLine": 13
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.autofill:autofill:1.0.0",
+          "Name": "androidx.autofill:autofill",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.autofill/autofill@1.0.0",
+            "UID": "d77bd6a5951e4265"
+          },
+          "Version": "1.0.0",
+          "Locations": [
+            {
+              "StartLine": 14,
+              "EndLine": 14
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.collection:collection:1.6.0",
+          "Name": "androidx.collection:collection",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.collection/collection@1.6.0",
+            "UID": "ed56a7fbc18f7bdb"
+          },
+          "Version": "1.6.0",
+          "Locations": [
+            {
+              "StartLine": 17,
+              "EndLine": 17
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.collection:collection-jvm:1.6.0",
+          "Name": "androidx.collection:collection-jvm",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.collection/collection-jvm@1.6.0",
+            "UID": "5b22d128a3960833"
+          },
+          "Version": "1.6.0",
+          "Locations": [
+            {
+              "StartLine": 15,
+              "EndLine": 15
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.collection:collection-ktx:1.6.0",
+          "Name": "androidx.collection:collection-ktx",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.collection/collection-ktx@1.6.0",
+            "UID": "d22ad7dc7459fd4"
+          },
+          "Version": "1.6.0",
+          "Locations": [
+            {
+              "StartLine": 16,
+              "EndLine": 16
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.compose.animation:animation:1.12.1",
+          "Name": "androidx.compose.animation:animation",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.compose.animation/animation@1.12.1",
+            "UID": "47424c2587c4f3cc"
+          },
+          "Version": "1.12.1",
+          "Locations": [
+            {
+              "StartLine": 21,
+              "EndLine": 21
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.compose.animation:animation-android:1.12.1",
+          "Name": "androidx.compose.animation:animation-android",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.compose.animation/animation-android@1.12.1",
+            "UID": "9ca959d7cd323540"
+          },
+          "Version": "1.12.1",
+          "Locations": [
+            {
+              "StartLine": 18,
+              "EndLine": 18
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.compose.animation:animation-core:1.12.1",
+          "Name": "androidx.compose.animation:animation-core",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.compose.animation/animation-core@1.12.1",
+            "UID": "880a5d88435fdcc7"
+          },
+          "Version": "1.12.1",
+          "Locations": [
+            {
+              "StartLine": 20,
+              "EndLine": 20
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.compose.animation:animation-core-android:1.12.1",
+          "Name": "androidx.compose.animation:animation-core-android",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.compose.animation/animation-core-android@1.12.1",
+            "UID": "f238bba1d927fa0c"
+          },
+          "Version": "1.12.1",
+          "Locations": [
+            {
+              "StartLine": 19,
+              "EndLine": 19
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.compose.foundation:foundation:1.12.1",
+          "Name": "androidx.compose.foundation:foundation",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.compose.foundation/foundation@1.12.1",
+            "UID": "320cc478b19c61cb"
+          },
+          "Version": "1.12.1",
+          "Locations": [
+            {
+              "StartLine": 25,
+              "EndLine": 25
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.compose.foundation:foundation-android:1.12.1",
+          "Name": "androidx.compose.foundation:foundation-android",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.compose.foundation/foundation-android@1.12.1",
+            "UID": "1cc57016a9048621"
+          },
+          "Version": "1.12.1",
+          "Locations": [
+            {
+              "StartLine": 22,
+              "EndLine": 22
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.compose.foundation:foundation-layout:1.12.1",
+          "Name": "androidx.compose.foundation:foundation-layout",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.compose.foundation/foundation-layout@1.12.1",
+            "UID": "7509209427ab1080"
+          },
+          "Version": "1.12.1",
+          "Locations": [
+            {
+              "StartLine": 24,
+              "EndLine": 24
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.compose.foundation:foundation-layout-android:1.12.1",
+          "Name": "androidx.compose.foundation:foundation-layout-android",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.compose.foundation/foundation-layout-android@1.12.1",
+            "UID": "c2023baba530d04d"
+          },
+          "Version": "1.12.1",
+          "Locations": [
+            {
+              "StartLine": 23,
+              "EndLine": 23
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.compose.material3:material3:1.4.0",
+          "Name": "androidx.compose.material3:material3",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.compose.material3/material3@1.4.0",
+            "UID": "32c25ce4aeac0729"
+          },
+          "Version": "1.4.0",
+          "Locations": [
+            {
+              "StartLine": 27,
+              "EndLine": 27
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.compose.material3:material3-android:1.4.0",
+          "Name": "androidx.compose.material3:material3-android",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.compose.material3/material3-android@1.4.0",
+            "UID": "d8e3da5ec5309ebf"
+          },
+          "Version": "1.4.0",
+          "Locations": [
+            {
+              "StartLine": 26,
+              "EndLine": 26
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.compose.material:material-icons-core:1.7.8",
+          "Name": "androidx.compose.material:material-icons-core",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.compose.material/material-icons-core@1.7.8",
+            "UID": "aa3c56b22a7366cf"
+          },
+          "Version": "1.7.8",
+          "Locations": [
+            {
+              "StartLine": 29,
+              "EndLine": 29
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.compose.material:material-icons-core-android:1.7.8",
+          "Name": "androidx.compose.material:material-icons-core-android",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.compose.material/material-icons-core-android@1.7.8",
+            "UID": "ea90f3b7cd748954"
+          },
+          "Version": "1.7.8",
+          "Locations": [
+            {
+              "StartLine": 28,
+              "EndLine": 28
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.compose.material:material-icons-extended:1.7.8",
+          "Name": "androidx.compose.material:material-icons-extended",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.compose.material/material-icons-extended@1.7.8",
+            "UID": "f08eee02f2d5c026"
+          },
+          "Version": "1.7.8",
+          "Locations": [
+            {
+              "StartLine": 31,
+              "EndLine": 31
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.compose.material:material-icons-extended-android:1.7.8",
+          "Name": "androidx.compose.material:material-icons-extended-android",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.compose.material/material-icons-extended-android@1.7.8",
+            "UID": "f576a548ecf485fa"
+          },
+          "Version": "1.7.8",
+          "Locations": [
+            {
+              "StartLine": 30,
+              "EndLine": 30
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.compose.material:material-ripple:1.12.1",
+          "Name": "androidx.compose.material:material-ripple",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.compose.material/material-ripple@1.12.1",
+            "UID": "60cde207b615e42d"
+          },
+          "Version": "1.12.1",
+          "Locations": [
+            {
+              "StartLine": 33,
+              "EndLine": 33
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.compose.material:material-ripple-android:1.12.1",
+          "Name": "androidx.compose.material:material-ripple-android",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.compose.material/material-ripple-android@1.12.1",
+            "UID": "4a7d60612c3f0151"
+          },
+          "Version": "1.12.1",
+          "Locations": [
+            {
+              "StartLine": 32,
+              "EndLine": 32
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.compose.runtime:runtime:1.12.1",
+          "Name": "androidx.compose.runtime:runtime",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.compose.runtime/runtime@1.12.1",
+            "UID": "996d89c9de69838d"
+          },
+          "Version": "1.12.1",
+          "Locations": [
+            {
+              "StartLine": 41,
+              "EndLine": 41
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.compose.runtime:runtime-android:1.12.1",
+          "Name": "androidx.compose.runtime:runtime-android",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.compose.runtime/runtime-android@1.12.1",
+            "UID": "8072157b5392d005"
+          },
+          "Version": "1.12.1",
+          "Locations": [
+            {
+              "StartLine": 34,
+              "EndLine": 34
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.compose.runtime:runtime-annotation:1.12.1",
+          "Name": "androidx.compose.runtime:runtime-annotation",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.compose.runtime/runtime-annotation@1.12.1",
+            "UID": "96c829830fa3b385"
+          },
+          "Version": "1.12.1",
+          "Locations": [
+            {
+              "StartLine": 36,
+              "EndLine": 36
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.compose.runtime:runtime-annotation-android:1.12.1",
+          "Name": "androidx.compose.runtime:runtime-annotation-android",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.compose.runtime/runtime-annotation-android@1.12.1",
+            "UID": "556b15721d3a885"
+          },
+          "Version": "1.12.1",
+          "Locations": [
+            {
+              "StartLine": 35,
+              "EndLine": 35
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.compose.runtime:runtime-retain:1.12.1",
+          "Name": "androidx.compose.runtime:runtime-retain",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.compose.runtime/runtime-retain@1.12.1",
+            "UID": "404a52f8e2cb39e8"
+          },
+          "Version": "1.12.1",
+          "Locations": [
+            {
+              "StartLine": 38,
+              "EndLine": 38
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.compose.runtime:runtime-retain-android:1.12.1",
+          "Name": "androidx.compose.runtime:runtime-retain-android",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.compose.runtime/runtime-retain-android@1.12.1",
+            "UID": "d091fbfd20df6419"
+          },
+          "Version": "1.12.1",
+          "Locations": [
+            {
+              "StartLine": 37,
+              "EndLine": 37
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.compose.runtime:runtime-saveable:1.12.1",
+          "Name": "androidx.compose.runtime:runtime-saveable",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.compose.runtime/runtime-saveable@1.12.1",
+            "UID": "cbd87637fca1a39b"
+          },
+          "Version": "1.12.1",
+          "Locations": [
+            {
+              "StartLine": 40,
+              "EndLine": 40
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.compose.runtime:runtime-saveable-android:1.12.1",
+          "Name": "androidx.compose.runtime:runtime-saveable-android",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.compose.runtime/runtime-saveable-android@1.12.1",
+            "UID": "9b227e3b7883b36b"
+          },
+          "Version": "1.12.1",
+          "Locations": [
+            {
+              "StartLine": 39,
+              "EndLine": 39
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.compose.ui:ui:1.12.1",
+          "Name": "androidx.compose.ui:ui",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.compose.ui/ui@1.12.1",
+            "UID": "ea7fc2d6b5b47c7f"
+          },
+          "Version": "1.12.1",
+          "Locations": [
+            {
+              "StartLine": 60,
+              "EndLine": 60
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.compose.ui:ui-android:1.12.1",
+          "Name": "androidx.compose.ui:ui-android",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.compose.ui/ui-android@1.12.1",
+            "UID": "f47f1394c0f09ac7"
+          },
+          "Version": "1.12.1",
+          "Locations": [
+            {
+              "StartLine": 42,
+              "EndLine": 42
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.compose.ui:ui-geometry:1.12.1",
+          "Name": "androidx.compose.ui:ui-geometry",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.compose.ui/ui-geometry@1.12.1",
+            "UID": "4b97dfec040e340d"
+          },
+          "Version": "1.12.1",
+          "Locations": [
+            {
+              "StartLine": 44,
+              "EndLine": 44
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.compose.ui:ui-geometry-android:1.12.1",
+          "Name": "androidx.compose.ui:ui-geometry-android",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.compose.ui/ui-geometry-android@1.12.1",
+            "UID": "fd35c01e96ef2259"
+          },
+          "Version": "1.12.1",
+          "Locations": [
+            {
+              "StartLine": 43,
+              "EndLine": 43
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.compose.ui:ui-graphics:1.12.1",
+          "Name": "androidx.compose.ui:ui-graphics",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.compose.ui/ui-graphics@1.12.1",
+            "UID": "aa2394d0ed66bbbb"
+          },
+          "Version": "1.12.1",
+          "Locations": [
+            {
+              "StartLine": 46,
+              "EndLine": 46
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.compose.ui:ui-graphics-android:1.12.1",
+          "Name": "androidx.compose.ui:ui-graphics-android",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.compose.ui/ui-graphics-android@1.12.1",
+            "UID": "ce106b73fd9fae9d"
+          },
+          "Version": "1.12.1",
+          "Locations": [
+            {
+              "StartLine": 45,
+              "EndLine": 45
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.compose.ui:ui-test-manifest:1.12.1",
+          "Name": "androidx.compose.ui:ui-test-manifest",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.compose.ui/ui-test-manifest@1.12.1",
+            "UID": "1d9e4d5ba21eb9d9"
+          },
+          "Version": "1.12.1",
+          "Locations": [
+            {
+              "StartLine": 47,
+              "EndLine": 47
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.compose.ui:ui-text:1.12.1",
+          "Name": "androidx.compose.ui:ui-text",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.compose.ui/ui-text@1.12.1",
+            "UID": "9b16a86747b12ed9"
+          },
+          "Version": "1.12.1",
+          "Locations": [
+            {
+              "StartLine": 49,
+              "EndLine": 49
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.compose.ui:ui-text-android:1.12.1",
+          "Name": "androidx.compose.ui:ui-text-android",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.compose.ui/ui-text-android@1.12.1",
+            "UID": "e13c2d936a59222d"
+          },
+          "Version": "1.12.1",
+          "Locations": [
+            {
+              "StartLine": 48,
+              "EndLine": 48
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.compose.ui:ui-tooling:1.12.1",
+          "Name": "androidx.compose.ui:ui-tooling",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.compose.ui/ui-tooling@1.12.1",
+            "UID": "a920bd680f6b32a1"
+          },
+          "Version": "1.12.1",
+          "Locations": [
+            {
+              "StartLine": 55,
+              "EndLine": 55
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.compose.ui:ui-tooling-android:1.12.1",
+          "Name": "androidx.compose.ui:ui-tooling-android",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.compose.ui/ui-tooling-android@1.12.1",
+            "UID": "7083035cc61c894d"
+          },
+          "Version": "1.12.1",
+          "Locations": [
+            {
+              "StartLine": 50,
+              "EndLine": 50
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.compose.ui:ui-tooling-data:1.12.1",
+          "Name": "androidx.compose.ui:ui-tooling-data",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.compose.ui/ui-tooling-data@1.12.1",
+            "UID": "61eb79e40b948af7"
+          },
+          "Version": "1.12.1",
+          "Locations": [
+            {
+              "StartLine": 52,
+              "EndLine": 52
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.compose.ui:ui-tooling-data-android:1.12.1",
+          "Name": "androidx.compose.ui:ui-tooling-data-android",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.compose.ui/ui-tooling-data-android@1.12.1",
+            "UID": "e98b51c34cb4b91f"
+          },
+          "Version": "1.12.1",
+          "Locations": [
+            {
+              "StartLine": 51,
+              "EndLine": 51
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.compose.ui:ui-tooling-preview:1.12.1",
+          "Name": "androidx.compose.ui:ui-tooling-preview",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.compose.ui/ui-tooling-preview@1.12.1",
+            "UID": "5d75b95b2f40dc6e"
+          },
+          "Version": "1.12.1",
+          "Locations": [
+            {
+              "StartLine": 54,
+              "EndLine": 54
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.compose.ui:ui-tooling-preview-android:1.12.1",
+          "Name": "androidx.compose.ui:ui-tooling-preview-android",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.compose.ui/ui-tooling-preview-android@1.12.1",
+            "UID": "771527444ea830cd"
+          },
+          "Version": "1.12.1",
+          "Locations": [
+            {
+              "StartLine": 53,
+              "EndLine": 53
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.compose.ui:ui-unit:1.12.1",
+          "Name": "androidx.compose.ui:ui-unit",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.compose.ui/ui-unit@1.12.1",
+            "UID": "1b3bb2e32813f5b8"
+          },
+          "Version": "1.12.1",
+          "Locations": [
+            {
+              "StartLine": 57,
+              "EndLine": 57
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.compose.ui:ui-unit-android:1.12.1",
+          "Name": "androidx.compose.ui:ui-unit-android",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.compose.ui/ui-unit-android@1.12.1",
+            "UID": "77e568cdde3efe61"
+          },
+          "Version": "1.12.1",
+          "Locations": [
+            {
+              "StartLine": 56,
+              "EndLine": 56
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.compose.ui:ui-util:1.12.1",
+          "Name": "androidx.compose.ui:ui-util",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.compose.ui/ui-util@1.12.1",
+            "UID": "30fd890177240c94"
+          },
+          "Version": "1.12.1",
+          "Locations": [
+            {
+              "StartLine": 59,
+              "EndLine": 59
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.compose.ui:ui-util-android:1.12.1",
+          "Name": "androidx.compose.ui:ui-util-android",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.compose.ui/ui-util-android@1.12.1",
+            "UID": "607c35739f78655b"
+          },
+          "Version": "1.12.1",
+          "Locations": [
+            {
+              "StartLine": 58,
+              "EndLine": 58
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.compose:compose-bom:2026.09.00",
+          "Name": "androidx.compose:compose-bom",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.compose/compose-bom@2026.09.00",
+            "UID": "143c1471016f5574"
+          },
+          "Version": "2026.09.00",
+          "Locations": [
+            {
+              "StartLine": 61,
+              "EndLine": 61
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.concurrent:concurrent-futures:1.1.0",
+          "Name": "androidx.concurrent:concurrent-futures",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.concurrent/concurrent-futures@1.1.0",
+            "UID": "ad55fa05ae5fc1ae"
+          },
+          "Version": "1.1.0",
+          "Locations": [
+            {
+              "StartLine": 63,
+              "EndLine": 63
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.concurrent:concurrent-futures-ktx:1.1.0",
+          "Name": "androidx.concurrent:concurrent-futures-ktx",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.concurrent/concurrent-futures-ktx@1.1.0",
+            "UID": "9335868d01ff9cc6"
+          },
+          "Version": "1.1.0",
+          "Locations": [
+            {
+              "StartLine": 62,
+              "EndLine": 62
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.core:core:1.19.1",
+          "Name": "androidx.core:core",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.core/core@1.19.1",
+            "UID": "bf3411ee13993262"
+          },
+          "Version": "1.19.1",
+          "Locations": [
+            {
+              "StartLine": 66,
+              "EndLine": 66
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.core:core-ktx:1.19.1",
+          "Name": "androidx.core:core-ktx",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.core/core-ktx@1.19.1",
+            "UID": "94bf6db19e30c40c"
+          },
+          "Version": "1.19.1",
+          "Locations": [
+            {
+              "StartLine": 64,
+              "EndLine": 64
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.core:core-viewtree:1.0.0",
+          "Name": "androidx.core:core-viewtree",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.core/core-viewtree@1.0.0",
+            "UID": "6bfe98d298804e3a"
+          },
+          "Version": "1.0.0",
+          "Locations": [
+            {
+              "StartLine": 65,
+              "EndLine": 65
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.customview:customview:1.0.0",
+          "Name": "androidx.customview:customview",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.customview/customview@1.0.0",
+            "UID": "fd84521ab24b1c6c"
+          },
+          "Version": "1.0.0",
+          "Locations": [
+            {
+              "StartLine": 68,
+              "EndLine": 68
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.customview:customview-poolingcontainer:1.0.0",
+          "Name": "androidx.customview:customview-poolingcontainer",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.customview/customview-poolingcontainer@1.0.0",
+            "UID": "b141b14cd8a787ce"
+          },
+          "Version": "1.0.0",
+          "Locations": [
+            {
+              "StartLine": 67,
+              "EndLine": 67
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.datastore:datastore:1.3.0",
+          "Name": "androidx.datastore:datastore",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.datastore/datastore@1.3.0",
+            "UID": "fc355ab18afcc9ca"
+          },
+          "Version": "1.3.0",
+          "Locations": [
+            {
+              "StartLine": 80,
+              "EndLine": 80
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.datastore:datastore-android:1.3.0",
+          "Name": "androidx.datastore:datastore-android",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.datastore/datastore-android@1.3.0",
+            "UID": "ba5670c169f97de3"
+          },
+          "Version": "1.3.0",
+          "Locations": [
+            {
+              "StartLine": 69,
+              "EndLine": 69
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.datastore:datastore-core:1.3.0",
+          "Name": "androidx.datastore:datastore-core",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.datastore/datastore-core@1.3.0",
+            "UID": "49cea236aa93eac"
+          },
+          "Version": "1.3.0",
+          "Locations": [
+            {
+              "StartLine": 73,
+              "EndLine": 73
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.datastore:datastore-core-android:1.3.0",
+          "Name": "androidx.datastore:datastore-core-android",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.datastore/datastore-core-android@1.3.0",
+            "UID": "88cb33e249bca5cd"
+          },
+          "Version": "1.3.0",
+          "Locations": [
+            {
+              "StartLine": 70,
+              "EndLine": 70
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.datastore:datastore-core-okio:1.3.0",
+          "Name": "androidx.datastore:datastore-core-okio",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.datastore/datastore-core-okio@1.3.0",
+            "UID": "d6b236101e4fed10"
+          },
+          "Version": "1.3.0",
+          "Locations": [
+            {
+              "StartLine": 72,
+              "EndLine": 72
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.datastore:datastore-core-okio-jvm:1.3.0",
+          "Name": "androidx.datastore:datastore-core-okio-jvm",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.datastore/datastore-core-okio-jvm@1.3.0",
+            "UID": "650c40c2ca3e718"
+          },
+          "Version": "1.3.0",
+          "Locations": [
+            {
+              "StartLine": 71,
+              "EndLine": 71
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.datastore:datastore-preferences:1.3.0",
+          "Name": "androidx.datastore:datastore-preferences",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.datastore/datastore-preferences@1.3.0",
+            "UID": "9272cf4d9a2c774b"
+          },
+          "Version": "1.3.0",
+          "Locations": [
+            {
+              "StartLine": 79,
+              "EndLine": 79
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.datastore:datastore-preferences-android:1.3.0",
+          "Name": "androidx.datastore:datastore-preferences-android",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.datastore/datastore-preferences-android@1.3.0",
+            "UID": "ce592d8d4cefc218"
+          },
+          "Version": "1.3.0",
+          "Locations": [
+            {
+              "StartLine": 74,
+              "EndLine": 74
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.datastore:datastore-preferences-core:1.3.0",
+          "Name": "androidx.datastore:datastore-preferences-core",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.datastore/datastore-preferences-core@1.3.0",
+            "UID": "e57e79b352e1d353"
+          },
+          "Version": "1.3.0",
+          "Locations": [
+            {
+              "StartLine": 76,
+              "EndLine": 76
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.datastore:datastore-preferences-core-android:1.3.0",
+          "Name": "androidx.datastore:datastore-preferences-core-android",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.datastore/datastore-preferences-core-android@1.3.0",
+            "UID": "699d2cd84fcab767"
+          },
+          "Version": "1.3.0",
+          "Locations": [
+            {
+              "StartLine": 75,
+              "EndLine": 75
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.datastore:datastore-preferences-external-protobuf:1.3.0",
+          "Name": "androidx.datastore:datastore-preferences-external-protobuf",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.datastore/datastore-preferences-external-protobuf@1.3.0",
+            "UID": "388855a87b0ef7f7"
+          },
+          "Version": "1.3.0",
+          "Locations": [
+            {
+              "StartLine": 77,
+              "EndLine": 77
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.datastore:datastore-preferences-proto:1.3.0",
+          "Name": "androidx.datastore:datastore-preferences-proto",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.datastore/datastore-preferences-proto@1.3.0",
+            "UID": "36c85abba7eb9073"
+          },
+          "Version": "1.3.0",
+          "Locations": [
+            {
+              "StartLine": 78,
+              "EndLine": 78
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.documentfile:documentfile:1.0.0",
+          "Name": "androidx.documentfile:documentfile",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.documentfile/documentfile@1.0.0",
+            "UID": "98f6021f54e34c83"
+          },
+          "Version": "1.0.0",
+          "Locations": [
+            {
+              "StartLine": 81,
+              "EndLine": 81
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.emoji2:emoji2:1.4.0",
+          "Name": "androidx.emoji2:emoji2",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.emoji2/emoji2@1.4.0",
+            "UID": "ef5621e2b2e38847"
+          },
+          "Version": "1.4.0",
+          "Locations": [
+            {
+              "StartLine": 82,
+              "EndLine": 82
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.exifinterface:exifinterface:1.4.2",
+          "Name": "androidx.exifinterface:exifinterface",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.exifinterface/exifinterface@1.4.2",
+            "UID": "e48d346e5cef4baf"
+          },
+          "Version": "1.4.2",
+          "Locations": [
+            {
+              "StartLine": 83,
+              "EndLine": 83
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.fragment:fragment:1.1.0",
+          "Name": "androidx.fragment:fragment",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.fragment/fragment@1.1.0",
+            "UID": "2fa60be6a6360729"
+          },
+          "Version": "1.1.0",
+          "Locations": [
+            {
+              "StartLine": 84,
+              "EndLine": 84
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.graphics:graphics-path:1.0.1",
+          "Name": "androidx.graphics:graphics-path",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.graphics/graphics-path@1.0.1",
+            "UID": "7b5ed19395e0e1aa"
+          },
+          "Version": "1.0.1",
+          "Locations": [
+            {
+              "StartLine": 85,
+              "EndLine": 85
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.interpolator:interpolator:1.0.0",
+          "Name": "androidx.interpolator:interpolator",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.interpolator/interpolator@1.0.0",
+            "UID": "f39e8f6eb427840e"
+          },
+          "Version": "1.0.0",
+          "Locations": [
+            {
+              "StartLine": 86,
+              "EndLine": 86
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.legacy:legacy-support-core-utils:1.0.0",
+          "Name": "androidx.legacy:legacy-support-core-utils",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.legacy/legacy-support-core-utils@1.0.0",
+            "UID": "3577b76f33946e17"
+          },
+          "Version": "1.0.0",
+          "Locations": [
+            {
+              "StartLine": 87,
+              "EndLine": 87
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.lifecycle:lifecycle-common:2.11.0",
+          "Name": "androidx.lifecycle:lifecycle-common",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.lifecycle/lifecycle-common@2.11.0",
+            "UID": "3b54b890a310ad08"
+          },
+          "Version": "2.11.0",
+          "Locations": [
+            {
+              "StartLine": 90,
+              "EndLine": 90
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.lifecycle:lifecycle-common-java8:2.11.0",
+          "Name": "androidx.lifecycle:lifecycle-common-java8",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.lifecycle/lifecycle-common-java8@2.11.0",
+            "UID": "f954bfc22457a3a0"
+          },
+          "Version": "2.11.0",
+          "Locations": [
+            {
+              "StartLine": 88,
+              "EndLine": 88
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.lifecycle:lifecycle-common-jvm:2.11.0",
+          "Name": "androidx.lifecycle:lifecycle-common-jvm",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.lifecycle/lifecycle-common-jvm@2.11.0",
+            "UID": "778ab22218ffb0e1"
+          },
+          "Version": "2.11.0",
+          "Locations": [
+            {
+              "StartLine": 89,
+              "EndLine": 89
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.lifecycle:lifecycle-livedata:2.11.0",
+          "Name": "androidx.lifecycle:lifecycle-livedata",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.lifecycle/lifecycle-livedata@2.11.0",
+            "UID": "8e9fc4e78b3c1faa"
+          },
+          "Version": "2.11.0",
+          "Locations": [
+            {
+              "StartLine": 93,
+              "EndLine": 93
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.lifecycle:lifecycle-livedata-core:2.11.0",
+          "Name": "androidx.lifecycle:lifecycle-livedata-core",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.lifecycle/lifecycle-livedata-core@2.11.0",
+            "UID": "7771d7ededd69cbc"
+          },
+          "Version": "2.11.0",
+          "Locations": [
+            {
+              "StartLine": 92,
+              "EndLine": 92
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.lifecycle:lifecycle-livedata-core-ktx:2.11.0",
+          "Name": "androidx.lifecycle:lifecycle-livedata-core-ktx",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.lifecycle/lifecycle-livedata-core-ktx@2.11.0",
+            "UID": "e4ef29eedcba17d0"
+          },
+          "Version": "2.11.0",
+          "Locations": [
+            {
+              "StartLine": 91,
+              "EndLine": 91
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.lifecycle:lifecycle-process:2.11.0",
+          "Name": "androidx.lifecycle:lifecycle-process",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.lifecycle/lifecycle-process@2.11.0",
+            "UID": "5db8a90ddadd833c"
+          },
+          "Version": "2.11.0",
+          "Locations": [
+            {
+              "StartLine": 94,
+              "EndLine": 94
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.lifecycle:lifecycle-runtime:2.11.0",
+          "Name": "androidx.lifecycle:lifecycle-runtime",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.lifecycle/lifecycle-runtime@2.11.0",
+            "UID": "edd5764091f405ce"
+          },
+          "Version": "2.11.0",
+          "Locations": [
+            {
+              "StartLine": 100,
+              "EndLine": 100
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.lifecycle:lifecycle-runtime-android:2.11.0",
+          "Name": "androidx.lifecycle:lifecycle-runtime-android",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.lifecycle/lifecycle-runtime-android@2.11.0",
+            "UID": "5cac723f814c7ef1"
+          },
+          "Version": "2.11.0",
+          "Locations": [
+            {
+              "StartLine": 95,
+              "EndLine": 95
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.lifecycle:lifecycle-runtime-compose:2.11.0",
+          "Name": "androidx.lifecycle:lifecycle-runtime-compose",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.lifecycle/lifecycle-runtime-compose@2.11.0",
+            "UID": "10f9a00c97644098"
+          },
+          "Version": "2.11.0",
+          "Locations": [
+            {
+              "StartLine": 97,
+              "EndLine": 97
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.lifecycle:lifecycle-runtime-compose-android:2.11.0",
+          "Name": "androidx.lifecycle:lifecycle-runtime-compose-android",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.lifecycle/lifecycle-runtime-compose-android@2.11.0",
+            "UID": "34f19124bf1db69e"
+          },
+          "Version": "2.11.0",
+          "Locations": [
+            {
+              "StartLine": 96,
+              "EndLine": 96
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.lifecycle:lifecycle-runtime-ktx:2.11.0",
+          "Name": "androidx.lifecycle:lifecycle-runtime-ktx",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.lifecycle/lifecycle-runtime-ktx@2.11.0",
+            "UID": "a6955c452e5ec8f0"
+          },
+          "Version": "2.11.0",
+          "Locations": [
+            {
+              "StartLine": 99,
+              "EndLine": 99
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.lifecycle:lifecycle-runtime-ktx-android:2.11.0",
+          "Name": "androidx.lifecycle:lifecycle-runtime-ktx-android",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.lifecycle/lifecycle-runtime-ktx-android@2.11.0",
+            "UID": "bb212822cf817065"
+          },
+          "Version": "2.11.0",
+          "Locations": [
+            {
+              "StartLine": 98,
+              "EndLine": 98
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.lifecycle:lifecycle-service:2.11.0",
+          "Name": "androidx.lifecycle:lifecycle-service",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.lifecycle/lifecycle-service@2.11.0",
+            "UID": "487341c19036e46b"
+          },
+          "Version": "2.11.0",
+          "Locations": [
+            {
+              "StartLine": 101,
+              "EndLine": 101
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.lifecycle:lifecycle-viewmodel:2.11.0",
+          "Name": "androidx.lifecycle:lifecycle-viewmodel",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.lifecycle/lifecycle-viewmodel@2.11.0",
+            "UID": "b0b0e2c0adbe93aa"
+          },
+          "Version": "2.11.0",
+          "Locations": [
+            {
+              "StartLine": 108,
+              "EndLine": 108
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.lifecycle:lifecycle-viewmodel-android:2.11.0",
+          "Name": "androidx.lifecycle:lifecycle-viewmodel-android",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.lifecycle/lifecycle-viewmodel-android@2.11.0",
+            "UID": "d87253287b3fbc99"
+          },
+          "Version": "2.11.0",
+          "Locations": [
+            {
+              "StartLine": 102,
+              "EndLine": 102
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.lifecycle:lifecycle-viewmodel-compose:2.11.0",
+          "Name": "androidx.lifecycle:lifecycle-viewmodel-compose",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.lifecycle/lifecycle-viewmodel-compose@2.11.0",
+            "UID": "f1a7be5d0b62b765"
+          },
+          "Version": "2.11.0",
+          "Locations": [
+            {
+              "StartLine": 104,
+              "EndLine": 104
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.lifecycle:lifecycle-viewmodel-compose-android:2.11.0",
+          "Name": "androidx.lifecycle:lifecycle-viewmodel-compose-android",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.lifecycle/lifecycle-viewmodel-compose-android@2.11.0",
+            "UID": "bff7cf4785eac729"
+          },
+          "Version": "2.11.0",
+          "Locations": [
+            {
+              "StartLine": 103,
+              "EndLine": 103
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.lifecycle:lifecycle-viewmodel-ktx:2.11.0",
+          "Name": "androidx.lifecycle:lifecycle-viewmodel-ktx",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.lifecycle/lifecycle-viewmodel-ktx@2.11.0",
+            "UID": "d7629fe5bec9e04d"
+          },
+          "Version": "2.11.0",
+          "Locations": [
+            {
+              "StartLine": 105,
+              "EndLine": 105
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.lifecycle:lifecycle-viewmodel-savedstate:2.11.0",
+          "Name": "androidx.lifecycle:lifecycle-viewmodel-savedstate",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.lifecycle/lifecycle-viewmodel-savedstate@2.11.0",
+            "UID": "878ddd20a93e5a3c"
+          },
+          "Version": "2.11.0",
+          "Locations": [
+            {
+              "StartLine": 107,
+              "EndLine": 107
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.lifecycle:lifecycle-viewmodel-savedstate-android:2.11.0",
+          "Name": "androidx.lifecycle:lifecycle-viewmodel-savedstate-android",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.lifecycle/lifecycle-viewmodel-savedstate-android@2.11.0",
+            "UID": "cdbd38054c9b028"
+          },
+          "Version": "2.11.0",
+          "Locations": [
+            {
+              "StartLine": 106,
+              "EndLine": 106
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.loader:loader:1.0.0",
+          "Name": "androidx.loader:loader",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.loader/loader@1.0.0",
+            "UID": "1d54f4f316e46e22"
+          },
+          "Version": "1.0.0",
+          "Locations": [
+            {
+              "StartLine": 109,
+              "EndLine": 109
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.localbroadcastmanager:localbroadcastmanager:1.0.0",
+          "Name": "androidx.localbroadcastmanager:localbroadcastmanager",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.localbroadcastmanager/localbroadcastmanager@1.0.0",
+            "UID": "3f7ca7abd6f64303"
+          },
+          "Version": "1.0.0",
+          "Locations": [
+            {
+              "StartLine": 110,
+              "EndLine": 110
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.navigation:navigation-common:2.10.2",
+          "Name": "androidx.navigation:navigation-common",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.navigation/navigation-common@2.10.2",
+            "UID": "3fdad0e9a3d8dfd2"
+          },
+          "Version": "2.10.2",
+          "Locations": [
+            {
+              "StartLine": 112,
+              "EndLine": 112
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.navigation:navigation-common-android:2.10.2",
+          "Name": "androidx.navigation:navigation-common-android",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.navigation/navigation-common-android@2.10.2",
+            "UID": "2894cf8adf186395"
+          },
+          "Version": "2.10.2",
+          "Locations": [
+            {
+              "StartLine": 111,
+              "EndLine": 111
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.navigation:navigation-compose:2.10.2",
+          "Name": "androidx.navigation:navigation-compose",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.navigation/navigation-compose@2.10.2",
+            "UID": "f0cbdd67e9eda54"
+          },
+          "Version": "2.10.2",
+          "Locations": [
+            {
+              "StartLine": 114,
+              "EndLine": 114
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.navigation:navigation-compose-android:2.10.2",
+          "Name": "androidx.navigation:navigation-compose-android",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.navigation/navigation-compose-android@2.10.2",
+            "UID": "65190ff4c5a29450"
+          },
+          "Version": "2.10.2",
+          "Locations": [
+            {
+              "StartLine": 113,
+              "EndLine": 113
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.navigation:navigation-runtime:2.10.2",
+          "Name": "androidx.navigation:navigation-runtime",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.navigation/navigation-runtime@2.10.2",
+            "UID": "f3e085c8cb90fd58"
+          },
+          "Version": "2.10.2",
+          "Locations": [
+            {
+              "StartLine": 116,
+              "EndLine": 116
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.navigation:navigation-runtime-android:2.10.2",
+          "Name": "androidx.navigation:navigation-runtime-android",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.navigation/navigation-runtime-android@2.10.2",
+            "UID": "5fa3be55a035350a"
+          },
+          "Version": "2.10.2",
+          "Locations": [
+            {
+              "StartLine": 115,
+              "EndLine": 115
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.navigationevent:navigationevent:1.1.2",
+          "Name": "androidx.navigationevent:navigationevent",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.navigationevent/navigationevent@1.1.2",
+            "UID": "f29ee75451eefefb"
+          },
+          "Version": "1.1.2",
+          "Locations": [
+            {
+              "StartLine": 120,
+              "EndLine": 120
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.navigationevent:navigationevent-android:1.1.2",
+          "Name": "androidx.navigationevent:navigationevent-android",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.navigationevent/navigationevent-android@1.1.2",
+            "UID": "974ed38d9e83d1ad"
+          },
+          "Version": "1.1.2",
+          "Locations": [
+            {
+              "StartLine": 117,
+              "EndLine": 117
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.navigationevent:navigationevent-compose:1.1.2",
+          "Name": "androidx.navigationevent:navigationevent-compose",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.navigationevent/navigationevent-compose@1.1.2",
+            "UID": "db95c9fa9e003a4e"
+          },
+          "Version": "1.1.2",
+          "Locations": [
+            {
+              "StartLine": 119,
+              "EndLine": 119
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.navigationevent:navigationevent-compose-android:1.1.2",
+          "Name": "androidx.navigationevent:navigationevent-compose-android",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.navigationevent/navigationevent-compose-android@1.1.2",
+            "UID": "94831ed693300dba"
+          },
+          "Version": "1.1.2",
+          "Locations": [
+            {
+              "StartLine": 118,
+              "EndLine": 118
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.print:print:1.0.0",
+          "Name": "androidx.print:print",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.print/print@1.0.0",
+            "UID": "2d0e3f7727864cb4"
+          },
+          "Version": "1.0.0",
+          "Locations": [
+            {
+              "StartLine": 121,
+              "EndLine": 121
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.profileinstaller:profileinstaller:1.4.1",
+          "Name": "androidx.profileinstaller:profileinstaller",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.profileinstaller/profileinstaller@1.4.1",
+            "UID": "fb23b2adf02b5c73"
+          },
+          "Version": "1.4.1",
+          "Locations": [
+            {
+              "StartLine": 122,
+              "EndLine": 122
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.room:room-common:2.8.5",
+          "Name": "androidx.room:room-common",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.room/room-common@2.8.5",
+            "UID": "5accf5d0313953a7"
+          },
+          "Version": "2.8.5",
+          "Locations": [
+            {
+              "StartLine": 124,
+              "EndLine": 124
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.room:room-common-jvm:2.8.5",
+          "Name": "androidx.room:room-common-jvm",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.room/room-common-jvm@2.8.5",
+            "UID": "d482f811dc3e436c"
+          },
+          "Version": "2.8.5",
+          "Locations": [
+            {
+              "StartLine": 123,
+              "EndLine": 123
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.room:room-ktx:2.8.5",
+          "Name": "androidx.room:room-ktx",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.room/room-ktx@2.8.5",
+            "UID": "b97cf2c755a6156b"
+          },
+          "Version": "2.8.5",
+          "Locations": [
+            {
+              "StartLine": 125,
+              "EndLine": 125
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.room:room-runtime:2.8.5",
+          "Name": "androidx.room:room-runtime",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.room/room-runtime@2.8.5",
+            "UID": "3171073ed4193779"
+          },
+          "Version": "2.8.5",
+          "Locations": [
+            {
+              "StartLine": 127,
+              "EndLine": 127
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.room:room-runtime-android:2.8.5",
+          "Name": "androidx.room:room-runtime-android",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.room/room-runtime-android@2.8.5",
+            "UID": "3755bd7516beafe8"
+          },
+          "Version": "2.8.5",
+          "Locations": [
+            {
+              "StartLine": 126,
+              "EndLine": 126
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.savedstate:savedstate:1.5.0",
+          "Name": "androidx.savedstate:savedstate",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.savedstate/savedstate@1.5.0",
+            "UID": "e6d2825e505fa652"
+          },
+          "Version": "1.5.0",
+          "Locations": [
+            {
+              "StartLine": 132,
+              "EndLine": 132
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.savedstate:savedstate-android:1.5.0",
+          "Name": "androidx.savedstate:savedstate-android",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.savedstate/savedstate-android@1.5.0",
+            "UID": "13c66b5becc5e456"
+          },
+          "Version": "1.5.0",
+          "Locations": [
+            {
+              "StartLine": 128,
+              "EndLine": 128
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.savedstate:savedstate-compose:1.5.0",
+          "Name": "androidx.savedstate:savedstate-compose",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.savedstate/savedstate-compose@1.5.0",
+            "UID": "9e1d2058e7eb0882"
+          },
+          "Version": "1.5.0",
+          "Locations": [
+            {
+              "StartLine": 130,
+              "EndLine": 130
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.savedstate:savedstate-compose-android:1.5.0",
+          "Name": "androidx.savedstate:savedstate-compose-android",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.savedstate/savedstate-compose-android@1.5.0",
+            "UID": "157122a408da4638"
+          },
+          "Version": "1.5.0",
+          "Locations": [
+            {
+              "StartLine": 129,
+              "EndLine": 129
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.savedstate:savedstate-ktx:1.5.0",
+          "Name": "androidx.savedstate:savedstate-ktx",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.savedstate/savedstate-ktx@1.5.0",
+            "UID": "e46dd49c23835c69"
+          },
+          "Version": "1.5.0",
+          "Locations": [
+            {
+              "StartLine": 131,
+              "EndLine": 131
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.sqlite:sqlite:2.6.2",
+          "Name": "androidx.sqlite:sqlite",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.sqlite/sqlite@2.6.2",
+            "UID": "80081a34b4bf4967"
+          },
+          "Version": "2.6.2",
+          "Locations": [
+            {
+              "StartLine": 136,
+              "EndLine": 136
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.sqlite:sqlite-android:2.6.2",
+          "Name": "androidx.sqlite:sqlite-android",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.sqlite/sqlite-android@2.6.2",
+            "UID": "9b38577dbef51802"
+          },
+          "Version": "2.6.2",
+          "Locations": [
+            {
+              "StartLine": 133,
+              "EndLine": 133
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.sqlite:sqlite-framework:2.6.2",
+          "Name": "androidx.sqlite:sqlite-framework",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.sqlite/sqlite-framework@2.6.2",
+            "UID": "a9a4ab74efc00985"
+          },
+          "Version": "2.6.2",
+          "Locations": [
+            {
+              "StartLine": 135,
+              "EndLine": 135
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.sqlite:sqlite-framework-android:2.6.2",
+          "Name": "androidx.sqlite:sqlite-framework-android",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.sqlite/sqlite-framework-android@2.6.2",
+            "UID": "a78245cb762f8cd"
+          },
+          "Version": "2.6.2",
+          "Locations": [
+            {
+              "StartLine": 134,
+              "EndLine": 134
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.startup:startup-runtime:1.2.0",
+          "Name": "androidx.startup:startup-runtime",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.startup/startup-runtime@1.2.0",
+            "UID": "364727185851c9ef"
+          },
+          "Version": "1.2.0",
+          "Locations": [
+            {
+              "StartLine": 137,
+              "EndLine": 137
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.tracing:tracing:2.0.1",
+          "Name": "androidx.tracing:tracing",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.tracing/tracing@2.0.1",
+            "UID": "748677b209aa0c91"
+          },
+          "Version": "2.0.1",
+          "Locations": [
+            {
+              "StartLine": 140,
+              "EndLine": 140
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.tracing:tracing-android:2.0.1",
+          "Name": "androidx.tracing:tracing-android",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.tracing/tracing-android@2.0.1",
+            "UID": "c2de311f8023dda9"
+          },
+          "Version": "2.0.1",
+          "Locations": [
+            {
+              "StartLine": 138,
+              "EndLine": 138
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.tracing:tracing-ktx:2.0.1",
+          "Name": "androidx.tracing:tracing-ktx",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.tracing/tracing-ktx@2.0.1",
+            "UID": "aaf13694f003c6b9"
+          },
+          "Version": "2.0.1",
+          "Locations": [
+            {
+              "StartLine": 139,
+              "EndLine": 139
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.vectordrawable:vectordrawable:1.1.0",
+          "Name": "androidx.vectordrawable:vectordrawable",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.vectordrawable/vectordrawable@1.1.0",
+            "UID": "4dfb61e5561f30bb"
+          },
+          "Version": "1.1.0",
+          "Locations": [
+            {
+              "StartLine": 142,
+              "EndLine": 142
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.vectordrawable:vectordrawable-animated:1.1.0",
+          "Name": "androidx.vectordrawable:vectordrawable-animated",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.vectordrawable/vectordrawable-animated@1.1.0",
+            "UID": "57ab513b9771ee2b"
+          },
+          "Version": "1.1.0",
+          "Locations": [
+            {
+              "StartLine": 141,
+              "EndLine": 141
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.versionedparcelable:versionedparcelable:1.1.1",
+          "Name": "androidx.versionedparcelable:versionedparcelable",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.versionedparcelable/versionedparcelable@1.1.1",
+            "UID": "6d04c6d4e34bb290"
+          },
+          "Version": "1.1.1",
+          "Locations": [
+            {
+              "StartLine": 143,
+              "EndLine": 143
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.viewpager:viewpager:1.0.0",
+          "Name": "androidx.viewpager:viewpager",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.viewpager/viewpager@1.0.0",
+            "UID": "f2ede21b10640c29"
+          },
+          "Version": "1.0.0",
+          "Locations": [
+            {
+              "StartLine": 144,
+              "EndLine": 144
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.window:window:1.5.0",
+          "Name": "androidx.window:window",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.window/window@1.5.0",
+            "UID": "88c19217a892c280"
+          },
+          "Version": "1.5.0",
+          "Locations": [
+            {
+              "StartLine": 147,
+              "EndLine": 147
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.window:window-core:1.5.0",
+          "Name": "androidx.window:window-core",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.window/window-core@1.5.0",
+            "UID": "171bba7ea3b827b9"
+          },
+          "Version": "1.5.0",
+          "Locations": [
+            {
+              "StartLine": 146,
+              "EndLine": 146
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.window:window-core-android:1.5.0",
+          "Name": "androidx.window:window-core-android",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.window/window-core-android@1.5.0",
+            "UID": "a04b2c6cd1eb4e40"
+          },
+          "Version": "1.5.0",
+          "Locations": [
+            {
+              "StartLine": 145,
+              "EndLine": 145
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.work:work-runtime:2.12.0",
+          "Name": "androidx.work:work-runtime",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.work/work-runtime@2.12.0",
+            "UID": "823331bbbec8dd8a"
+          },
+          "Version": "2.12.0",
+          "Locations": [
+            {
+              "StartLine": 149,
+              "EndLine": 149
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "androidx.work:work-runtime-ktx:2.12.0",
+          "Name": "androidx.work:work-runtime-ktx",
+          "Identifier": {
+            "PURL": "pkg:maven/androidx.work/work-runtime-ktx@2.12.0",
+            "UID": "8e6369a1fce471a0"
+          },
+          "Version": "2.12.0",
+          "Locations": [
+            {
+              "StartLine": 148,
+              "EndLine": 148
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "com.google.accompanist:accompanist-drawablepainter:0.37.3",
+          "Name": "com.google.accompanist:accompanist-drawablepainter",
+          "Identifier": {
+            "PURL": "pkg:maven/com.google.accompanist/accompanist-drawablepainter@0.37.3",
+            "UID": "b559de3807cab900"
+          },
+          "Version": "0.37.3",
+          "Locations": [
+            {
+              "StartLine": 150,
+              "EndLine": 150
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "com.google.android.datatransport:transport-api:5.0.0",
+          "Name": "com.google.android.datatransport:transport-api",
+          "Identifier": {
+            "PURL": "pkg:maven/com.google.android.datatransport/transport-api@5.0.0",
+            "UID": "55d61717b32f2bc6"
+          },
+          "Version": "5.0.0",
+          "Locations": [
+            {
+              "StartLine": 151,
+              "EndLine": 151
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "com.google.android.datatransport:transport-backend-cct:5.0.0",
+          "Name": "com.google.android.datatransport:transport-backend-cct",
+          "Identifier": {
+            "PURL": "pkg:maven/com.google.android.datatransport/transport-backend-cct@5.0.0",
+            "UID": "e6534f23d0986d84"
+          },
+          "Version": "5.0.0",
+          "Locations": [
+            {
+              "StartLine": 152,
+              "EndLine": 152
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "com.google.android.datatransport:transport-runtime:5.0.0",
+          "Name": "com.google.android.datatransport:transport-runtime",
+          "Identifier": {
+            "PURL": "pkg:maven/com.google.android.datatransport/transport-runtime@5.0.0",
+            "UID": "a230c6ac0aa3a077"
+          },
+          "Version": "5.0.0",
+          "Locations": [
+            {
+              "StartLine": 153,
+              "EndLine": 153
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "com.google.android.gms:play-services-base:18.9.0",
+          "Name": "com.google.android.gms:play-services-base",
+          "Identifier": {
+            "PURL": "pkg:maven/com.google.android.gms/play-services-base@18.9.0",
+            "UID": "1db4969249a0b3ea"
+          },
+          "Version": "18.9.0",
+          "Locations": [
+            {
+              "StartLine": 154,
+              "EndLine": 154
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "com.google.android.gms:play-services-basement:18.9.0",
+          "Name": "com.google.android.gms:play-services-basement",
+          "Identifier": {
+            "PURL": "pkg:maven/com.google.android.gms/play-services-basement@18.9.0",
+            "UID": "b94b0e2ad4c6189e"
+          },
+          "Version": "18.9.0",
+          "Locations": [
+            {
+              "StartLine": 155,
+              "EndLine": 155
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "com.google.android.gms:play-services-cloud-messaging:17.4.0",
+          "Name": "com.google.android.gms:play-services-cloud-messaging",
+          "Identifier": {
+            "PURL": "pkg:maven/com.google.android.gms/play-services-cloud-messaging@17.4.0",
+            "UID": "6c9615a9cc936665"
+          },
+          "Version": "17.4.0",
+          "Locations": [
+            {
+              "StartLine": 156,
+              "EndLine": 156
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "com.google.android.gms:play-services-stats:17.0.2",
+          "Name": "com.google.android.gms:play-services-stats",
+          "Identifier": {
+            "PURL": "pkg:maven/com.google.android.gms/play-services-stats@17.0.2",
+            "UID": "4ea7b5b2aaf92504"
+          },
+          "Version": "17.0.2",
+          "Locations": [
+            {
+              "StartLine": 157,
+              "EndLine": 157
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "com.google.android.gms:play-services-tasks:18.4.0",
+          "Name": "com.google.android.gms:play-services-tasks",
+          "Identifier": {
+            "PURL": "pkg:maven/com.google.android.gms/play-services-tasks@18.4.0",
+            "UID": "fe1d79ea62ec6f6"
+          },
+          "Version": "18.4.0",
+          "Locations": [
+            {
+              "StartLine": 158,
+              "EndLine": 158
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "com.google.errorprone:error_prone_annotations:2.26.0",
+          "Name": "com.google.errorprone:error_prone_annotations",
+          "Identifier": {
+            "PURL": "pkg:maven/com.google.errorprone/error_prone_annotations@2.26.0",
+            "UID": "f739e6cc778d0d2c"
+          },
+          "Version": "2.26.0",
+          "Locations": [
+            {
+              "StartLine": 159,
+              "EndLine": 159
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "com.google.firebase:firebase-annotations:18.0.0",
+          "Name": "com.google.firebase:firebase-annotations",
+          "Identifier": {
+            "PURL": "pkg:maven/com.google.firebase/firebase-annotations@18.0.0",
+            "UID": "6cea5f6c420dc2cf"
+          },
+          "Version": "18.0.0",
+          "Locations": [
+            {
+              "StartLine": 160,
+              "EndLine": 160
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "com.google.firebase:firebase-bom:35.2.0",
+          "Name": "com.google.firebase:firebase-bom",
+          "Identifier": {
+            "PURL": "pkg:maven/com.google.firebase/firebase-bom@35.2.0",
+            "UID": "d0149d2d2be66762"
+          },
+          "Version": "35.2.0",
+          "Locations": [
+            {
+              "StartLine": 161,
+              "EndLine": 161
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "com.google.firebase:firebase-common:23.0.0",
+          "Name": "com.google.firebase:firebase-common",
+          "Identifier": {
+            "PURL": "pkg:maven/com.google.firebase/firebase-common@23.0.0",
+            "UID": "a80575a3c7a8151b"
+          },
+          "Version": "23.0.0",
+          "Locations": [
+            {
+              "StartLine": 162,
+              "EndLine": 162
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "com.google.firebase:firebase-components:20.0.0",
+          "Name": "com.google.firebase:firebase-components",
+          "Identifier": {
+            "PURL": "pkg:maven/com.google.firebase/firebase-components@20.0.0",
+            "UID": "531a1be4c4381a99"
+          },
+          "Version": "20.0.0",
+          "Locations": [
+            {
+              "StartLine": 163,
+              "EndLine": 163
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "com.google.firebase:firebase-datatransport:21.0.0",
+          "Name": "com.google.firebase:firebase-datatransport",
+          "Identifier": {
+            "PURL": "pkg:maven/com.google.firebase/firebase-datatransport@21.0.0",
+            "UID": "e9c77e548b477825"
+          },
+          "Version": "21.0.0",
+          "Locations": [
+            {
+              "StartLine": 164,
+              "EndLine": 164
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "com.google.firebase:firebase-encoders:18.0.0",
+          "Name": "com.google.firebase:firebase-encoders",
+          "Identifier": {
+            "PURL": "pkg:maven/com.google.firebase/firebase-encoders@18.0.0",
+            "UID": "42edee2b32b8dfb7"
+          },
+          "Version": "18.0.0",
+          "Locations": [
+            {
+              "StartLine": 167,
+              "EndLine": 167
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "com.google.firebase:firebase-encoders-json:19.0.0",
+          "Name": "com.google.firebase:firebase-encoders-json",
+          "Identifier": {
+            "PURL": "pkg:maven/com.google.firebase/firebase-encoders-json@19.0.0",
+            "UID": "373124ed958da7da"
+          },
+          "Version": "19.0.0",
+          "Locations": [
+            {
+              "StartLine": 165,
+              "EndLine": 165
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "com.google.firebase:firebase-encoders-proto:17.0.0",
+          "Name": "com.google.firebase:firebase-encoders-proto",
+          "Identifier": {
+            "PURL": "pkg:maven/com.google.firebase/firebase-encoders-proto@17.0.0",
+            "UID": "4b05b347dcc7250"
+          },
+          "Version": "17.0.0",
+          "Locations": [
+            {
+              "StartLine": 166,
+              "EndLine": 166
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "com.google.firebase:firebase-iid-interop:17.1.0",
+          "Name": "com.google.firebase:firebase-iid-interop",
+          "Identifier": {
+            "PURL": "pkg:maven/com.google.firebase/firebase-iid-interop@17.1.0",
+            "UID": "3bd8a0d57b9eac19"
+          },
+          "Version": "17.1.0",
+          "Locations": [
+            {
+              "StartLine": 168,
+              "EndLine": 168
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "com.google.firebase:firebase-installations:20.0.0",
+          "Name": "com.google.firebase:firebase-installations",
+          "Identifier": {
+            "PURL": "pkg:maven/com.google.firebase/firebase-installations@20.0.0",
+            "UID": "c0afd9f0a87c0330"
+          },
+          "Version": "20.0.0",
+          "Locations": [
+            {
+              "StartLine": 170,
+              "EndLine": 170
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "com.google.firebase:firebase-installations-interop:18.0.0",
+          "Name": "com.google.firebase:firebase-installations-interop",
+          "Identifier": {
+            "PURL": "pkg:maven/com.google.firebase/firebase-installations-interop@18.0.0",
+            "UID": "ed48a8609da89397"
+          },
+          "Version": "18.0.0",
+          "Locations": [
+            {
+              "StartLine": 169,
+              "EndLine": 169
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "com.google.firebase:firebase-measurement-connector:19.0.0",
+          "Name": "com.google.firebase:firebase-measurement-connector",
+          "Identifier": {
+            "PURL": "pkg:maven/com.google.firebase/firebase-measurement-connector@19.0.0",
+            "UID": "e20c5abd536bd01e"
+          },
+          "Version": "19.0.0",
+          "Locations": [
+            {
+              "StartLine": 171,
+              "EndLine": 171
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "com.google.firebase:firebase-messaging:26.0.2",
+          "Name": "com.google.firebase:firebase-messaging",
+          "Identifier": {
+            "PURL": "pkg:maven/com.google.firebase/firebase-messaging@26.0.2",
+            "UID": "dbff05727b1851c8"
+          },
+          "Version": "26.0.2",
+          "Locations": [
+            {
+              "StartLine": 172,
+              "EndLine": 172
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "com.google.guava:listenablefuture:1.0",
+          "Name": "com.google.guava:listenablefuture",
+          "Identifier": {
+            "PURL": "pkg:maven/com.google.guava/listenablefuture@1.0",
+            "UID": "690cc535c06f3504"
+          },
+          "Version": "1.0",
+          "Locations": [
+            {
+              "StartLine": 173,
+              "EndLine": 173
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "com.squareup.okhttp3:logging-interceptor:5.5.1",
+          "Name": "com.squareup.okhttp3:logging-interceptor",
+          "Identifier": {
+            "PURL": "pkg:maven/com.squareup.okhttp3/logging-interceptor@5.5.1",
+            "UID": "551c0b9852a8f454"
+          },
+          "Version": "5.5.1",
+          "Locations": [
+            {
+              "StartLine": 174,
+              "EndLine": 174
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "com.squareup.okhttp3:okhttp:5.5.1",
+          "Name": "com.squareup.okhttp3:okhttp",
+          "Identifier": {
+            "PURL": "pkg:maven/com.squareup.okhttp3/okhttp@5.5.1",
+            "UID": "7ab1412228029f7f"
+          },
+          "Version": "5.5.1",
+          "Locations": [
+            {
+              "StartLine": 176,
+              "EndLine": 176
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "com.squareup.okhttp3:okhttp-android:5.5.1",
+          "Name": "com.squareup.okhttp3:okhttp-android",
+          "Identifier": {
+            "PURL": "pkg:maven/com.squareup.okhttp3/okhttp-android@5.5.1",
+            "UID": "8e08e68114a5c1f6"
+          },
+          "Version": "5.5.1",
+          "Locations": [
+            {
+              "StartLine": 175,
+              "EndLine": 175
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "com.squareup.okio:okio:3.18.1",
+          "Name": "com.squareup.okio:okio",
+          "Identifier": {
+            "PURL": "pkg:maven/com.squareup.okio/okio@3.18.1",
+            "UID": "11385d1ab036785"
+          },
+          "Version": "3.18.1",
+          "Locations": [
+            {
+              "StartLine": 178,
+              "EndLine": 178
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "com.squareup.okio:okio-jvm:3.18.1",
+          "Name": "com.squareup.okio:okio-jvm",
+          "Identifier": {
+            "PURL": "pkg:maven/com.squareup.okio/okio-jvm@3.18.1",
+            "UID": "b5e38ad7dadddf72"
+          },
+          "Version": "3.18.1",
+          "Locations": [
+            {
+              "StartLine": 177,
+              "EndLine": 177
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "com.squareup.retrofit2:converter-kotlinx-serialization:3.0.0",
+          "Name": "com.squareup.retrofit2:converter-kotlinx-serialization",
+          "Identifier": {
+            "PURL": "pkg:maven/com.squareup.retrofit2/converter-kotlinx-serialization@3.0.0",
+            "UID": "d45cff5369e04f37"
+          },
+          "Version": "3.0.0",
+          "Locations": [
+            {
+              "StartLine": 179,
+              "EndLine": 179
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "com.squareup.retrofit2:retrofit:3.0.0",
+          "Name": "com.squareup.retrofit2:retrofit",
+          "Identifier": {
+            "PURL": "pkg:maven/com.squareup.retrofit2/retrofit@3.0.0",
+            "UID": "a69330bb131e0ae7"
+          },
+          "Version": "3.0.0",
+          "Locations": [
+            {
+              "StartLine": 180,
+              "EndLine": 180
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "io.coil-kt.coil3:coil:3.4.0",
+          "Name": "io.coil-kt.coil3:coil",
+          "Identifier": {
+            "PURL": "pkg:maven/io.coil-kt.coil3/coil@3.4.0",
+            "UID": "e4621390279c5bee"
+          },
+          "Version": "3.4.0",
+          "Locations": [
+            {
+              "StartLine": 192,
+              "EndLine": 192
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "io.coil-kt.coil3:coil-android:3.4.0",
+          "Name": "io.coil-kt.coil3:coil-android",
+          "Identifier": {
+            "PURL": "pkg:maven/io.coil-kt.coil3/coil-android@3.4.0",
+            "UID": "13a65f311e6973f6"
+          },
+          "Version": "3.4.0",
+          "Locations": [
+            {
+              "StartLine": 181,
+              "EndLine": 181
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "io.coil-kt.coil3:coil-compose:3.4.0",
+          "Name": "io.coil-kt.coil3:coil-compose",
+          "Identifier": {
+            "PURL": "pkg:maven/io.coil-kt.coil3/coil-compose@3.4.0",
+            "UID": "116d6652452e64bb"
+          },
+          "Version": "3.4.0",
+          "Locations": [
+            {
+              "StartLine": 185,
+              "EndLine": 185
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "io.coil-kt.coil3:coil-compose-android:3.4.0",
+          "Name": "io.coil-kt.coil3:coil-compose-android",
+          "Identifier": {
+            "PURL": "pkg:maven/io.coil-kt.coil3/coil-compose-android@3.4.0",
+            "UID": "bcfd2d12f4ce3791"
+          },
+          "Version": "3.4.0",
+          "Locations": [
+            {
+              "StartLine": 182,
+              "EndLine": 182
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "io.coil-kt.coil3:coil-compose-core:3.4.0",
+          "Name": "io.coil-kt.coil3:coil-compose-core",
+          "Identifier": {
+            "PURL": "pkg:maven/io.coil-kt.coil3/coil-compose-core@3.4.0",
+            "UID": "8e874c6e78827079"
+          },
+          "Version": "3.4.0",
+          "Locations": [
+            {
+              "StartLine": 184,
+              "EndLine": 184
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "io.coil-kt.coil3:coil-compose-core-android:3.4.0",
+          "Name": "io.coil-kt.coil3:coil-compose-core-android",
+          "Identifier": {
+            "PURL": "pkg:maven/io.coil-kt.coil3/coil-compose-core-android@3.4.0",
+            "UID": "f935fa1d0236ac10"
+          },
+          "Version": "3.4.0",
+          "Locations": [
+            {
+              "StartLine": 183,
+              "EndLine": 183
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "io.coil-kt.coil3:coil-core:3.4.0",
+          "Name": "io.coil-kt.coil3:coil-core",
+          "Identifier": {
+            "PURL": "pkg:maven/io.coil-kt.coil3/coil-core@3.4.0",
+            "UID": "6f2fd8f9a3ba3495"
+          },
+          "Version": "3.4.0",
+          "Locations": [
+            {
+              "StartLine": 187,
+              "EndLine": 187
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "io.coil-kt.coil3:coil-core-android:3.4.0",
+          "Name": "io.coil-kt.coil3:coil-core-android",
+          "Identifier": {
+            "PURL": "pkg:maven/io.coil-kt.coil3/coil-core-android@3.4.0",
+            "UID": "230460b5497dffdb"
+          },
+          "Version": "3.4.0",
+          "Locations": [
+            {
+              "StartLine": 186,
+              "EndLine": 186
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "io.coil-kt.coil3:coil-network-core:3.4.0",
+          "Name": "io.coil-kt.coil3:coil-network-core",
+          "Identifier": {
+            "PURL": "pkg:maven/io.coil-kt.coil3/coil-network-core@3.4.0",
+            "UID": "ccd77e2efb19d6cd"
+          },
+          "Version": "3.4.0",
+          "Locations": [
+            {
+              "StartLine": 189,
+              "EndLine": 189
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "io.coil-kt.coil3:coil-network-core-android:3.4.0",
+          "Name": "io.coil-kt.coil3:coil-network-core-android",
+          "Identifier": {
+            "PURL": "pkg:maven/io.coil-kt.coil3/coil-network-core-android@3.4.0",
+            "UID": "33a99ba3c07c256c"
+          },
+          "Version": "3.4.0",
+          "Locations": [
+            {
+              "StartLine": 188,
+              "EndLine": 188
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "io.coil-kt.coil3:coil-network-okhttp:3.4.0",
+          "Name": "io.coil-kt.coil3:coil-network-okhttp",
+          "Identifier": {
+            "PURL": "pkg:maven/io.coil-kt.coil3/coil-network-okhttp@3.4.0",
+            "UID": "4538fea24e045468"
+          },
+          "Version": "3.4.0",
+          "Locations": [
+            {
+              "StartLine": 191,
+              "EndLine": 191
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "io.coil-kt.coil3:coil-network-okhttp-android:3.4.0",
+          "Name": "io.coil-kt.coil3:coil-network-okhttp-android",
+          "Identifier": {
+            "PURL": "pkg:maven/io.coil-kt.coil3/coil-network-okhttp-android@3.4.0",
+            "UID": "103995f40f765c57"
+          },
+          "Version": "3.4.0",
+          "Locations": [
+            {
+              "StartLine": 190,
+              "EndLine": 190
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "javax.inject:javax.inject:1",
+          "Name": "javax.inject:javax.inject",
+          "Identifier": {
+            "PURL": "pkg:maven/javax.inject/javax.inject@1",
+            "UID": "24e7531880bc3a09"
+          },
+          "Version": "1",
+          "Locations": [
+            {
+              "StartLine": 193,
+              "EndLine": 193
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "org.jetbrains.androidx.lifecycle:lifecycle-common:2.9.6",
+          "Name": "org.jetbrains.androidx.lifecycle:lifecycle-common",
+          "Identifier": {
+            "PURL": "pkg:maven/org.jetbrains.androidx.lifecycle/lifecycle-common@2.9.6",
+            "UID": "f8f2774bd6e00172"
+          },
+          "Version": "2.9.6",
+          "Locations": [
+            {
+              "StartLine": 194,
+              "EndLine": 194
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "org.jetbrains.androidx.lifecycle:lifecycle-runtime:2.9.6",
+          "Name": "org.jetbrains.androidx.lifecycle:lifecycle-runtime",
+          "Identifier": {
+            "PURL": "pkg:maven/org.jetbrains.androidx.lifecycle/lifecycle-runtime@2.9.6",
+            "UID": "30144d8b11b1ad10"
+          },
+          "Version": "2.9.6",
+          "Locations": [
+            {
+              "StartLine": 196,
+              "EndLine": 196
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "org.jetbrains.androidx.lifecycle:lifecycle-runtime-compose:2.9.6",
+          "Name": "org.jetbrains.androidx.lifecycle:lifecycle-runtime-compose",
+          "Identifier": {
+            "PURL": "pkg:maven/org.jetbrains.androidx.lifecycle/lifecycle-runtime-compose@2.9.6",
+            "UID": "108635e70735e059"
+          },
+          "Version": "2.9.6",
+          "Locations": [
+            {
+              "StartLine": 195,
+              "EndLine": 195
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "org.jetbrains.androidx.lifecycle:lifecycle-viewmodel:2.9.6",
+          "Name": "org.jetbrains.androidx.lifecycle:lifecycle-viewmodel",
+          "Identifier": {
+            "PURL": "pkg:maven/org.jetbrains.androidx.lifecycle/lifecycle-viewmodel@2.9.6",
+            "UID": "2d1b9d48ba41a075"
+          },
+          "Version": "2.9.6",
+          "Locations": [
+            {
+              "StartLine": 198,
+              "EndLine": 198
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-savedstate:2.9.6",
+          "Name": "org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-savedstate",
+          "Identifier": {
+            "PURL": "pkg:maven/org.jetbrains.androidx.lifecycle/lifecycle-viewmodel-savedstate@2.9.6",
+            "UID": "e3c6c8054e5de077"
+          },
+          "Version": "2.9.6",
+          "Locations": [
+            {
+              "StartLine": 197,
+              "EndLine": 197
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "org.jetbrains.androidx.savedstate:savedstate:1.3.6",
+          "Name": "org.jetbrains.androidx.savedstate:savedstate",
+          "Identifier": {
+            "PURL": "pkg:maven/org.jetbrains.androidx.savedstate/savedstate@1.3.6",
+            "UID": "7b99177a48738704"
+          },
+          "Version": "1.3.6",
+          "Locations": [
+            {
+              "StartLine": 200,
+              "EndLine": 200
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "org.jetbrains.androidx.savedstate:savedstate-compose:1.3.6",
+          "Name": "org.jetbrains.androidx.savedstate:savedstate-compose",
+          "Identifier": {
+            "PURL": "pkg:maven/org.jetbrains.androidx.savedstate/savedstate-compose@1.3.6",
+            "UID": "b698e1ef7116b745"
+          },
+          "Version": "1.3.6",
+          "Locations": [
+            {
+              "StartLine": 199,
+              "EndLine": 199
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "org.jetbrains.compose.animation:animation:1.9.3",
+          "Name": "org.jetbrains.compose.animation:animation",
+          "Identifier": {
+            "PURL": "pkg:maven/org.jetbrains.compose.animation/animation@1.9.3",
+            "UID": "21e05ca32255e4c0"
+          },
+          "Version": "1.9.3",
+          "Locations": [
+            {
+              "StartLine": 202,
+              "EndLine": 202
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "org.jetbrains.compose.animation:animation-core:1.9.3",
+          "Name": "org.jetbrains.compose.animation:animation-core",
+          "Identifier": {
+            "PURL": "pkg:maven/org.jetbrains.compose.animation/animation-core@1.9.3",
+            "UID": "9f057dedb3563a8e"
+          },
+          "Version": "1.9.3",
+          "Locations": [
+            {
+              "StartLine": 201,
+              "EndLine": 201
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "org.jetbrains.compose.annotation-internal:annotation:1.9.3",
+          "Name": "org.jetbrains.compose.annotation-internal:annotation",
+          "Identifier": {
+            "PURL": "pkg:maven/org.jetbrains.compose.annotation-internal/annotation@1.9.3",
+            "UID": "18189d2e1e36c6b9"
+          },
+          "Version": "1.9.3",
+          "Locations": [
+            {
+              "StartLine": 203,
+              "EndLine": 203
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "org.jetbrains.compose.collection-internal:collection:1.9.3",
+          "Name": "org.jetbrains.compose.collection-internal:collection",
+          "Identifier": {
+            "PURL": "pkg:maven/org.jetbrains.compose.collection-internal/collection@1.9.3",
+            "UID": "24b158dd304a0884"
+          },
+          "Version": "1.9.3",
+          "Locations": [
+            {
+              "StartLine": 204,
+              "EndLine": 204
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "org.jetbrains.compose.foundation:foundation:1.9.3",
+          "Name": "org.jetbrains.compose.foundation:foundation",
+          "Identifier": {
+            "PURL": "pkg:maven/org.jetbrains.compose.foundation/foundation@1.9.3",
+            "UID": "af26cf02f10c4c1a"
+          },
+          "Version": "1.9.3",
+          "Locations": [
+            {
+              "StartLine": 206,
+              "EndLine": 206
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "org.jetbrains.compose.foundation:foundation-layout:1.9.3",
+          "Name": "org.jetbrains.compose.foundation:foundation-layout",
+          "Identifier": {
+            "PURL": "pkg:maven/org.jetbrains.compose.foundation/foundation-layout@1.9.3",
+            "UID": "e1f3e63b40f904c6"
+          },
+          "Version": "1.9.3",
+          "Locations": [
+            {
+              "StartLine": 205,
+              "EndLine": 205
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "org.jetbrains.compose.runtime:runtime:1.9.3",
+          "Name": "org.jetbrains.compose.runtime:runtime",
+          "Identifier": {
+            "PURL": "pkg:maven/org.jetbrains.compose.runtime/runtime@1.9.3",
+            "UID": "3aab850c8ccf2987"
+          },
+          "Version": "1.9.3",
+          "Locations": [
+            {
+              "StartLine": 208,
+              "EndLine": 208
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "org.jetbrains.compose.runtime:runtime-saveable:1.9.3",
+          "Name": "org.jetbrains.compose.runtime:runtime-saveable",
+          "Identifier": {
+            "PURL": "pkg:maven/org.jetbrains.compose.runtime/runtime-saveable@1.9.3",
+            "UID": "af143984fe4d8a48"
+          },
+          "Version": "1.9.3",
+          "Locations": [
+            {
+              "StartLine": 207,
+              "EndLine": 207
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "org.jetbrains.compose.ui:ui:1.9.3",
+          "Name": "org.jetbrains.compose.ui:ui",
+          "Identifier": {
+            "PURL": "pkg:maven/org.jetbrains.compose.ui/ui@1.9.3",
+            "UID": "fd9dc86825dd0c6d"
+          },
+          "Version": "1.9.3",
+          "Locations": [
+            {
+              "StartLine": 214,
+              "EndLine": 214
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "org.jetbrains.compose.ui:ui-geometry:1.9.3",
+          "Name": "org.jetbrains.compose.ui:ui-geometry",
+          "Identifier": {
+            "PURL": "pkg:maven/org.jetbrains.compose.ui/ui-geometry@1.9.3",
+            "UID": "6316673417640665"
+          },
+          "Version": "1.9.3",
+          "Locations": [
+            {
+              "StartLine": 209,
+              "EndLine": 209
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "org.jetbrains.compose.ui:ui-graphics:1.9.3",
+          "Name": "org.jetbrains.compose.ui:ui-graphics",
+          "Identifier": {
+            "PURL": "pkg:maven/org.jetbrains.compose.ui/ui-graphics@1.9.3",
+            "UID": "814ff444f86b6339"
+          },
+          "Version": "1.9.3",
+          "Locations": [
+            {
+              "StartLine": 210,
+              "EndLine": 210
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "org.jetbrains.compose.ui:ui-text:1.9.3",
+          "Name": "org.jetbrains.compose.ui:ui-text",
+          "Identifier": {
+            "PURL": "pkg:maven/org.jetbrains.compose.ui/ui-text@1.9.3",
+            "UID": "509e6b12a1e9dd88"
+          },
+          "Version": "1.9.3",
+          "Locations": [
+            {
+              "StartLine": 211,
+              "EndLine": 211
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "org.jetbrains.compose.ui:ui-unit:1.9.3",
+          "Name": "org.jetbrains.compose.ui:ui-unit",
+          "Identifier": {
+            "PURL": "pkg:maven/org.jetbrains.compose.ui/ui-unit@1.9.3",
+            "UID": "3944bf0f20588f40"
+          },
+          "Version": "1.9.3",
+          "Locations": [
+            {
+              "StartLine": 212,
+              "EndLine": 212
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "org.jetbrains.compose.ui:ui-util:1.9.3",
+          "Name": "org.jetbrains.compose.ui:ui-util",
+          "Identifier": {
+            "PURL": "pkg:maven/org.jetbrains.compose.ui/ui-util@1.9.3",
+            "UID": "2f2638f46b73e778"
+          },
+          "Version": "1.9.3",
+          "Locations": [
+            {
+              "StartLine": 213,
+              "EndLine": 213
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "org.jetbrains.kotlin:kotlin-stdlib:2.3.10",
+          "Name": "org.jetbrains.kotlin:kotlin-stdlib",
+          "Identifier": {
+            "PURL": "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.3.10",
+            "UID": "4654753373d4bd6d"
+          },
+          "Version": "2.3.10",
+          "Locations": [
+            {
+              "StartLine": 218,
+              "EndLine": 218
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "org.jetbrains.kotlin:kotlin-stdlib-common:2.3.10",
+          "Name": "org.jetbrains.kotlin:kotlin-stdlib-common",
+          "Identifier": {
+            "PURL": "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib-common@2.3.10",
+            "UID": "6303209614de1511"
+          },
+          "Version": "2.3.10",
+          "Locations": [
+            {
+              "StartLine": 215,
+              "EndLine": 215
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "org.jetbrains.kotlin:kotlin-stdlib-jdk7:2.1.21",
+          "Name": "org.jetbrains.kotlin:kotlin-stdlib-jdk7",
+          "Identifier": {
+            "PURL": "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib-jdk7@2.1.21",
+            "UID": "c05b1085d8d8bf92"
+          },
+          "Version": "2.1.21",
+          "Locations": [
+            {
+              "StartLine": 216,
+              "EndLine": 216
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.1.21",
+          "Name": "org.jetbrains.kotlin:kotlin-stdlib-jdk8",
+          "Identifier": {
+            "PURL": "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib-jdk8@2.1.21",
+            "UID": "7b2ad2ed6dc8ead4"
+          },
+          "Version": "2.1.21",
+          "Locations": [
+            {
+              "StartLine": 217,
+              "EndLine": 217
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "org.jetbrains.kotlinx:atomicfu:0.28.0",
+          "Name": "org.jetbrains.kotlinx:atomicfu",
+          "Identifier": {
+            "PURL": "pkg:maven/org.jetbrains.kotlinx/atomicfu@0.28.0",
+            "UID": "1bbd94a40c4ec7ff"
+          },
+          "Version": "0.28.0",
+          "Locations": [
+            {
+              "StartLine": 220,
+              "EndLine": 220
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "org.jetbrains.kotlinx:atomicfu-jvm:0.28.0",
+          "Name": "org.jetbrains.kotlinx:atomicfu-jvm",
+          "Identifier": {
+            "PURL": "pkg:maven/org.jetbrains.kotlinx/atomicfu-jvm@0.28.0",
+            "UID": "4d6d334ffd149457"
+          },
+          "Version": "0.28.0",
+          "Locations": [
+            {
+              "StartLine": 219,
+              "EndLine": 219
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0",
+          "Name": "org.jetbrains.kotlinx:kotlinx-coroutines-android",
+          "Identifier": {
+            "PURL": "pkg:maven/org.jetbrains.kotlinx/kotlinx-coroutines-android@1.11.0",
+            "UID": "32c0c77e48882a37"
+          },
+          "Version": "1.11.0",
+          "Locations": [
+            {
+              "StartLine": 221,
+              "EndLine": 221
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "org.jetbrains.kotlinx:kotlinx-coroutines-bom:1.11.0",
+          "Name": "org.jetbrains.kotlinx:kotlinx-coroutines-bom",
+          "Identifier": {
+            "PURL": "pkg:maven/org.jetbrains.kotlinx/kotlinx-coroutines-bom@1.11.0",
+            "UID": "56cb0baf78b38556"
+          },
+          "Version": "1.11.0",
+          "Locations": [
+            {
+              "StartLine": 222,
+              "EndLine": 222
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0",
+          "Name": "org.jetbrains.kotlinx:kotlinx-coroutines-core",
+          "Identifier": {
+            "PURL": "pkg:maven/org.jetbrains.kotlinx/kotlinx-coroutines-core@1.11.0",
+            "UID": "5a1350999c35fece"
+          },
+          "Version": "1.11.0",
+          "Locations": [
+            {
+              "StartLine": 224,
+              "EndLine": 224
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.11.0",
+          "Name": "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm",
+          "Identifier": {
+            "PURL": "pkg:maven/org.jetbrains.kotlinx/kotlinx-coroutines-core-jvm@1.11.0",
+            "UID": "d4b8a491024c50c0"
+          },
+          "Version": "1.11.0",
+          "Locations": [
+            {
+              "StartLine": 223,
+              "EndLine": 223
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.11.0",
+          "Name": "org.jetbrains.kotlinx:kotlinx-coroutines-play-services",
+          "Identifier": {
+            "PURL": "pkg:maven/org.jetbrains.kotlinx/kotlinx-coroutines-play-services@1.11.0",
+            "UID": "fde4fbd4d47fc185"
+          },
+          "Version": "1.11.0",
+          "Locations": [
+            {
+              "StartLine": 225,
+              "EndLine": 225
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "org.jetbrains.kotlinx:kotlinx-serialization-bom:1.9.0",
+          "Name": "org.jetbrains.kotlinx:kotlinx-serialization-bom",
+          "Identifier": {
+            "PURL": "pkg:maven/org.jetbrains.kotlinx/kotlinx-serialization-bom@1.9.0",
+            "UID": "c7dcbdf83911815"
+          },
+          "Version": "1.9.0",
+          "Locations": [
+            {
+              "StartLine": 226,
+              "EndLine": 226
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "org.jetbrains.kotlinx:kotlinx-serialization-core:1.9.0",
+          "Name": "org.jetbrains.kotlinx:kotlinx-serialization-core",
+          "Identifier": {
+            "PURL": "pkg:maven/org.jetbrains.kotlinx/kotlinx-serialization-core@1.9.0",
+            "UID": "cc04e6b5c5543bd2"
+          },
+          "Version": "1.9.0",
+          "Locations": [
+            {
+              "StartLine": 228,
+              "EndLine": 228
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm:1.9.0",
+          "Name": "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm",
+          "Identifier": {
+            "PURL": "pkg:maven/org.jetbrains.kotlinx/kotlinx-serialization-core-jvm@1.9.0",
+            "UID": "6355fd5f03432af4"
+          },
+          "Version": "1.9.0",
+          "Locations": [
+            {
+              "StartLine": 227,
+              "EndLine": 227
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0",
+          "Name": "org.jetbrains.kotlinx:kotlinx-serialization-json",
+          "Identifier": {
+            "PURL": "pkg:maven/org.jetbrains.kotlinx/kotlinx-serialization-json@1.9.0",
+            "UID": "b9ed331b7fc77395"
+          },
+          "Version": "1.9.0",
+          "Locations": [
+            {
+              "StartLine": 230,
+              "EndLine": 230
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "org.jetbrains.kotlinx:kotlinx-serialization-json-jvm:1.9.0",
+          "Name": "org.jetbrains.kotlinx:kotlinx-serialization-json-jvm",
+          "Identifier": {
+            "PURL": "pkg:maven/org.jetbrains.kotlinx/kotlinx-serialization-json-jvm@1.9.0",
+            "UID": "9914a3c2f827b404"
+          },
+          "Version": "1.9.0",
+          "Locations": [
+            {
+              "StartLine": 229,
+              "EndLine": 229
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "org.jetbrains:annotations:23.0.0",
+          "Name": "org.jetbrains:annotations",
+          "Identifier": {
+            "PURL": "pkg:maven/org.jetbrains/annotations@23.0.0",
+            "UID": "99cff1b213ac7b86"
+          },
+          "Version": "23.0.0",
+          "Locations": [
+            {
+              "StartLine": 231,
+              "EndLine": 231
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        },
+        {
+          "ID": "org.jspecify:jspecify:1.0.0",
+          "Name": "org.jspecify:jspecify",
+          "Identifier": {
+            "PURL": "pkg:maven/org.jspecify/jspecify@1.0.0",
+            "UID": "90ed442a89a2139c"
+          },
+          "Version": "1.0.0",
+          "Locations": [
+            {
+              "StartLine": 232,
+              "EndLine": 232
+            }
+          ],
+          "AnalyzedBy": "gradle-lockfile"
+        }
+      ]
+    }
+  ]
+}

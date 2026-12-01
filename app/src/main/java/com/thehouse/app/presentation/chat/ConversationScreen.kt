@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -33,6 +35,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.thehouse.app.presentation.components.ErrorStateView
+import com.thehouse.app.presentation.requests.QuickQuestionLabels
 import com.thehouse.app.presentation.components.LoadingView
 import com.thehouse.app.presentation.components.TheHouseScreen
 import com.thehouse.app.presentation.components.TheHouseTextField
@@ -98,7 +101,8 @@ fun ConversationScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(horizontal = Spacing.lg, vertical = Spacing.md),
+                .padding(horizontal = Spacing.lg, vertical = Spacing.md)
+                .imePadding(),
             verticalArrangement = Arrangement.spacedBy(Spacing.sm),
         ) {
             when {
@@ -117,6 +121,31 @@ fun ConversationScreen(
                         .weight(1f),
                 )
                 else -> {
+                    if (state.requestQuickQuestions.isNotEmpty() || !state.requestMessage.isNullOrBlank()) {
+                        Surface(
+                            shape = MaterialTheme.shapes.medium,
+                            color = MaterialTheme.colorScheme.surfaceContainerLow,
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(Spacing.md),
+                                verticalArrangement = Arrangement.spacedBy(Spacing.xs),
+                            ) {
+                                state.requestQuickQuestions.forEach { question ->
+                                    Text(
+                                        text = "· ${QuickQuestionLabels.label(question)}",
+                                        style = MaterialTheme.typography.bodySmall,
+                                    )
+                                }
+                                state.requestMessage?.takeIf { it.isNotBlank() }?.let { msg ->
+                                    Text(
+                                        text = msg,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                    )
+                                }
+                            }
+                        }
+                    }
                     LazyColumn(
                         state = listState,
                         modifier = Modifier

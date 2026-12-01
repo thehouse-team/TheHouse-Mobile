@@ -7,6 +7,7 @@ import com.thehouse.app.domain.model.RoomRequest
 import com.thehouse.app.domain.usecase.CreateRequestUseCase
 import com.thehouse.app.domain.usecase.GetUserRequestsUseCase
 import com.thehouse.app.presentation.common.BaseViewModel
+import com.thehouse.app.presentation.common.MutationSyncBus
 import com.thehouse.app.presentation.common.UiEffect
 import com.thehouse.app.presentation.common.UiEvent
 
@@ -96,6 +97,8 @@ class CreateRequestViewModel(
             result.fold(
                 onSuccess = { request ->
                     updateState { it.copy(isSending = false) }
+                    MutationSyncBus.emit(MutationSyncBus.Resource.REQUEST, request.id)
+                    MutationSyncBus.emit(MutationSyncBus.Resource.CONVERSATION, request.conversationId)
                     sendEffect(CreateRequestEffect.Created(request))
                 },
                 onFailure = { throwable ->
@@ -127,16 +130,14 @@ class CreateRequestViewModel(
     private fun recoverExistingConversation() {
         val useCase = getUserRequests ?: return
         launch {
-            useCase(status = com.thehouse.app.domain.model.RequestStatus.PENDING).fold(
-                onSuccess = { page ->
-                    val conversationId = page.items.firstOrNull { it.room.id == roomId }
-                        ?.conversationId?.takeIf { it.isNotBlank() }
-                    if (conversationId != null) {
-                        updateState { it.copy(existingConversationId = conversationId) }
-                    }
-                },
-                onFailure = { /* Sin cambio de estado: el mensaje de error ya es suficiente. */ },
-            )
+            var found: String? = null
+            for (status in listOf(com.thehouse.app.domain.model.RequestStatus.PENDING, com.thehouse.app.domain.model.RequestStatus.ACCEPTED)) {
+                val id = useCase(status = status).getOrNull()?.items?.firstOrNull { it.room.id == roomId }?.conversationId?.takeIf { it.isNotBlank() }
+                if (id != null) { found = id; break }
+            }
+            if (found != null) {
+                updateState { it.copy(existingConversationId = found) }
+            }
         }
     }
 }

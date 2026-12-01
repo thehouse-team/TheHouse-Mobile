@@ -26,6 +26,10 @@ class GetRequestUseCase(private val repository: RequestsRepository) {
     suspend operator fun invoke(id: String): Result<RoomRequest> = repository.getRequest(id)
 }
 
+class GetLandlordRequestUseCase(private val repository: RequestsRepository) {
+    suspend operator fun invoke(id: String): Result<RoomRequest> = repository.getLandlordRequest(id)
+}
+
 class CancelRequestUseCase(private val repository: RequestsRepository) {
     suspend operator fun invoke(id: String): Result<RoomRequest> = repository.cancelRequest(id)
 }

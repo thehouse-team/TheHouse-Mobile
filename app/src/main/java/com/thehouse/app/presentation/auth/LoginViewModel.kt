@@ -56,8 +56,10 @@ class LoginViewModel(
             updateState { it.copy(error = validation.asError()) }
             return
         }
+        // Bloqueo síncrono: evita doble submit mientras el estado isLoading
+        // aún no se ha propagado (carrera de corrutinas).
+        updateState { it.copy(isLoading = true, error = null) }
         launch {
-            updateState { it.copy(isLoading = true, error = null) }
             loginUseCase(current.email, current.password).fold(
                 onSuccess = { _ ->
                     updateState { it.copy(isLoading = false) }
