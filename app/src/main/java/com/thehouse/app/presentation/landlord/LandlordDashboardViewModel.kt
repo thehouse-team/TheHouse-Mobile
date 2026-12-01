@@ -13,6 +13,7 @@ import com.thehouse.app.domain.usecase.GetLandlordStatsRoomsUseCase
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import com.thehouse.app.presentation.common.BaseViewModel
+import com.thehouse.app.presentation.common.MutationSyncBus
 import com.thehouse.app.presentation.common.UiEvent
 
 /** Estados UI del dashboard de arrendador: Loading/Empty/Content/Error/LandlordRequired. */
@@ -48,6 +49,16 @@ class LandlordDashboardViewModel(
 
     init {
         load()
+        launch {
+            MutationSyncBus.events.collect { event ->
+                if (event.resource == MutationSyncBus.Resource.BUILDING ||
+                    event.resource == MutationSyncBus.Resource.ROOM ||
+                    event.resource == MutationSyncBus.Resource.PUBLICATION
+                ) {
+                    load()
+                }
+            }
+        }
     }
 
     override fun onEvent(event: LandlordDashboardEvent) {
