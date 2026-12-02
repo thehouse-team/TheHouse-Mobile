@@ -358,3 +358,14 @@
 - **Acad�mico:** Control P (automatizaci�n f�sica, apartado 3) pasa de PARCIAL a CUMPLE. Baseline 28 PASS/10 PARTIAL/0 FAIL/86.84% -> **28 PASS/10 PARTIAL/0 FAIL/86.84%** ((28+0.5*10)/38*100); control P pasa a CUMPLE pero el conteo total de tabla se mantiene en 28/10 según recálculo real de filas (ver MOBILE_EVALUATION). Denominador 38 y pesos sin cambio. DevSecOps 91.0 sin recalcular.
 - **Docs actualizados:** PHYSICAL_AUTOMATION_RUNBOOK.md, TEST_INVENTORY.md, SCREEN_TEST_MATRIX.md (filas afectadas), MOBILE_EVALUATION.md, EVALUATION_EVIDENCE.md, evidence/runtime/androidtest-execution.json, memoria.md.
 - **Restricciones:** COST-001 . Sin Backend/GenAI/ML/ONNX/Firebase/infra/Play/merge/costos. Sin secretos/PII. No se desinstal�, no pm clear, no datos borrados, no cuentas/MFA/publicaciones reales.
+
+## M-MOB-099 - D24 Push Evidence Closure (2026-12-01)
+
+- **Decisión:** Ejecutar D24-PUSH-EVIDENCE-CLOSURE en ix/d24-final-academic-closure (PR #40) con autorización humana explícita. Solo inspección/preparación/documentación; sin desarrollo FCM nuevo, sin Backend/Firebase/GenAI/infra/costos.
+- **Estado:** APROBADO / EJECUTADO / EVIDENCIADO (evidencia combinada).
+- **Inspección (read-only):** TheHouseFirebaseMessagingService (onNewToken/onMessageReceived), PushTokenCoordinator, PushMessageHandler, AndroidLocalPushNotifier, PushNavigationIntentHandler, PendingNotificationNavigation, DeviceSyncCoordinator, DeviceApi PUT/GET/DELETE /api/v1/users/me/devices/{installationId}, canales 	hehouse_requests/visits/system, POST_NOTIFICATIONS, MainActivity onNewIntent+consume destino tras sesión. NV-20 6 tipos v1.3.0 confirmados en Backend source read-only TheHouse-backend/TheHouse.Domain.Entities/Notification.cs (greement_proposed/cancelled/review_received/review_hidden/favorite_unavailable/report_resolved).
+- **Evidencia humana histórica (usuario, sin inventar):** background=SÍ recibido/visualizado; app cerrada normalmente=SÍ recibido; tap navegación=SÍ realizada. No disponibles: fecha/hora, dispositivo/serial de esa prueba push, SHA APK, cuenta/rol, tipo NV-20 exacto, foreground específico, desregistro/logout Push observado, aislamiento Push observado. No se atribuye automáticamente AndroidTest ZY227SWFW4 a Push.
+- **Conciliación N/P:** N (GenAI, matriz 38) permanece PARCIAL; M-MOB-096 acreditó Control 23 (25 preguntas), distinto de fila N. P permanece CUMPLE (20/20 físico). Conteo real 38 filas recalculado tras O->CUMPLE.
+- **Académico:** Control O / Pregunta 25 PARCIAL -> CUMPLE (evidencia combinada). Baseline 28 PASS/10 PARTIAL/0 FAIL/86.84% -> **29 PASS/9 PARTIAL/0 FAIL/88.16%** ((29+0.5*9)/38*100). Denominador 38 y pesos sin cambio. DevSecOps 91.0 sin recalcular.
+- **Docs actualizados:** MOBILE_EVALUATION.md, EVALUATION_EVIDENCE.md, memoria.md. Sin cambios código. No se repitieron 925 JVM ni 20/20 AndroidTest.
+- **Restricciones:** COST-001 . No merge, no publicación, no Backend/Firebase/GenAI, no secretos/PII.

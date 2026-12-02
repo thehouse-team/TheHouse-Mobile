@@ -106,3 +106,16 @@
 ## Restricciones
 
 COST-001 $0. Sin Backend/GenAI/ML/ONNX/Firebase remoto/infra modificados. Sin secretos. Sin Docker/WSL. Sin merge. Sin publicación Play. R8 deshabilitado (`app/build.gradle.kts`: `optimization { enable = false }`). MCP solo en entorno de desarrollo OpenCode; no incorporado al APK.
+
+## D24-PUSH-EVIDENCE-CLOSURE (Control O / Pregunta 25)
+
+- **Fecha de cierre documental:** 2026-12-01 (sesión actual). **Fecha/hora prueba push humana:** no disponible (reportado por usuario).
+- **Dispositivo prueba push:** no disponible/no atribuido. ZY227SWFW4 fue usado para AndroidTest 20/20, pero **no se atribuye automáticamente** a la prueba push.
+- **SHA APK prueba push:** no disponible.
+- **Cuenta/rol:** no disponible.
+- **Tipo NV-20 exacto:** no disponible.
+- **Evidencia humana histórica (usuario):** background=SÍ recibido/visualizado; app cerrada normalmente=SÍ recibido; tap navegación=SÍ realizada. Destino exacto: no disponible. Foreground específico: no disponible. Desregistro/logout Push observado: no disponible. Aislamiento entre sesiones Push observado: no disponible.
+- **Evidencia técnica (inspección read-only, no reejecución):** `TheHouseFirebaseMessagingService` (onNewToken/onMessageReceived), `PushTokenCoordinator`, `PushMessageHandler`, `AndroidLocalPushNotifier`, `PushNavigationIntentHandler`, `PendingNotificationNavigation`, `DeviceSyncCoordinator`, `DeviceApi` PUT/GET/DELETE `/api/v1/users/me/devices/{installationId}`, canales `thehouse_requests/visits/system`, `POST_NOTIFICATIONS`, MainActivity `onNewIntent`+consume destino tras sesión. NV-20 6 tipos v1.3.0 confirmados en Backend read-only `TheHouse-backend/TheHouse.Domain.Entities/Notification.cs`.
+- **Tests JVM existentes (no reejecutados):** `PushTokenCoordinatorTest`, `D21Nv20CompatibilityTest`, `D21Device*`, `NotificationDestinationTest`, `NotificationPermissionPolicyTest`, `ManifestSecurityTests`.
+- **Limitaciones honestas:** no se inventan SHA/fecha/tipo/dispositivo/logs/tokens/recibos FCM. No se infiere recepción por HTTP 200. Sin push productivo indiscriminado.
+- **Resultado:** Control O / Pregunta 25 = **CUMPLE (evidencia combinada)**.
