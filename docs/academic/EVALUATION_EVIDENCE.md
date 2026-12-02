@@ -26,15 +26,18 @@
 | Gitleaks | **SUCCESS** en CI | CI Android quality gates: Secret scan (gitleaks CLI, free) |
 | Dependency locking/inventory | **PASS** | CI: Verify real Gradle dependency inventory; `app/gradle.lockfile` |
 
-## AndroidTest físico (Motorola ZY227SWFW4)
+## AndroidTest fisico (Motorola ZY227SWFW4)
 
-- **Autorización usuario:** concedida por `question` en esta sesión.
+- **Autorizacion usuario:** concedida por `question` antes de la ejecucion final.
 - **Comando:** `powershell -NoProfile -File .\scripts\mobile-validation\run-instrumented-tests.ps1 -RequirePhysical -Serial ZY227SWFW4`
-- **Resultado corrida completa (antes de fix):** 20 tests, 2 failures, 0 skipped, 0 errors, `xmlFresh=true`, duration 84.3s, model `moto_g_8__power`, physical true, commit `3901ad6`. Fallos: `DeleteAccountInstrumentedTest.deleteSection_showsActionWithoutRealDeletion` y `deleteDialog_requiresPasswordAndEliminar_beforeConfirm` (selectores UI frágiles por múltiples nodos con texto "Eliminar cuenta" / placeholder no encontrado). Evidencia: `evidence/runtime/androidtest-execution.json`.
-- **Corrección aplicada:** `app/src/androidTest/java/com/thehouse/app/presentation/privacy/DeleteAccountInstrumentedTest.kt` — selectores específicos (`hasText+hasClickAction+hasAnyAncestor(isDialog())`), wiring por label "Confirmación"; sin cambio de comportamiento productivo.
-- **Verificación dirigida post-fix:** `.\gradlew.bat :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.thehouse.app.presentation.privacy.DeleteAccountInstrumentedTest` con `ANDROID_SERIAL=ZY227SWFW4` → **BUILD SUCCESSFUL, 2/2 PASS**. No se re-ejecutó suite física completa después del fix.
-- **Estado honesto:** **PHYSICAL_TARGETED_AFFECTED_TESTS_PASS=2/2**; **PHYSICAL_FULL_SUITE_POST_FIX=NOT_RERUN**; evidencia física histórica 15/15 en SHA `28c59928` NO atribuida al SHA actual.
-
+- **Resultado corrida completa FINAL:** 20 tests, 20 passed, 0 failures, 0 errors, 0 skipped, `xmlFresh=true`, duration 105.8s, exit=0.
+- **Dispositivo:** `moto_g_8__power` | **Serial:** `ZY227SWFW4` | **Android:** 11 | **physical:** true | **selectedVia:** `PARAM_SERIAL`.
+- **SHA:** `1a4a4f77ed2b1e95386fb496074ce2f2220b74cd` | **startedUtc:** `2026-12-01T23:58:39.1253129Z` | **collectedAtUtc:** `2026-12-02T00:00:24.9005782Z`.
+- **XML fresco:** `app/build/outputs/androidTest-results/connected/debug/TEST-moto g(8) power - 11.xml`
+- **JSON:** `evidence/runtime/androidtest-execution.json`
+- **Historico previo (3901ad6, misma sesion D24):** 20 tests, 2 failures en `DeleteAccountInstrumentedTest` por selectores UI fragiles; correccion aplicada; verificacion dirigida 2/2 PASS. No se suman corridas; la final 20/20 PASS cierra el apartado 3.
+- **ACCOUNT_DELETION_ANDROIDTEST:** PASS (incluido en suite final 20/20).
+- **QUICK_QUESTIONS_ANDROIDTEST:** PASS (incluido en suite final 20/20; sin regresion).
 ## Artefactos
 
 - **APK_DEBUG_PATH:** `C:\THEHOUSE\Mobile\app\build\outputs\apk\debug\app-debug.apk`

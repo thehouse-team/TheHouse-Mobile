@@ -19,7 +19,7 @@ Comandos de referencia (no re-ejecutados en esta corrida por equivalencia de có
 | **Contrato/Deserialización** | 18 | 18 | 18 | 0 | 0 | Nombre `Contract|Deserialization`. Subconjunto solapado; no sumar aparte del total. |
 | **Seguridad (paquete/nombre Security)** | 70 | 70 | 70 | 0 | 0 | `com.thehouse.app.security.*` o nombre `*Security*`. Subconjunto solapado. |
 | **Seguridad ampliada (+Hardening/H02)** | 80 | 80 | 80 | 0 | 0 | Security + `Hardening|H02`. Subconjunto solapado. |
-| AndroidTest (instrumentadas) | 15 | 15 | 15 | 0 | 0 | Histórico fresco `TEST-Medium_Phone(AVD) - 17.xml` (2026-12-01T20:10:35Z) + `D23AcademicBlockQInstrumentedTest` 4 nuevas en código; compilación/ensamblado AndroidTest verificados en CI HEAD 3901ad6. **Ejecución física ZY227SWFW4 autorizada por usuario y lanzada en esta corrida; resultado pendiente de evidencia fresca** (ver EVALUATION_EVIDENCE/PHYSICAL). No se atribuye resultado físico histórico al SHA actual. |
+| AndroidTest (instrumentadas) | 20 | 20 | 20 | 0 | 0 | Ejecucion fisica completa FINAL en ZY227SWFW4 (moto_g_8__power, Android 11, physical=true) @ SHA 1a4a4f77ed2b1e95386fb496074ce2f2220b74cd, 2026-12-01T23:58:39Z: 20/20 PASS, 0 failures, 0 errors, 0 skipped, xmlFresh=true, 105.8s, exit=0. XML: `app/build/outputs/androidTest-results/connected/debug/TEST-moto g(8) power - 11.xml`. JSON: `evidence/runtime/androidtest-execution.json`. |
 | Automatización PowerShell | 15 | 15 | 15 | 0 | 0 | `scripts/mobile-validation/tests/automation-regression-tests.ps1` (`RESULT total=15 passed=15 failed=0`) — baseline histórico verificado; no re-ejecutado en esta corrida. |
 | Gates SCA (policy) | 5 | 5 | 5 | 0 | 0 | `sca/tests/gate-tests.ps1` — baseline histórico verificado; gate CI real PASS en SHA 3901ad6. |
 
@@ -50,4 +50,4 @@ Nota: el baseline D24 previo reportó 36.32%/34.07% (9023/24843 líneas, 3596/10
 
 - No hay `@Ignore` ni skips en la suite JVM (0 skipped).
 - No se suman AndroidTest/PowerShell/SCA al total JVM.
-- Ejecución física AndroidTest: ver `PHYSICAL_AUTOMATION_RUNBOOK.md` y `EVALUATION_EVIDENCE.md`. Resultado histórico 15/15 en SHA `28c59928` no se atribuye al SHA actual.
+- Ejecucion fisica AndroidTest: ver `PHYSICAL_AUTOMATION_RUNBOOK.md` y `EVALUATION_EVIDENCE.md`. Resultado FINAL 20/20 PASS en ZY227SWFW4 @ SHA 1a4a4f77 (2026-12-01T23:58:39Z), xmlFresh=true. Historico previo 15/15 @ 28c59928 preservado como registro, no sumado.

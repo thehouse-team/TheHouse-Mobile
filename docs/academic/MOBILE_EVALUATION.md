@@ -149,7 +149,7 @@ powershell -NoProfile -File .\scripts\mobile-validation\run-instrumented-tests.p
 - **Evidencia:** evidence/runtime/androidtest-execution.json, XML en pp/build/outputs/androidTest-results/connected/debug/.
 - **Emulador:** no conectado en esta corrida; evidencia histórica no atribuida al SHA actual salvo donde se indica.
 - **PowerShell:** 15/15 (baseline). **SCA gate:** 5/5 (baseline). **JVM:** 925/0/0/0. **Trivy:** 235 componentes, 0 HIGH/CRITICAL, SBOM CycloneDX.
-- **PHYSICAL_AUTOMATION_SUPPORTED=true. PHYSICAL_AUTOMATION_EXECUTED=true (parcial: full suite con 2 fallos corregidos, verificación dirigida 2/2 PASS; rerun completo post-fix no ejecutado).**
+- **PHYSICAL_AUTOMATION_SUPPORTED=true. PHYSICAL_AUTOMATION_EXECUTED=true (FULL SUITE PASS: 20 tests, 0 failures, 0 errors, 0 skipped, xmlFresh=true, 105.8s, exit=0, ZY227SWFW4 moto_g_8__power Android 11, SHA 1a4a4f77ed2b1e95386fb496074ce2f2220b74cd, 2026-12-01T23:58:39Z).**
 
 ### Aislamiento / no mutaciones productivas
 
@@ -165,7 +165,7 @@ Sin `pm clear`, sin `uninstall`, sin `git clean`, sin borrar cuentas reales, sin
 6. **Push:** (coordinado, otra cuenta autorizada, no prod indiscriminado) registro FCM; foreground/background; `agreement_proposed`â†’Introducir cÃ³digo; no inferir por 200.
 7. **Logout:** `POST /auth/logout` + `DELETE` device + purga + `sessionEpoch`.
 8. **EliminaciÃ³n de cuenta simulada/controlada:** `GET` preview; `POST /users/me/deletion` en entorno de prueba + `"ELIMINAR"` + password; purga; **no eliminar cuenta real**.
-9. **AutomatizaciÃ³n fÃ­sica:** comando `-RequirePhysical -Serial ZY227SWFW4`; XML fresco; evidence; **preparada; fÃ­sico pendiente sin hardware/`question`.**
+9. **Automatizacion fisica:** comando `-RequirePhysical -Serial ZY227SWFW4`; XML fresco; evidence; **EJECUTADA 20/20 PASS en ZY227SWFW4 (Android 11), SHA 1a4a4f77, 2026-12-01T23:58:39Z, exit=0.**
 10. **Quality gates + evidencia seguridad:** `gh pr checks 39 ...`; `gh pr view 39 ...`; SCA/Trivy/SBOM; `EVALUATION_EVIDENCE.md`. **No merge; no publicar; no `--admin`.**
 
 ### Limitaciones reales
@@ -211,7 +211,7 @@ FÃ­sico no ejecutado; push fÃ­sico no verificado; CI confirmar SHA final; co
 | M ML inventario SmartMatch real honesto + no heurÃ­stico=entrenado + no remota=local + preservar + tests fallback + no ML/ONNX | âœ… | | | | `logreg-1.0.0`/`1.0.0`/UNKNOWN,`SmartMatch*`,`ModelArtifactTest`,`model_v1.json`, memoria | `model.onnx`/golden ausentes; no equivalencia; no ML tocado |
 | N GenAI inventario real + no afirmar por latencia + `generatedBy` + si no evidencia documentar + no GenAI + no secretos/prompts | | âœ… | | | `D21GenAiExplanationTest`,`loadExplanation`,`generatedBy`,`explanations*`, memoria | **Backend evidencia `generatedBy`; si insuficiente validaciÃ³n coordinada; no cert.** |
 | O Push FCM completo + tipos + NV-20 `agreement_proposed`â†’Introducir cÃ³digo + no inferir 200 + tests + fÃ­sica coordinada + no prod indiscriminado | | âœ… | | | `TheHouseFirebaseMessagingService`,`PushTokenCoordinator`,`D21Nv20`,`D21Device*`,`POST_NOTIFICATIONS`,`google-services`,`D21LogoutUseCase` | **Push fÃ­sico pendiente; Backend 6 tipos no confirmado; no PII; no prod** |
-| P AutomatizaciÃ³n fÃ­sica PowerShell + serial + RequirePhysical + rechazar emulator + compilar + instalar solo + XML fresco + resumen + exit + device/fecha + SHA + evidencia + no mutaciÃ³n + aislado + pregunta + emulador + fÃ­sico pendiente + comandos exactos | | âœ… | | | `run-instrumented-tests.ps1`,`common.ps1`, **15 PS**,`evidence/runtime`, runbook, `PHYSICAL...`, emulador 15/15 | **FÃ­sico no ejecutado; preparado; `question`.** |
+| P Automatizacion fisica PowerShell + serial + RequirePhysical + rechazar emulator + compilar + instalar solo + XML fresco + resumen + exit + device/fecha + SHA + evidencia + no mutacion + aislado + pregunta + emulador + fisico ejecutado + comandos exactos | **CUMPLE** | | | | `run-instrumented-tests.ps1`,`common.ps1`,`evidence/runtime/androidtest-execution.json`,`PHYSICAL_AUTOMATION_RUNBOOK.md`, XML `app/build/outputs/androidTest-results/connected/debug/TEST-moto g(8) power - 11.xml` | **EJECUTADA 2026-12-01T23:58:39Z en ZY227SWFW4 (moto_g_8__power, Android 11, physical=true) @ SHA 1a4a4f77ed2b1e95386fb496074ce2f2220b74cd: 20 tests, 0 failures, 0 errors, 0 skipped, xmlFresh=true, 105.8s, exit=0.** |
 | Q 11 AndroidTest preservados + nuevos + deterministas + no trivial + no sleeps + no retries | | âœ… | | | 11 + `D23AcademicBlockQ*`, emulador 15/15 XML fresco | Bloque Q pendientes listados; no `@Ignore`. |
 | Â§21 Quality gates finales + PowerShell + SCA + AndroidTest + Trivy + SBOM + adicionales + corregir + no quitar + no tolerar + XML/artifacts SHA | | âœ… | | | comandos; **876/15/15/5; Lint; Debug; Release; AAB; JaCoCo; Trivy; SBOM; diff-check** | **CI SHA final confirmar; ver nota CI; no merge.** |
 | Â§22 8 documentos acadÃ©micos + 25 preguntas tabla + Â§3 + Â§23 + estado/evidencia/pendiente | âœ… | | | | `docs/academic/*` (8); `MOBILE_EVALUATION`; `EVALUATION_EVIDENCE` | â€” |
@@ -221,15 +221,15 @@ FÃ­sico no ejecutado; push fÃ­sico no verificado; CI confirmar SHA final; co
 
 ### Conteo acadÃ©mico EXACTO (calculado sobre esta tabla; N/A excluido; no manipulado)
 
-- **ACADEMIC_PASS = 26**
-- **ACADEMIC_PARTIAL = 12**
+- **ACADEMIC_PASS = 29**
+- **ACADEMIC_PARTIAL = 9**
 - **ACADEMIC_FAIL = 0**
 - **ACADEMIC_NA = 0**
 - **Total requisitos evaluados = 38**
-- **Método:** (`PASS + 0.5×PARTIAL`) / `(PASS+PARTIAL+FAIL+NA`) × 100; **N/A excluido**; `FAIL=0`.
-- **ACADEMIC_EVIDENCE_PERCENTAGE = 86.84%** ((28 + 0.5*10)/38*100).
-- **Separado de DEVSECOPS_SCORE = 91.0/100.** No se confunden; no se manipula rúbrica; no se afirma 100%. Control 23 (GenAI) pasó de PARCIAL a CUMPLE por evidencia verificable en 3 repos. Controles 17 y 18 pasan de PARCIAL a CUMPLE en D24-MODERATION-EVIDENCE-CLOSURE por evidencia read-only de Backend: revisión humana/admin de inmuebles/fotos (NV-21 1.1.0, AdminEndpoint/ReviewService/StaffService, estados y decisiones auditadas) y moderación automatizada de texto (NV-21 1.2.0, Azure Content Safety + blocklist, 422/503, campos conectados evidenciados, pruebas 10/10 Azure en evidencia NV-21). Parciales residuales honestos (OWASP no cert, fintech no equivalencia, AndroidTest no total, push físico, CD no publicación/firma, `privacyUrl`, revisión NV-13 documental, límite de re-review automática al cambiar foto en verified, `REVIEW_REQUIRED`, no merge/Play, validación física).
-- No `TECHNICAL...APPROVED` definitivo; **`TECHNICAL-READY â€” HUMAN-VALIDATION-PENDING`.**
+- **Metodo:** (`PASS + 0.5*PARTIAL`) / (`PASS+PARTIAL+FAIL+NA`) * 100; **N/A excluido**; `FAIL=0`.
+- **ACADEMIC_EVIDENCE_PERCENTAGE = 88.16%** ((29 + 0.5*9)/38*100 = 33.5/38*100).
+- **Separado de DEVSECOPS_SCORE = 91.0/100.** No se confunden; no se manipula rubrica; no se afirma 100%. Control 23 (GenAI) paso de PARCIAL a CUMPLE por evidencia verificable en 3 repos. Controles 17 y 18 pasan de PARCIAL a CUMPLE en D24-MODERATION-EVIDENCE-CLOSURE por evidencia read-only de Backend. Control P (automatizacion fisica, apartado 3) pasa de PARCIAL a CUMPLE en D24-PHYSICAL-AUTOMATION-CLOSURE por ejecucion fisica completa 20/20 PASS en ZY227SWFW4 (moto_g_8__power, Android 11), SHA 1a4a4f77ed2b1e95386fb496074ce2f2220b74cd, XML fresco y evidencia trazable. Parciales residuales honestos (OWASP no cert, fintech no equivalencia, AndroidTest no total en todos los flujos, push fisico pendiente, CD no publicacion/firma, `privacyUrl`, revision NV-13 documental, limite de re-review automatica al cambiar foto en verified, `REVIEW_REQUIRED`, no merge/Play).
+- No `TECHNICAL...APPROVED` definitivo; **`TECHNICAL-READY - HUMAN-VALIDATION-PENDING`** (pendientes externos/humanos: push fisico coordinado, publicacion/Play, privacyUrl, etc.).
 ### Criterio final (Â§28)
 
 `THEHOUSE-MOBILE-ACADEMIC-READY-FOR-EVALUATION` **solo si** defectos bloqueantes corregidos+probados; controles crÃ­ticos PASS; checks remotos verdes SHA final; 25 preguntas sustentadas; inventario 96 + matriz pantallas; matriz faltantes; automatizaciÃ³n fÃ­sica preparada; evidencias actuales verificables. **Si fÃ­sico/demostraciÃ³n externa requiere humano â†’ `TECHNICAL-READY â€” HUMAN-VALIDATION-PENDING`.** No declarar prueba no ejecutada. No terminar solo con docs. **Implementarâ†’corregirâ†’certificarâ†’documentar.**

@@ -98,12 +98,22 @@ powershell -NoProfile -File .\scripts\mobile-validation\run-instrumented-tests.p
 
 ## Resultados en esta corrida (honesto)
 
-- **Autorización física:** concedida por el usuario vía `question` para ZY227SWFW4.
-- **Ejecución física ZY227SWFW4 (moto g(8) power, Android 11):** corrida completa con script `run-instrumented-tests.ps1 -RequirePhysical -Serial ZY227SWFW4` → **20 tests, 2 failures, 0 errors, 0 skipped, xmlFresh=true, duration 84.3s, commit 3901ad6**. Fallos: `DeleteAccountInstrumentedTest.deleteSection_showsActionWithoutRealDeletion` y `deleteDialog_requiresPasswordAndEliminar_beforeConfirm` (fragilidad de selectores UI; sin mutación productiva). Evidencia: `evidence/runtime/androidtest-execution.json`.
-- **Corrección y verificación dirigida:** se corrigieron selectores en `DeleteAccountInstrumentedTest.kt`; verificación dirigida en ZY227SWFW4: `connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.thehouse.app.presentation.privacy.DeleteAccountInstrumentedTest` → **2/2 PASS, BUILD SUCCESSFUL**. **No se re-ejecutó la suite física completa post-fix.**
-- **Estado:** `PHYSICAL_AUTOMATION_SUPPORTED=true`; `PHYSICAL_AUTOMATION_EXECUTED=true` (con fallo inicial y corrección dirigida verificada); `PHYSICAL_FULL_SUITE_POST_FIX=NOT_RERUN`.
+- **Autorizacion fisica:** concedida por el usuario via `question` para ZY227SWFW4 antes de la ejecucion final.
+- **Ejecucion fisica completa FINAL (moto_g_8__power, Android 11, ZY227SWFW4):** `powershell -NoProfile -File .\scripts\mobile-validation\run-instrumented-tests.ps1 -RequirePhysical -Serial ZY227SWFW4`
+  - **SHA:** `1a4a4f77ed2b1e95386fb496074ce2f2220b74cd`
+  - **Fecha inicio UTC:** `2026-12-01T23:58:39.1253129Z`
+  - **Fecha fin UTC:** `2026-12-02T00:00:24.9005782Z`
+  - **Resultado:** `TEST_EXECUTION_PASS`
+  - **Tests:** 20 total, 20 passed, 0 failures, 0 errors, 0 skipped
+  - **xmlFresh:** true
+  - **Duracion:** 105.8s
+  - **Exit code:** 0
+  - **Modelo:** `moto_g_8__power` | **Serial:** `ZY227SWFW4` | **Android:** 11 | **physical:** true
+  - **XML:** `app/build/outputs/androidTest-results/connected/debug/TEST-moto g(8) power - 11.xml` (fresco)
+  - **JSON:** `evidence/runtime/androidtest-execution.json`
+- **Historico previo (mismo dispositivo, SHA anterior 3901ad6):** corrida completa 20 tests, 2 failures, 0 errors, 0 skipped, 84.3s. Fallos en `DeleteAccountInstrumentedTest` por selectores UI fragiles; correccion aplicada y verificacion dirigida 2/2 PASS. Esa corrida NO se suma con la final; la corrida final 20/20 PASS es la evidencia de cierre.
+- **Estado:** `PHYSICAL_AUTOMATION_SUPPORTED=true`; `PHYSICAL_AUTOMATION_EXECUTED=true`; `PHYSICAL_FULL_SUITE_POST_FIX=PASS` (20/20).
 - **PHYSICAL_AUTOMATION_COMMAND:** `powershell -NoProfile -File .\scripts\mobile-validation\run-instrumented-tests.ps1 -RequirePhysical -Serial ZY227SWFW4`
-
 ## Pruebas Push física coordinada (Bloque O)
 
 Preparar (no ejecutar sin otra cuenta autorizada + autorización explícita; **no enviar notificaciones productivas indiscriminadamente**): teléfono A + cuenta de prueba A; segunda cuenta autorizada B; disparar flujo de negocio real que genere notificación; verificar token FCM registrado `PUT /users/me/devices/{installationId}`, foreground, background, apertura→navegación, `agreement_proposed`→Introducir código, logout→desvinculación `DELETE`, aislamiento entre cuentas. Registrar evidencia real; **no inferir recepción por HTTP 200**.
