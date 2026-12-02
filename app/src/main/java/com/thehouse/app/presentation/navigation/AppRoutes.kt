@@ -18,6 +18,10 @@ object AppRoutes {
         override val route: String = "login"
     }
 
+    val mfaChallenge: AppRoute = object : AppRoute {
+        override val route: String = "mfa_challenge"
+    }
+
     val register: AppRoute = object : AppRoute {
         override val route: String = "register"
     }

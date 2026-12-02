@@ -68,6 +68,7 @@ data class LegalAcceptanceDto(
  * - `token`/`accessToken`: access token devuelto por el backend, si existe.
  * - `refreshToken`: si existe, se cifra (AES-GCM + Keystore) antes de persistir.
  * - `user`: objeto anidado opcional con los datos del usuario.
+ * - `mfaRequired`/`mfaToken`: solo presentes en HTTP 202 (desafío MFA). NO son sesión.
  */
 @Serializable
 data class AuthResponseDto(
@@ -84,6 +85,10 @@ data class AuthResponseDto(
     /** Contrato real confirmado 2026-11-05: 900 (segundos). */
     val expiresIn: Long? = null,
     val user: AuthUserDto? = null,
+    /** D24 MFA: true cuando el login requiere segundo factor (HTTP 202). */
+    val mfaRequired: Boolean? = null,
+    /** D24 MFA: token temporal de desafío; NUNCA es accessToken. */
+    val mfaToken: String? = null,
 )
 
 @Serializable

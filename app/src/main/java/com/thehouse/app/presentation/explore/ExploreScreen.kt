@@ -1,5 +1,8 @@
 package com.thehouse.app.presentation.explore
 
+import android.Manifest
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -9,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -37,11 +39,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.thehouse.app.domain.room.RoomSearchCatalog
@@ -94,6 +98,18 @@ fun ExploreScreen(
     val query = state.query
     val roomsState = state.rooms
     val showRooms = roomsEnabled
+    val context = LocalContext.current
+    val locationPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions(),
+    ) { grants ->
+        val fine = grants[Manifest.permission.ACCESS_FINE_LOCATION] == true
+        val coarse = grants[Manifest.permission.ACCESS_COARSE_LOCATION] == true
+        if (fine || coarse) {
+            viewModel?.onEvent(ExploreEvent.CenterOnUserLocation)
+        } else {
+            viewModel?.onEvent(ExploreEvent.UserLocationResolved(com.thehouse.app.domain.location.LocationResult.PermissionDenied))
+        }
+    }
 
     Scaffold(
         modifier = modifier,
@@ -103,14 +119,15 @@ fun ExploreScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(horizontal = Spacing.xl, vertical = Spacing.lg),
-            verticalArrangement = Arrangement.spacedBy(Spacing.md),
+                .padding(horizontal = Spacing.xl, vertical = Spacing.sm),
+            verticalArrangement = Arrangement.spacedBy(Spacing.sm),
         ) {
-            TheHouseHeader(
-                title = "Explora alojamientos",
-                subtitle = "Encuentra alojamientos cerca de tu universidad.",
-                modifier = Modifier.semantics { contentDescription = "Título Explorar" },
-            )
+            if (showRooms) {
+                ViewModeToggle(
+                    mode = state.viewMode,
+                    onToggle = { viewModel?.onEvent(ExploreEvent.ToggleViewMode) },
+                )
+            }
 
             if (!isOnline) {
                 OfflineStatusBanner(
@@ -120,24 +137,17 @@ fun ExploreScreen(
                 )
             }
 
-            TheHouseSearchField(
-                value = query,
-                onValueChange = { viewModel?.onEvent(ExploreEvent.QueryChanged(it)) },
-                placeholder = if (showRooms) {
-                    "Buscar entre los alojamientos mostrados"
-                } else "Busca por título o ciudad",
-            )
-
-            if (showRooms) {
-                FilterBar(
-                    filters = state.filters,
-                    expanded = state.showFilters,
-                    onToggle = { viewModel?.onEvent(ExploreEvent.ToggleFilters) },
-                    onQuickApply = { viewModel?.onEvent(ExploreEvent.FilterChanged(it)) },
-                )
-            }
-
             if (!showRooms) {
+                TheHouseHeader(
+                    title = "Explora alojamientos",
+                    subtitle = "Encuentra alojamientos cerca de tu universidad.",
+                    modifier = Modifier.semantics { contentDescription = "Título Explorar" },
+                )
+                TheHouseSearchField(
+                    value = query,
+                    onValueChange = { viewModel?.onEvent(ExploreEvent.QueryChanged(it)) },
+                    placeholder = "Busca por título o ciudad",
+                )
                 when (properties) {
                     CatalogLoadState.Loading -> LoadingView(message = "Buscando rentas…", modifier = Modifier.weight(1f))
                     CatalogLoadState.Empty -> EmptyStateView(
@@ -171,47 +181,116 @@ fun ExploreScreen(
                         }
                     }
                 }
-            } else {
-                when (val rooms = roomsState) {
-                    RoomSearchState.Loading -> LoadingView(
-                        message = "Buscando alojamientos…",
-                        modifier = Modifier.fillMaxWidth().weight(1f),
-                    )
-                    RoomSearchState.Empty -> EmptyStateView(
-                        title = if (state.filters.universityId.isNullOrBlank()) {
-                            "Selecciona tu universidad"
-                        } else "Sin alojamientos",
-                        message = if (state.filters.universityId.isNullOrBlank()) {
-                            "Elige una universidad para ver habitaciones reales cerca de ti."
+            } else if (state.viewMode == ExploreViewMode.MAP) {
+                TheHouseHeader(
+                    title = "Explora alojamientos",
+                    subtitle = "Encuentra alojamientos cerca de tu universidad.",
+                    modifier = Modifier.semantics { contentDescription = "Título Explorar" },
+                )
+                TheHouseSearchField(
+                    value = query,
+                    onValueChange = { viewModel?.onEvent(ExploreEvent.QueryChanged(it)) },
+                    placeholder = "Buscar entre los alojamientos mostrados",
+                )
+                FilterBar(
+                    filters = state.filters,
+                    expanded = state.showFilters,
+                    onToggle = { viewModel?.onEvent(ExploreEvent.ToggleFilters) },
+                    onQuickApply = { viewModel?.onEvent(ExploreEvent.FilterChanged(it)) },
+                )
+                ExploreMapSection(
+                    markers = state.mapMarkers,
+                    mapState = state.mapState,
+                    selectedMarkerId = state.selectedMarkerId,
+                    selectedRoom = state.selectedRoom,
+                    pendingCenter = state.pendingCenter,
+                    onBboxChanged = { viewModel?.onEvent(ExploreEvent.MapBboxChanged(it)) },
+                    onMarkerSelected = { viewModel?.onEvent(ExploreEvent.MarkerSelected(it)) },
+                    onClearSelection = { viewModel?.onEvent(ExploreEvent.ClearMarkerSelection) },
+                    onCenterUniversity = { viewModel?.onEvent(ExploreEvent.CenterOnUniversity) },
+                    onCenterMyLocation = {
+                        val fine = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED
+                        val coarse = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED
+                        if (fine || coarse) {
+                            viewModel?.onEvent(ExploreEvent.CenterOnUserLocation)
                         } else {
-                            "Prueba con otros filtros o amplía la distancia (máx. 30 km)."
-                        },
-                        modifier = Modifier.weight(1f),
-                        ctaLabel = "Reintentar",
-                        onCtaClick = { viewModel?.onEvent(ExploreEvent.RefreshRoomsClicked) },
-                    )
-                    is RoomSearchState.Error -> ErrorStateView(
-                        title = "Algo salió mal",
-                        message = rooms.errorMessage() ?: "No pudimos cargar los alojamientos.",
-                        modifier = Modifier.weight(1f),
-                        onRetry = { viewModel?.onEvent(ExploreEvent.RefreshRoomsClicked) },
-                    )
-                    is RoomSearchState.Content -> {
-                        val visible = state.visibleRooms()
-                        Text(
-                            text = if (query.isBlank()) {
-                                "${visible.size} de ${rooms.totalItems} alojamientos"
-                            } else {
-                                "${visible.size} resultados entre los alojamientos mostrados"
-                            },
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            locationPermissionLauncher.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION))
+                        }
+                    },
+                    onPendingCenterConsumed = { viewModel?.onEvent(ExploreEvent.PendingCenterConsumed) },
+                    onOpenRoom = onRoomClick,
+                    onRetry = { viewModel?.onEvent(ExploreEvent.RefreshRoomsClicked) },
+                    modifier = Modifier.fillMaxWidth().weight(1f),
+                )
+            } else {
+                // List mode: single scroll so header/controls scroll away and list uses full space.
+                LazyColumn(
+                    modifier = Modifier.fillMaxWidth().weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.md),
+                    contentPadding = PaddingValues(bottom = Spacing.lg),
+                ) {
+                    item {
+                        TheHouseHeader(
+                            title = "Explora alojamientos",
+                            subtitle = "Encuentra alojamientos cerca de tu universidad.",
+                            modifier = Modifier.semantics { contentDescription = "Título Explorar" },
                         )
-                        LazyColumn(
-                            modifier = Modifier.fillMaxWidth().weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(Spacing.lg),
-                            contentPadding = PaddingValues(bottom = Spacing.lg),
-                        ) {
+                    }
+                    item {
+                        TheHouseSearchField(
+                            value = query,
+                            onValueChange = { viewModel?.onEvent(ExploreEvent.QueryChanged(it)) },
+                            placeholder = "Buscar entre los alojamientos mostrados",
+                        )
+                    }
+                    item {
+                        FilterBar(
+                            filters = state.filters,
+                            expanded = state.showFilters,
+                            onToggle = { viewModel?.onEvent(ExploreEvent.ToggleFilters) },
+                            onQuickApply = { viewModel?.onEvent(ExploreEvent.FilterChanged(it)) },
+                        )
+                    }
+                    when (val rooms = roomsState) {
+                        RoomSearchState.Loading -> item {
+                            LoadingView(message = "Buscando alojamientos…", modifier = Modifier.fillMaxWidth().heightIn(min = 240.dp))
+                        }
+                        RoomSearchState.Empty -> item {
+                            EmptyStateView(
+                                title = if (state.filters.universityId.isNullOrBlank()) {
+                                    "Selecciona tu universidad"
+                                } else "Sin alojamientos",
+                                message = if (state.filters.universityId.isNullOrBlank()) {
+                                    "Elige una universidad para ver habitaciones reales cerca de ti."
+                                } else {
+                                    "Prueba con otros filtros o amplía la distancia (máx. 30 km)."
+                                },
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 240.dp),
+                                ctaLabel = "Reintentar",
+                                onCtaClick = { viewModel?.onEvent(ExploreEvent.RefreshRoomsClicked) },
+                            )
+                        }
+                        is RoomSearchState.Error -> item {
+                            ErrorStateView(
+                                title = "Algo salió mal",
+                                message = rooms.errorMessage() ?: "No pudimos cargar los alojamientos.",
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 240.dp),
+                                onRetry = { viewModel?.onEvent(ExploreEvent.RefreshRoomsClicked) },
+                            )
+                        }
+                        is RoomSearchState.Content -> {
+                            val visible = state.visibleRooms()
+                            item {
+                                Text(
+                                    text = if (query.isBlank()) {
+                                        "${visible.size} de ${rooms.totalItems} alojamientos"
+                                    } else {
+                                        "${visible.size} resultados entre los alojamientos mostrados"
+                                    },
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
                             items(visible, key = { it.roomId }) { room ->
                                 RoomCard(
                                     room = room,
@@ -532,5 +611,27 @@ private fun ClosedDropdown(
                 DropdownMenuItem(text = { Text(text) }, onClick = { onSelect(code); expanded = false })
             }
         }
+    }
+}
+
+
+@Composable
+private fun ViewModeToggle(mode: ExploreViewMode, onToggle: () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+    ) {
+        FilterChip(
+            selected = mode == ExploreViewMode.LIST,
+            onClick = { if (mode != ExploreViewMode.LIST) onToggle() },
+            label = { Text("Lista") },
+            modifier = Modifier.heightIn(min = 48.dp),
+        )
+        FilterChip(
+            selected = mode == ExploreViewMode.MAP,
+            onClick = { if (mode != ExploreViewMode.MAP) onToggle() },
+            label = { Text("Mapa") },
+            modifier = Modifier.heightIn(min = 48.dp),
+        )
     }
 }

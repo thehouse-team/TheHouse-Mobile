@@ -17,6 +17,8 @@ import com.thehouse.app.domain.error.DomainException
 import com.thehouse.app.domain.model.SessionState
 import com.thehouse.app.domain.model.UserSession
 import com.thehouse.app.domain.repository.AuthRepository
+import com.thehouse.app.domain.repository.LoginOutcome
+import com.thehouse.app.domain.repository.MfaChallenge
 import java.io.IOException
 import java.net.SocketTimeoutException
 import kotlinx.coroutines.flow.StateFlow
@@ -75,10 +77,26 @@ class AuthRepositoryImpl(
         onFailure = { Result.failure(it) },
     )
 
-    override suspend fun login(email: String, password: String): Result<UserSession?> =
+    override suspend fun login(email: String, password: String): Result<LoginOutcome> =
         safeAuthCall { api.login(LoginRequestDto(email = email.trim(), password = password)) }
             .fold(
-                onSuccess = { handleAuthResponse(it) },
+                onSuccess = { response ->
+                    val dto = response.body()
+                    // D24 MFA: HTTP 202 = desafío requerido. NO crear sesión, NO guardar token.
+                    if (response.code() == 202 && dto?.mfaRequired == true && !dto.mfaToken.isNullOrBlank()) {
+                        Result.success(
+                            LoginOutcome.MfaRequired(
+                                MfaChallenge(
+                                    mfaRequired = true,
+                                    mfaToken = dto.mfaToken,
+                                    expiresIn = dto.expiresIn?.toInt() ?: 300,
+                                ),
+                            ),
+                        )
+                    } else {
+                        handleAuthResponse(response).map { LoginOutcome.Authenticated(it) }
+                    }
+                },
                 onFailure = { Result.failure(it) },
             )
 
@@ -315,8 +333,9 @@ class AuthRepositoryImpl(
      * Maneja la respuesta de register/login: guarda tokens, hidrata con
      * `/users/me` si la respuesta no trae identidad, activa la sesión.
      * Si /me está disponible, la identidad es real (nunca "Bienvenido").
+     * Internal para que MfaRepositoryImpl pueda establecer sesión tras verify MFA.
      */
-    private suspend fun handleAuthResponse(
+    internal suspend fun handleAuthResponse(
         response: Response<AuthResponseDto>,
     ): Result<UserSession?> {
         val payload = try {

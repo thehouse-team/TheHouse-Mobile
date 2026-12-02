@@ -7,6 +7,7 @@ import com.thehouse.app.domain.model.SessionState
 import com.thehouse.app.domain.model.UserSession
 import com.thehouse.app.domain.model.University
 import com.thehouse.app.domain.repository.AuthRepository
+import com.thehouse.app.domain.repository.LoginOutcome
 import com.thehouse.app.domain.repository.SelectedUniversityRepository
 import com.thehouse.app.domain.usecase.LogoutUseCase
 import com.thehouse.app.domain.usecase.SearchRoomsUseCase
@@ -38,7 +39,7 @@ class D20HotfixCatalogTest {
         "distanceKm":1.0,"walkingMinutes":12,"approxLocation":{"lat":19.5,"lng":-99.1},
         "thumbnailUrl":null,"demo":true}],"page":1,"pageSize":20,"totalItems":1,"totalPages":1}"""
 
-    private fun api(onCall: () -> Unit = {}) = object : RoomApi {
+    private fun api(onCall: () -> Unit = {}) = object : com.thehouse.app.testutil.SearchStubRoomApi() {
         override suspend fun getRoom(id: String) = error("no usado")
         override suspend fun searchRooms(
             universityId: String, minPrice: Int?, maxPrice: Int?, roomType: String?,
@@ -56,7 +57,7 @@ class D20HotfixCatalogTest {
         private val state = MutableStateFlow<SessionState>(SessionState.Anonymous)
         override val session = state
         override suspend fun register(n: String, e: String, p: String, t: Boolean, pr: Boolean) = Result.success(null)
-        override suspend fun login(e: String, p: String) = Result.success(null)
+        override suspend fun login(e: String, p: String): Result<LoginOutcome> = Result.success(LoginOutcome.Authenticated(null))
         override suspend fun logout(): Result<Unit> { state.value = SessionState.Anonymous; return Result.success(Unit) }
         override suspend fun refreshAccessToken() = Result.success(null)
         override suspend fun getCurrentUser() = Result.success(null)

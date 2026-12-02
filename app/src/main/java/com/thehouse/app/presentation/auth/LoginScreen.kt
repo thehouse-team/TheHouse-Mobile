@@ -49,6 +49,7 @@ import com.thehouse.app.ui.theme.Spacing
 fun LoginScreen(
     onNavigateToRegister: () -> Unit,
     onLoggedIn: () -> Unit,
+    onMfaRequired: (com.thehouse.app.domain.repository.MfaChallenge) -> Unit = {},
     modifier: Modifier = Modifier,
     factory: U2ViewModelFactory,
 ) {
@@ -59,6 +60,7 @@ fun LoginScreen(
         viewModel.effects.collect { effect ->
             when (effect) {
                 LoginEffect.NavigateAfterLogin -> onLoggedIn()
+                is LoginEffect.NavigateToMfa -> onMfaRequired(effect.challenge)
                 is LoginEffect.RegisterCompleted -> Unit
             }
         }

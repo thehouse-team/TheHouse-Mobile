@@ -1,11 +1,10 @@
 package com.thehouse.app.presentation.common
 
 import com.thehouse.app.testutil.TestMainDispatcherRule
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -52,7 +51,27 @@ class MutationSyncBusTest {
     }
 
     @Test
-    fun failedMutationDoesNotEmitContract() {
-        assertEquals(true, true)
+    fun `consumidor recibe evento valido del recurso correcto`() = runTest {
+        MutationSyncBus.configureSessionEpochProvider { 7L }
+        val received = async { MutationSyncBus.events.first { it.resource == MutationSyncBus.Resource.REQUEST } }
+        testScheduler.advanceUntilIdle()
+        val emitted = MutationSyncBus.emit(MutationSyncBus.Resource.REQUEST, "req-1")
+        assertTrue(emitted)
+        testScheduler.advanceUntilIdle()
+        val event = received.await()
+        assertEquals(MutationSyncBus.Resource.REQUEST, event.resource)
+        assertEquals("req-1", event.key)
+        assertEquals(7L, event.sessionEpoch)
+        assertTrue(MutationSyncBus.isEventValid(event))
+    }
+
+    @Test
+    fun `consumidor ignora evento de sesion anterior`() = runTest {
+        MutationSyncBus.configureSessionEpochProvider { 10L }
+        val stale = MutationSyncBus.Event(MutationSyncBus.Resource.ROOM, "r1", sessionEpoch = 9L, version = 1L)
+        assertFalse(MutationSyncBus.isEventValid(stale))
+        // No debe emitirse como evento válido de la sesión actual.
+        val rejected = MutationSyncBus.emit(MutationSyncBus.Resource.ROOM, "r1", sessionEpoch = 9L)
+        assertFalse(rejected)
     }
 }

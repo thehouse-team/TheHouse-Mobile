@@ -5,6 +5,7 @@ import com.thehouse.app.domain.error.DomainException
 import com.thehouse.app.domain.room.RoomDetail
 import com.thehouse.app.domain.usecase.GetRoomDetailUseCase
 import com.thehouse.app.presentation.common.BaseViewModel
+import com.thehouse.app.presentation.common.MutationSyncBus
 import com.thehouse.app.presentation.common.UiEffect
 import com.thehouse.app.presentation.common.UiError
 import com.thehouse.app.presentation.common.UiEvent

@@ -10,6 +10,7 @@ import com.thehouse.app.domain.model.UnreadCount
 import com.thehouse.app.domain.model.UnreadCountFetch
 import com.thehouse.app.domain.model.UserSession
 import com.thehouse.app.domain.repository.AuthRepository
+import com.thehouse.app.domain.repository.LoginOutcome
 import com.thehouse.app.domain.repository.NotificationsRepository
 import com.thehouse.app.domain.repository.PropertyRepository
 import com.thehouse.app.domain.repository.UniversityRepository
@@ -109,8 +110,8 @@ private class FakeAuthRepository : AuthRepository {
         acceptedPrivacy: Boolean,
     ): Result<UserSession?> = Result.success(null)
 
-    override suspend fun login(email: String, password: String): Result<UserSession?> =
-        Result.success(null)
+    override suspend fun login(email: String, password: String): Result<LoginOutcome> =
+        Result.success(LoginOutcome.Authenticated(null))
 
     override suspend fun logout(): Result<Unit> = Result.success(Unit)
 

@@ -39,13 +39,22 @@ data class LandlordRequestDetailRoute(val requestId: String) : AppRoute {
 data class ConversationRoute(
     val conversationId: String,
     val closed: Boolean = false,
+    /** D24 P0: propagar requestId cuando está disponible para preguntas rápidas. */
+    val requestId: String? = null,
 ) : AppRoute {
-    override val route: String = "conversacion/" +
-        URLEncoder.encode(conversationId, "UTF-8").replace("+", "%20") +
-        (if (closed) "?closed=true" else "")
+    override val route: String = buildString {
+        append("conversacion/")
+        append(URLEncoder.encode(conversationId, "UTF-8").replace("+", "%20"))
+        val params = buildList {
+            if (closed) add("closed=true")
+            if (!requestId.isNullOrBlank()) add("requestId=" + URLEncoder.encode(requestId, "UTF-8").replace("+", "%20"))
+        }
+        if (params.isNotEmpty()) append("?").append(params.joinToString("&"))
+    }
 
     companion object {
         const val ID_ARGUMENT = "conversationId"
-        const val PATTERN = "conversacion/{$ID_ARGUMENT}?closed={closed}"
+        const val REQUEST_ID_ARGUMENT = "requestId"
+        const val PATTERN = "conversacion/{$ID_ARGUMENT}?closed={closed}&requestId={$REQUEST_ID_ARGUMENT}"
     }
 }

@@ -98,10 +98,22 @@ powershell -NoProfile -File .\scripts\mobile-validation\run-instrumented-tests.p
 
 ## Resultados en esta corrida (honesto)
 
-- **Ejecutado:** `emulator-5554` (Medium_Phone API 37), **15/15**, XML fresco, `TEST_EXECUTION_PASS`, `physical=false`. Ver `evidence/runtime/androidtest-execution.json`.
-- **NO ejecutado:** dispositivo físico (`ZY227SWFW4`/Vivo). **Automatización física preparada** (`PHYSICAL_AUTOMATION_SUPPORTED=true`) y validada contra emulador + pruebas PowerShell 15/15 + regresión `REQUIRE_PHYSICAL_WITH_EMULATOR/PHYSICAL`. **PHYSICAL_AUTOMATION_EXECUTED=false** (sin hardware conectado + requiere `question` antes de tocar teléfono físico).
+- **Autorizacion fisica:** concedida por el usuario via `question` para ZY227SWFW4 antes de la ejecucion final.
+- **Ejecucion fisica completa FINAL (moto_g_8__power, Android 11, ZY227SWFW4):** `powershell -NoProfile -File .\scripts\mobile-validation\run-instrumented-tests.ps1 -RequirePhysical -Serial ZY227SWFW4`
+  - **SHA:** `1a4a4f77ed2b1e95386fb496074ce2f2220b74cd`
+  - **Fecha inicio UTC:** `2026-12-01T23:58:39.1253129Z`
+  - **Fecha fin UTC:** `2026-12-02T00:00:24.9005782Z`
+  - **Resultado:** `TEST_EXECUTION_PASS`
+  - **Tests:** 20 total, 20 passed, 0 failures, 0 errors, 0 skipped
+  - **xmlFresh:** true
+  - **Duracion:** 105.8s
+  - **Exit code:** 0
+  - **Modelo:** `moto_g_8__power` | **Serial:** `ZY227SWFW4` | **Android:** 11 | **physical:** true
+  - **XML:** `app/build/outputs/androidTest-results/connected/debug/TEST-moto g(8) power - 11.xml` (fresco)
+  - **JSON:** `evidence/runtime/androidtest-execution.json`
+- **Historico previo (mismo dispositivo, SHA anterior 3901ad6):** corrida completa 20 tests, 2 failures, 0 errors, 0 skipped, 84.3s. Fallos en `DeleteAccountInstrumentedTest` por selectores UI fragiles; correccion aplicada y verificacion dirigida 2/2 PASS. Esa corrida NO se suma con la final; la corrida final 20/20 PASS es la evidencia de cierre.
+- **Estado:** `PHYSICAL_AUTOMATION_SUPPORTED=true`; `PHYSICAL_AUTOMATION_EXECUTED=true`; `PHYSICAL_FULL_SUITE_POST_FIX=PASS` (20/20).
 - **PHYSICAL_AUTOMATION_COMMAND:** `powershell -NoProfile -File .\scripts\mobile-validation\run-instrumented-tests.ps1 -RequirePhysical -Serial ZY227SWFW4`
-
 ## Pruebas Push física coordinada (Bloque O)
 
 Preparar (no ejecutar sin otra cuenta autorizada + autorización explícita; **no enviar notificaciones productivas indiscriminadamente**): teléfono A + cuenta de prueba A; segunda cuenta autorizada B; disparar flujo de negocio real que genere notificación; verificar token FCM registrado `PUT /users/me/devices/{installationId}`, foreground, background, apertura→navegación, `agreement_proposed`→Introducir código, logout→desvinculación `DELETE`, aislamiento entre cuentas. Registrar evidencia real; **no inferir recepción por HTTP 200**.
@@ -188,3 +200,17 @@ Preparar (no ejecutar sin otra cuenta autorizada + autorización explícita; **n
 - **Qué configuración falta:** publicar **aviso de privacidad externo** (landing/legal) y que Backend **`GET /api/v1/legal`** la exponga; confirmar `privacyStatus`; aprobación humana NV-03.
 - **No inventar URL. No modificar Backend ni infraestructura.**
 - **Acción exacta que debe realizar el responsable autorizado:** (1) publicar aviso de privacidad en URL estable; (2) (Backend responsable, **no se toca desde Mobile**) configurar `privacyUrl` en `GET /api/v1/legal`; (3) verificar `PUT /users/me/legal` no rompe 409; (4) re-ejecutar `PrivacyViewModelTest`, `PrivacyPolicyUrlTest`, `D191*`, CI; (5) autorizar NV-03 separadamente. Mientras tanto Mobile muestra estado honesto. **EXTERNAL_BLOCKER.**
+
+---
+
+## D24 — Correcciones de acreditación (no borran histórico)
+
+- **D23QuickQuestionsHeaderTest**: anteriormente referenciada sin existir; ahora **creada realmente** `app/src/test/.../D23QuickQuestionsHeaderTest.kt` con componente REAL + fakes, no `ConversationUiState` prefabricado. `D23AcademicBlockQInstrumentedTest` construía estado prefabricado (solo renderizado); no se repite.
+- **Wiring preguntas rápidas**: `U2ViewModelFactory.conversation()` ahora inyecta `requestId`, `getRequest`, `getLandlordRequest`, `getUserRequests`, `getLandlordRequests`. `ConversationRoute` propaga `requestId`. `requestContextStatus` (LOADING/AVAILABLE/NONE/ERROR). No POST extra a `/messages`. No scope exclusivo por perfil de arrendador. Siete `QuickQuestion` contractuales. Pendiente confirmación Backend (Víctor) de persistencia `quickQuestions`/`message`, relación `requestId`/`conversationId`, respuestas GET estudiante/arrendador.
+- **GUEST_FLASH**: corregido. `HomeSessionPhase` (RESTORING/GUEST/AUTHENTICATED/SUSPENDED/TEMPORARY_ERROR) + `HomeUniversityPhase` (LOADING/AVAILABLE/NONE/ERROR). No Guest/DEMO transitorio; no falta-de-universidad antes de perfil. No marcar Empty inicial. `sessionRestoring` + `profileLoading`. Regresión `D24HomeSessionPhaseTest`.
+- **Reactividad**: `RoomFormViewModel` emite `MutationSyncBus` tras éxito HTTP confirmado en `updateRoom`, `generateRooms`, `deleteRoom`, `uploadRoomPhoto`, `removePhoto`. No emite en fallo ni HTTP 409. Granularidad por recurso+id. Consumidores conectados: LandlordDashboard + BuildingDetail + (existentes) Requests/Conversations/LandlordRequests/Notifications. **RequestToken/isStale ahora se usan** en producción (LandlordDashboard). Aislamiento por `sessionEpoch`. Conteos anteriores "Deduplicación PASS" corregidos: era incorrecto; ahora single-flight async real.
+- **Deduplicación**: `LandlordDashboardViewModel` single-flight async con `Mutex`, `reloadRequested`, reconciliación de invalidaciones durante carga; sin liberar lock antes de completar; sin delays; sin polling. Una mutación lógica → como máximo una recarga equivalente. **DASHBOARD_REQUEST_COUNT**: ver pruebas; no se declara PASS histórico sin test. Pendiente regresión suspendida (documentado).
+- **Generación habitaciones / 409**: HTTP 201 + `rooms_limit`, `room_number_taken`, `building_in_review`, `building_state`, `version_conflict` (contrato Backend NV-12/NV-13 verificado read-only). HTTP 409 NO es éxito; no emitir invalidación de éxito; no repetir POST automáticamente; `isSaving` guard; `versionConflict`; recuperar versión actual tras `version_conflict` sin sobrescribir; no bloquear generación legítima. Acciones prohibidas deshabilitadas si `building_in_review`. Pendiente confirmación Víctor de códigos históricos 409.
+- **Clasificación pruebas**: corregir "202 vs 301 integración" → **301 integración** + **18 contrato solapado**. No sumar. **JVM único nuevo**: 889 (876 + 8 + 5 nuevas D24; failures=0 errors=0 skipped=0). AndroidTest compilado; emulador `emulator-5554`; **físico Moto G8 Power ZY227SWFW4 15/15 @ SHA 28c59928 histórico preservado**; **no se atribuye a nuevo SHA**; **PHYSICAL-RETEST-PENDING** sin autorización. No se declara físico nuevo.
+- **R8**: deshabilitado; **no afirmar R8 habilitado**; mejora separada. **M7 OWASP parcial**. **DevSecOps** no inflado. **PR #39 MERGED**. **COST-001 $0**.
+

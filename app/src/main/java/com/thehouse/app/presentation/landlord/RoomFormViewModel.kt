@@ -18,6 +18,7 @@ import com.thehouse.app.domain.usecase.GetLandlordRoomsUseCase
 import com.thehouse.app.domain.usecase.UpdateRoomUseCase
 import com.thehouse.app.domain.usecase.UploadRoomPhotoUseCase
 import com.thehouse.app.presentation.common.BaseViewModel
+import com.thehouse.app.presentation.common.MutationSyncBus
 import com.thehouse.app.presentation.common.UiEvent
 import java.io.File
 
@@ -221,6 +222,11 @@ class RoomFormViewModel(
             file.delete()
             result.fold(
                 onSuccess = {
+                    // D24 P0: invalidar solo tras éxito HTTP confirmado.
+                    currentRoomId.let { id ->
+                        MutationSyncBus.emit(MutationSyncBus.Resource.ROOM, id)
+                        MutationSyncBus.emit(MutationSyncBus.Resource.BUILDING, buildingId)
+                    }
                     refreshRoom("Foto del cuarto actualizada.")
                     updateState { it.copy(isUploadingPhoto = false) }
                 },
@@ -239,6 +245,11 @@ class RoomFormViewModel(
         launch {
             deleteRoomPhoto(currentRoomId, photoId).fold(
                 onSuccess = {
+                    // D24 P0: invalidar solo tras éxito HTTP confirmado.
+                    currentRoomId.let { id ->
+                        MutationSyncBus.emit(MutationSyncBus.Resource.ROOM, id)
+                        MutationSyncBus.emit(MutationSyncBus.Resource.BUILDING, buildingId)
+                    }
                     refreshRoom("Foto eliminada.")
                     updateState { it.copy(isUploadingPhoto = false) }
                 },
@@ -317,7 +328,15 @@ class RoomFormViewModel(
             result.fold(
                 onSuccess = { _ ->
                     RoomFormFlowLogger.submitSuccess(operation)
-                    updateState { it.copy(isSaving = false) }
+                    // D24 P0/P1: invalidar habitaciones + edificio solo tras éxito HTTP confirmado.
+                    MutationSyncBus.emit(MutationSyncBus.Resource.BUILDING, buildingId)
+                    roomId?.let { id -> MutationSyncBus.emit(MutationSyncBus.Resource.ROOM, id) }
+                    if (!refreshed.isEdit) {
+                        // Generación exitosa: actualizar listado local + invalidar; no repetir POST automáticamente.
+                        MutationSyncBus.emit(MutationSyncBus.Resource.ROOM, buildingId)
+                        refreshGeneratedRooms()
+                    }
+                    updateState { it.copy(isSaving = false, versionConflict = false) }
                     sendEffect(RoomFormEffect.Saved)
                 },
                 onFailure = { throwable ->
@@ -328,7 +347,47 @@ class RoomFormViewModel(
                     RoomFormFlowLogger.submitFailed(throwable::class.java.simpleName)
                     handleFailure(throwable)
                     updateState { it.copy(isSaving = false) }
+                    // D24 P1: conflicto de versión -> recuperar estado actual sin sobrescribir cambios ajenos.
+                    if ((throwable as? LandlordException)?.code == LandlordErrorCode.VERSION_CONFLICT) {
+                        recoverAfterConflict()
+                    }
+                    // HTTP 409 no se trata como éxito; no emitir invalidaciones de éxito.
                 },
+            )
+        }
+    }
+
+    /** D24 P1: recargar estado actual tras conflicto de versión; preservar datos introducidos. */
+    private fun recoverAfterConflict() {
+        val currentRoomId = roomId ?: return
+        launch {
+            getRooms(buildingId).fold(
+                onSuccess = { page ->
+                    val room = page.items.firstOrNull { it.id == currentRoomId }
+                    if (room != null) {
+                        // No sobrescribir automáticamente los datos introducidos por el usuario;
+                        // actualizar solo versión + estado para evitar sobrescribir cambios ajenos.
+                        updateState { it.copy(version = room.version, status = room.status) }
+                    }
+                },
+                onFailure = { },
+            )
+        }
+    }
+
+    /** D24 P1: tras generación exitosa, refrescar listado de habitaciones del edificio. */
+    private fun refreshGeneratedRooms() {
+        launch {
+            getRooms(buildingId).fold(
+                onSuccess = { page ->
+                    val currentRoomId = roomId
+                    if (currentRoomId != null) {
+                        val room = page.items.firstOrNull { it.id == currentRoomId }
+                        if (room != null) applyRoom(room)
+                    }
+                    updateState { it.copy(isSaving = false) }
+                },
+                onFailure = { },
             )
         }
     }
@@ -341,6 +400,9 @@ class RoomFormViewModel(
         launch {
             deleteRoom(roomId, current.version).fold(
                 onSuccess = { _ ->
+                    // D24 P0: invalidar solo tras éxito HTTP confirmado.
+                    MutationSyncBus.emit(MutationSyncBus.Resource.ROOM, roomId)
+                    MutationSyncBus.emit(MutationSyncBus.Resource.BUILDING, buildingId)
                     updateState { it.copy(isSaving = false, deleted = true) }
                     sendEffect(RoomFormEffect.Deleted)
                 },

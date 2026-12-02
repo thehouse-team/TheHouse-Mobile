@@ -11,6 +11,7 @@ import com.thehouse.app.domain.usecase.ToggleFavoriteUseCase
 import com.thehouse.app.domain.model.Favorite
 import com.thehouse.app.domain.model.SessionState
 import com.thehouse.app.presentation.common.BaseViewModel
+import com.thehouse.app.presentation.common.MutationSyncBus
 import com.thehouse.app.presentation.common.UiEffect
 import com.thehouse.app.presentation.common.UiError
 import com.thehouse.app.presentation.common.UiEvent
@@ -50,7 +51,17 @@ class FavoritesViewModel(
 
     val isOnline: StateFlow<Boolean> = connectivityObserver?.isOnline ?: MutableStateFlow(true)
 
-    init { load() }
+    init {
+        load()
+        launch {
+            MutationSyncBus.events.collect { event ->
+                if (!MutationSyncBus.isEventValid(event)) return@collect
+                if (event.resource == MutationSyncBus.Resource.FAVORITE) {
+                    load(force = true)
+                }
+            }
+        }
+    }
 
     override fun onEvent(event: FavoritesEvent) {
         when (event) {

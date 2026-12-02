@@ -1,14 +1,20 @@
 package com.thehouse.app.presentation.explore
 
 import com.thehouse.app.domain.connectivity.ConnectivityObserver
+import com.thehouse.app.domain.location.DeviceLocation
+import com.thehouse.app.domain.location.DeviceLocationProvider
+import com.thehouse.app.domain.location.LocationResult
 import com.thehouse.app.domain.model.Property
 import com.thehouse.app.domain.model.SessionState
 import com.thehouse.app.domain.model.University
 import com.thehouse.app.domain.repository.SelectedUniversityRepository
+import com.thehouse.app.domain.room.Bbox
 import com.thehouse.app.domain.room.FilterDraftParser
+import com.thehouse.app.domain.room.RoomMapMarker
 import com.thehouse.app.domain.room.RoomSearchCatalog
 import com.thehouse.app.domain.room.RoomSearchFilters
 import com.thehouse.app.domain.usecase.FavoriteStateStore
+import com.thehouse.app.domain.usecase.MapRoomsUseCase
 import com.thehouse.app.domain.usecase.ToggleFavoriteUseCase
 import com.thehouse.app.domain.usecase.GetPropertiesUseCase
 import com.thehouse.app.domain.usecase.SearchPropertiesUseCase
@@ -19,6 +25,7 @@ import com.thehouse.app.presentation.catalog.RoomSearchState
 import com.thehouse.app.presentation.catalog.toCatalogState
 import com.thehouse.app.presentation.catalog.toRoomSearchStateError
 import com.thehouse.app.presentation.common.BaseViewModel
+import com.thehouse.app.presentation.common.MutationSyncBus
 import com.thehouse.app.presentation.common.UiEffect
 import com.thehouse.app.presentation.common.UiEvent
 import kotlinx.coroutines.CancellationException
@@ -86,6 +93,19 @@ data class FilterDraftUi(
     }
 }
 
+enum class ExploreViewMode { LIST, MAP }
+
+sealed interface MapLoadState {
+    data object Idle : MapLoadState
+    data object Loading : MapLoadState
+    data class Content(val count: Int) : MapLoadState
+    data object Empty : MapLoadState
+    data class Error(val message: String) : MapLoadState
+    data class ViewportTooWide(val message: String) : MapLoadState
+}
+
+data class MapCenter(val lat: Double, val lng: Double, val zoom: Double? = null)
+
 data class ExploreUiState(
     val query: String = "",
     val properties: CatalogLoadState<Property> = CatalogLoadState.Empty,
@@ -101,6 +121,16 @@ data class ExploreUiState(
     /** Borrador: los campos se editan sin lanzar petición hasta "Aplicar". */
     val filterDraft: FilterDraftUi = FilterDraftUi(),
     val filterValidationError: String? = null,
+    // D24 mapa
+    val viewMode: ExploreViewMode = ExploreViewMode.LIST,
+    val mapMarkers: List<RoomMapMarker> = emptyList(),
+    val mapState: MapLoadState = MapLoadState.Idle,
+    val selectedMarkerId: String? = null,
+    val selectedRoom: com.thehouse.app.domain.room.RoomSearchItem? = null,
+    val userLocation: DeviceLocation? = null,
+    val pendingCenter: MapCenter? = null,
+    val mapBbox: Bbox? = null,
+    val mapRequestGeneration: Long = 0L,
 ) {
     fun visibleRooms(): List<com.thehouse.app.domain.room.RoomSearchItem> {
         val items = (rooms as? RoomSearchState.Content)?.items.orEmpty()
@@ -113,6 +143,8 @@ data class ExploreUiState(
                 it.services.any { s -> s.contains(q, ignoreCase = true) }
         }
     }
+
+    fun selectedUniversity(): University? = universities.firstOrNull { it.id == filters.universityId }
 }
 
 sealed interface ExploreEvent : UiEvent {
@@ -128,6 +160,15 @@ sealed interface ExploreEvent : UiEvent {
     data object RefreshRoomsClicked : ExploreEvent
     data object LoadMoreRoomsClicked : ExploreEvent
     data class FavoriteRoomClicked(val roomId: String) : ExploreEvent
+    // D24 mapa
+    data object ToggleViewMode : ExploreEvent
+    data class MapBboxChanged(val bbox: Bbox) : ExploreEvent
+    data class MarkerSelected(val markerId: String) : ExploreEvent
+    data object ClearMarkerSelection : ExploreEvent
+    data object CenterOnUniversity : ExploreEvent
+    data object CenterOnUserLocation : ExploreEvent
+    data class UserLocationResolved(val result: LocationResult) : ExploreEvent
+    data object PendingCenterConsumed : ExploreEvent
 }
 
 sealed interface ExploreEffect : UiEffect {
@@ -146,12 +187,16 @@ class ExploreViewModel(
     private val profileUniversityState: Flow<University?>? = null,
     private val sessionState: StateFlow<SessionState> = MutableStateFlow(SessionState.Anonymous),
     private val getUniversities: com.thehouse.app.domain.usecase.GetUniversitiesUseCase? = null,
+    private val mapRooms: MapRoomsUseCase? = null,
+    private val deviceLocationProvider: DeviceLocationProvider? = null,
 ) : BaseViewModel<ExploreUiState, ExploreEvent, ExploreEffect>(ExploreUiState()) {
 
     val isOnline: StateFlow<Boolean> = connectivityObserver?.isOnline ?: MutableStateFlow(true)
     private var roomsJob: Job? = null
+    private var mapJob: Job? = null
     private var sessionJob: Job? = null
     private var searchGeneration = 0
+    private var mapGeneration = 0L
     private var lastLoadedFiltersKey: String? = null
     private val searchEnabled = searchRooms != null
 
@@ -201,6 +246,22 @@ class ExploreViewModel(
             updateState { it.copy(rooms = RoomSearchState.Empty) }
         }
 
+        // D24: invalidaciones de mutación refrescan marcadores/lista cuando aplica.
+        launch {
+            MutationSyncBus.events.collect { event ->
+                if (!MutationSyncBus.isEventValid(event)) return@collect
+                val affectsRooms = event.resource == MutationSyncBus.Resource.ROOM ||
+                    event.resource == MutationSyncBus.Resource.BUILDING ||
+                    event.resource == MutationSyncBus.Resource.PUBLICATION
+                if (!affectsRooms) return@collect
+                if (uiState.value.viewMode == ExploreViewMode.MAP) {
+                    uiState.value.mapBbox?.let { loadMapMarkers(it, force = true) }
+                } else {
+                    loadRooms(refresh = true)
+                }
+            }
+        }
+
         if (getUniversities != null) {
             launch {
                 val result = try {
@@ -247,6 +308,7 @@ class ExploreViewModel(
                     )
                 }
                 loadRooms(refresh = true)
+                if (uiState.value.viewMode == ExploreViewMode.MAP) uiState.value.mapBbox?.let { loadMapMarkers(it, force = true) }
             }
             is ExploreEvent.DraftFilterChanged -> updateState {
                 it.copy(filterDraft = event.draft, filterValidationError = null)
@@ -260,6 +322,7 @@ class ExploreViewModel(
                 }
                 updateState { it.copy(filters = candidate, filterValidationError = null) }
                 loadRooms(refresh = true)
+                if (uiState.value.viewMode == ExploreViewMode.MAP) uiState.value.mapBbox?.let { loadMapMarkers(it, force = true) }
             }
             ExploreEvent.ClearFilters -> {
                 val currentUniversity = uiState.value.filters.universityId
@@ -274,7 +337,10 @@ class ExploreViewModel(
                     )
                 }
                 // Evita peticiones duplicadas cuando no había nada que limpiar.
-                if (!unchanged) loadRooms(refresh = true)
+                if (!unchanged) {
+                    loadRooms(refresh = true)
+                    if (uiState.value.viewMode == ExploreViewMode.MAP) uiState.value.mapBbox?.let { loadMapMarkers(it, force = true) }
+                }
             }
             ExploreEvent.ToggleFilters -> {
                 // Al abrir, sincroniza el borrador con los filtros aplicados.
@@ -289,9 +355,28 @@ class ExploreViewModel(
                     )
                 }
             }
-            ExploreEvent.RefreshRoomsClicked -> loadRooms(refresh = true)
+            ExploreEvent.RefreshRoomsClicked -> {
+                loadRooms(refresh = true)
+                if (uiState.value.viewMode == ExploreViewMode.MAP) uiState.value.mapBbox?.let { loadMapMarkers(it, force = true) }
+            }
             ExploreEvent.LoadMoreRoomsClicked -> loadMoreRooms()
             is ExploreEvent.FavoriteRoomClicked -> toggleRoomFavorite(event.roomId)
+            ExploreEvent.ToggleViewMode -> {
+                val next = if (uiState.value.viewMode == ExploreViewMode.LIST) ExploreViewMode.MAP else ExploreViewMode.LIST
+                updateState { it.copy(viewMode = next) }
+                if (next == ExploreViewMode.MAP) {
+                    // Si ya hay bbox estable, recargar; si no, centrar en universidad.
+                    val bbox = uiState.value.mapBbox
+                    if (bbox != null) loadMapMarkers(bbox) else centerOnUniversityInternal()
+                }
+            }
+            is ExploreEvent.MapBboxChanged -> onMapBboxChanged(event.bbox)
+            is ExploreEvent.MarkerSelected -> selectMarker(event.markerId)
+            ExploreEvent.ClearMarkerSelection -> updateState { it.copy(selectedMarkerId = null, selectedRoom = null) }
+            ExploreEvent.CenterOnUniversity -> centerOnUniversityInternal()
+            ExploreEvent.CenterOnUserLocation -> requestUserLocation()
+            is ExploreEvent.UserLocationResolved -> handleUserLocation(event.result)
+            ExploreEvent.PendingCenterConsumed -> updateState { it.copy(pendingCenter = null) }
         }
     }
 
@@ -308,6 +393,8 @@ class ExploreViewModel(
             )
         }
         loadRooms(refresh = true)
+        if (uiState.value.viewMode == ExploreViewMode.MAP) uiState.value.mapBbox?.let { loadMapMarkers(it, force = true) }
+        if (uiState.value.viewMode == ExploreViewMode.MAP) centerOnUniversityInternal()
     }
 
     fun load() {
@@ -463,6 +550,105 @@ class ExploreViewModel(
                 else -> CatalogLoadState.Empty
             }
             it.copy(query = query, properties = state)
+        }
+    }
+
+    private fun onMapBboxChanged(bbox: Bbox) {
+        val current = uiState.value.mapBbox
+        if (current == bbox) return
+        updateState { it.copy(mapBbox = bbox) }
+        if (!bbox.isValid()) {
+            updateState { it.copy(mapState = MapLoadState.ViewportTooWide("Acerca el mapa para ver alojamientos en esta zona."), mapMarkers = emptyList()) }
+            return
+        }
+        if (uiState.value.viewMode == ExploreViewMode.MAP) loadMapMarkers(bbox)
+    }
+
+    private fun loadMapMarkers(bbox: Bbox, force: Boolean = false) {
+        val useCase = mapRooms ?: return
+        val filters = uiState.value.filters
+        if (filters.universityId.isNullOrBlank()) {
+            updateState { it.copy(mapState = MapLoadState.Empty, mapMarkers = emptyList()) }
+            return
+        }
+        if (!bbox.isValid()) {
+            updateState { it.copy(mapState = MapLoadState.ViewportTooWide("Acerca el mapa para ver alojamientos en esta zona."), mapMarkers = emptyList()) }
+            return
+        }
+        mapJob?.cancel()
+        val generation = ++mapGeneration
+        updateState { it.copy(mapState = MapLoadState.Loading, mapRequestGeneration = generation) }
+        mapJob = launch {
+            try {
+                val result = useCase(filters.toDomain(page = 1), bbox)
+                if (generation != mapGeneration) return@launch
+                result.fold(
+                    onSuccess = { mapResult ->
+                        val markers = mapResult.items
+                        updateState {
+                            val selectedStillPresent = it.selectedMarkerId?.let { id -> markers.any { m -> m.id == id } } == true
+                            it.copy(
+                                mapMarkers = markers,
+                                mapState = if (markers.isEmpty()) MapLoadState.Empty else MapLoadState.Content(markers.size),
+                                selectedMarkerId = if (selectedStillPresent) it.selectedMarkerId else null,
+                                selectedRoom = if (selectedStillPresent) it.selectedRoom else null,
+                            )
+                        }
+                    },
+                    onFailure = { e ->
+                        if (generation != mapGeneration) return@launch
+                        updateState { it.copy(mapState = MapLoadState.Error("No pudimos cargar el mapa. Reintenta."), mapMarkers = emptyList()) }
+                    },
+                )
+            } catch (ce: CancellationException) {
+                throw ce
+            }
+        }
+    }
+
+    private fun selectMarker(markerId: String) {
+        val marker = uiState.value.mapMarkers.firstOrNull { it.id == markerId } ?: return
+        // Buscar resumen en resultados de lista cargados; si no, usar datos del marcador.
+        val room = uiState.value.visibleRooms().firstOrNull { it.roomId == markerId }
+            ?: (uiState.value.rooms as? RoomSearchState.Content)?.items?.firstOrNull { it.roomId == markerId }
+        updateState { it.copy(selectedMarkerId = markerId, selectedRoom = room) }
+        // Si no tenemos el room en memoria, no inventamos; la tarjeta usa marker+room disponible.
+    }
+
+    private fun centerOnUniversityInternal() {
+        // El contrato de universidades no expone lat/lng; no inventar coordenadas.
+        // Fallback legítimo: primer alojamiento con approxLocation contractual,
+        // luego marcador, luego ubicación del usuario si ya existe.
+        val roomCenter = (uiState.value.rooms as? RoomSearchState.Content)?.items?.firstOrNull()?.approxLocation
+            ?: uiState.value.mapMarkers.firstOrNull()?.approxLocation
+        when {
+            roomCenter != null -> updateState { it.copy(pendingCenter = MapCenter(roomCenter.lat, roomCenter.lng, 14.0)) }
+            uiState.value.userLocation != null -> {
+                val loc = uiState.value.userLocation!!
+                updateState { it.copy(pendingCenter = MapCenter(loc.lat, loc.lng, 14.0)) }
+            }
+        }
+    }
+
+    private fun requestUserLocation() {
+        val provider = deviceLocationProvider ?: return
+        launch {
+            val result = provider.currentLocation(fineGranted = false, coarseGranted = true)
+            handleUserLocation(result)
+        }
+    }
+
+    private fun handleUserLocation(result: LocationResult) {
+        when (result) {
+            is LocationResult.Success -> updateState {
+                it.copy(userLocation = result.location, pendingCenter = MapCenter(result.location.lat, result.location.lng, 15.0))
+            }
+            is LocationResult.PermissionDenied, is LocationResult.PermanentlyDenied -> {
+                sendEffect(ExploreEffect.Message("Ubicación no disponible. Puedes seguir explorando con la universidad seleccionada."))
+            }
+            else -> {
+                sendEffect(ExploreEffect.Message("No pudimos obtener tu ubicación actual."))
+            }
         }
     }
 }

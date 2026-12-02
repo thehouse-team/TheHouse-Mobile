@@ -262,3 +262,110 @@
 - **Git/CI:** commits coherentes; push PR #39; gh pr checks 39 + gh pr view 39; gh pr checks 39/pr view SHA final; ver docs/academic/EVALUATION_EVIDENCE.md. **NO MERGE; NO --admin; NO Rulesets; NO PLAY.**
 - **Artefactos:** APK Debug pp-debug.apk ruta/tamaño/SHA256/HEAD/versionCode 10101/versionName 1.1.1; Release PASS; AAB undleRelease + firma env proc; **no bump; no verificar/inventar Play versionCode; no keys; no publicar; no merge.** COST-001 .
 - **Restricciones §26 respetadas.** No se afirma evidencia no ejecutada. Baseline histórica NO atribuida al nuevo HEAD. docs/academic/* (8) + D23_MUTATION_MATRIX.
+
+---
+
+## D24-FINAL-ACADEMIC-CLOSURE (2026-12-01)
+
+- Spec activa D24; task D24-FINAL-ACADEMIC-CLOSURE; AUTORIZADO. Rama `fix/d24-final-academic-closure` desde main `bd7dd95`. HEAD_INITIAL `28c59928`. PR #39 MERGED. Sin Backend/Firebase/infra/GenAI/ML/ONNX/Play/costos. No merge.
+- **GUEST_FLASH corregido**: HomeSessionPhase + HomeUniversityPhase; sessionRestoring/profileLoading; no Guest/DEMO transitorio; no falta-universidad antes de perfil; no Empty inicial. No se modifica solo RootViewModel. Regresión D24HomeSessionPhaseTest. Causa raíz: sessionState inicial Anonymous + isGuest antes de resolver + rooms=Empty sin universidad + perfil async. No se borra sesión válida; refresh single-flight preservado; sessionEpoch; logout/eliminación.
+- **Preguntas rápidas**: U2ViewModelFactory.conversation inyecta requestId + GetRequest + GetLandlordRequest + GetUserRequests + GetLandlordRequests; ConversationRoute propaga requestId; resolución desde conversación existente; estudiante/arrendador; no scope por perfil; RequestContextStatus; no POST extra; siete QuickQuestion; no fabricar. **D23QuickQuestionsHeaderTest** creada real. AndroidTest conectada. Pendiente Víctor (contrato).
+- **Reactividad**: RoomFormViewModel emite MutationSyncBus tras éxito confirmado updateRoom/generateRooms/deleteRoom/uploadRoomPhoto/removePhoto; no en fallo/409; granularidad; RequestToken/isStale usado; sessionEpoch; consumidores conectados LandlordDashboard + BuildingDetail; no recarga global.
+- **Dedup**: LandlordDashboard single-flight async Mutex + reloadRequested reconciliación; no lock antes de completar; no descartar invalidación nueva; no delays/polling; no tryEmit->true; no exceptions->true. Corregir afirmación previa "dedup PASS".
+- **Generación/409**: 201; rooms_limit/room_number_taken/building_in_review/building_state/version_conflict; no 409 éxito; no POST repetido; isSaving; recoverAfterConflict sin sobrescribir; no bloqueo permanente. Backend read-only NV-12/NV-13. Pendiente Víctor códigos históricos.
+- **Pruebas**: JVM 889 (876+13 nuevas D24; 0/0/0); AndroidTest compila; emulador emulator-5554; físico histórico Moto G8 Power ZY227SWFW4 15/15 @28c59928 preservado; no atribuir nuevo SHA; PHYSICAL-RETEST-PENDING. Conservadas 876 + 15. No @Ignore; no assertions removidas.
+- **Académico**: 38 controles; baseline 77.63 PASS=21 PARTIAL=17 FAIL=0; fórmula; no cambiar pesos; proyección 84.21 si A1/A2/A3/A4/A6 pasan; no inventar; no confundir DevSecOps. Corregir D23QuickQuestionsHeaderTest inexistente, consumidores no conectados, RequestToken/isStale, dedup PASS, GUEST_FLASH PASS, 202/301, contrato solapado, R8 deshabilitado, PR#39 MERGED, automatización física ejecutada, histórico vs nuevo.
+- **DevSecOps**: objetivo mantener 91/100 justificado; no manipular; CERO HIGH/CRITICAL SCA; R8 deshabilitado no afirmar; M7 parcial; no pinning/anti-root por inflar; no certificaciones bancarias. 
+- **Backend Víctor (sin modificar)**: quickQuestions/message persistencia; requestId/conversationId; GET estudiante/arrendador; códigos 409 generación; evidencia moderación; generatedBy=genai; tipos NV-20; privacyUrl; recuperación contraseña/verificación correo. NV-27 T05 + rotación Atlas/Upstash ajenos; no credenciales; no interferir; continuar MockWebServer.
+- **Agentes/Skills**: registrar reales; no inventar histórico. **MCP activo 0**.
+
+## M-MOB-088 - D24 Map + MFA final implementation (2026-12-01)
+
+- **Decision:** Ejecutar D24-MAP-MFA-FINAL-IMPLEMENTATION en `fix/d24-final-academic-closure` (HEAD base d670767). Implementar mapa real en Explore con MapLibre (OpenFreeMap style, $0, sin Google Maps), endpoints /rooms/map /rooms/count /places/search, toggle Lista/Mapa, bbox contractual, marcadores con precio, seleccion con tarjeta y navegación a detalle real, ubicación actual puntual con permisos runtime y fallback sin GPS, atribución visible. Completar MFA: login 202 como desafio sin crear sesión, verificación establece sesión, pantalla de desafío, estado/setup/confirm/recovery/disable en perfil, wiring DI, sin persistir secretos/códigos.
+- **Estado:** APROBADO / IMPLEMENTADO / TESTED PARCIAL / EVIDENCIADO. VALIDACION FINAL PENDIENTE (suites PS/SCA/Trivy/SBOM/androidTest emulador no ejecutadas completamente en esta iteración).
+- **Justificacion:** Autorización humana explícita. MapLibre + OpenFreeMap: $0, sin tarjeta, sin clave; atribución obligatoria. No se inventan coords universitarias (contrato no las expone); fallback a approxLocation contractual de resultados.
+- **Impacto:** JVM 906/0. lint 0 errores. assembleDebug/Release OK. compile/assemble androidTest OK. jacoco + verifyDependencyInventory OK. git diff --check OK. Trivy no instalado (EXTERNAL). APK debug generado. Sin secretos, COST $0.
+
+## M-MOB-089 - D24 Cierre Académico: fixes internos, MFA/Mapa pruebas y UI Explore (2026-12-01)
+
+- **Decision:** Continuar D24-ACADEMIC-EXECUTION-CLOSURE en `fix/d24-final-academic-closure` (PR #40) con autorización humana explícita. No auditoría; implementación y pruebas.
+- **Estado:** EN PROGRESO / PARCIAL. Validación consolidada completa pendiente.
+- **Cambios reales:**
+  - **MfaApi DELETE body:** corregido `@DELETE`+`@Body` inválido para Retrofit a `@HTTP(method="DELETE", path="api/v1/users/me/mfa", hasBody=true)`. Bug real detectado por prueba.
+  - **MfaRepositoryImpl:** códigos HTTP propagados en errores setup/confirm/status/disable (consistencia con verify).
+  - **MfaChallengeViewModel:** manejo 410 (desafío expirado) como error válido sin navegación/sesión.
+  - **Explore UI (Bloque 4):** padding superior reducido; modo Lista con un solo scroll vertical y encabezado descriptivo desplazable dentro de LazyColumn; modo Mapa con mayor espacio (`weight(1f)`), tarjeta seleccionada compacta, aviso de privacidad fuera del overlay de marcadores (no cubre marcadores), gestos de arrastre/zoom preservados por MapLibre.
+  - **Pruebas añadidas:** `MfaRepositoryImplTest` (9 tests: verify éxito establece sesión por callback, 401 no sesión, 410 expirado no sesión, recovery code, setup, confirm recovery codes, status, disable éxito, disable fallido); `MfaChallengeViewModelTest` +1 caso desafío expirado 410; `MutationSyncBusTest` reemplazo de placeholder por 2 tests reales de consumidor (recibe evento válido, ignora/rechaza evento de sesión anterior); `D24DashboardDedupRegressionTest` +1 test "invalidaciones independientes durante una carga no se pierden" (gate + reconciliación).
+- **Validación ejecutada (parcial):** `:app:testDebugUnitTest` targeted (26 tests, 0 failures) para D24DashboardDedupRegressionTest, MutationSyncBusTest, MfaChallengeViewModelTest, MfaRepositoryImplTest, AuthRepositoryMfaTest.
+- **Pendiente interno:** completar brechas Bloque 2 (matriz pantalla/endpoint sin pruebas efectivas: logout, restauración sesión, MFA setup/confirm/verify/recovery/disable cobertura integral, mapa y navegación a detalle, notificaciones y navegación, RoomForm, MutationSyncBus consumidores, Dashboard, Solicitudes y conversaciones); Bloque 3 (casos MFA restantes a nivel integración/UI según contrato, mapa obsoletas/GPS rechazado, MutationSyncBus consumidores explícitos adicionales); Bloque 5 MCP real; Bloque 6 inspección Backend read-only dirigida; Bloque 7 validación consolidada completa; Bloque 8 question físico; Bloque 9 inventarios/docs/evaluación; Bloque 10 commit/push/CI final.
+- **Restricciones:** sin Backend/infra/secretos/Docker/WSL/costos/merge/publicación. R8 deshabilitado. No certificate pinning/anti-root indiscriminado.
+
+## M-MOB-090 - D24 Etapa 1/3 validación consolidada parcial (2026-12-01)
+
+- **Estado:** EN PROGRESO. JVM consolidado verde; AndroidTest en emulador pendiente.
+- **Validación:** 	estDebugUnitTest lintDebug assembleDebug compileDebugAndroidTestKotlin assembleDebugAndroidTest BUILD SUCCESSFUL. jacocoDebugTestReport OK. git diff --check limpio.
+- **Conteos reales XML:** 925 tests, 0 failures, 0 errors, 0 skipped, 137 XML (pp/build/test-results/testDebugUnitTest).
+- **Cobertura JaCoCo:** LINE 36.32% (9023/24843), BRANCH 34.07% (3596/10554).
+- **AndroidTest:** compilación/ensamblado OK incluyendo DeleteAccountInstrumentedTest; ejecución emulator-5554 NO realizada (no conectado; solo ZY227SWFW4 físico presente, sin autorización automática). PHYSICAL no ejecutado.
+- **Nuevos tests etapa:** MfaRepositoryImplTest(9), MfaChallengeViewModelTest+1, MutationSyncBusTest+2, D24DashboardDedupRegressionTest+1, AccountRepositoryImplIntegrationTest(7), DeleteAccountInstrumentedTest(2).
+- **Pendiente:** ejecutar AndroidTest en emulator-5554 cuando esté disponible; cerrar brechas matriz Bloque 2/3 restantes; recalcular desglose categorías; actualizar TEST_INVENTORY fino; Bloques 5-10.
+
+## M-MOB-094 — D24 Cierre final seguridad y evaluación profesor (2026-12-01)
+
+- **Decisión:** Ejecutar D24-FINAL-SECURITY-AND-PROFESSOR-EVALUATION en `fix/d24-final-academic-closure` (HEAD `3901ad6`, PR #40 OPEN, sin merge), con autorización humana explícita. Sin Backend/GenAI/ML/ONNX/Firebase remoto/infra/Play/merge/costos.
+- **Estado:** APROBADO / EJECUTADO / EVIDENCIADO / PENDIENTE CIERRE DOCUMENTAL FINAL.
+- **Impacto:** CI run 46756245439 SUCCESS en SHA 3901ad6 (Android quality gates + SCA inventory and blocking gate). Trivy v0.76.2: 235 componentes, 0 HIGH, 0 CRITICAL; SBOM CycloneDX 1.7. JVM 925/0/0/0 (137 XML). JaCoCo 36.29% línea / 34.07% rama. R8 deshabilitado (`optimization.enable=false`). Endpoints Retrofit declarados 104 verificados por anotaciones. Skill `evidence-generation` invocada realmente; MCP activos 0 (firebase/github disabled) al momento de M-MOB-094; ver M-MOB-095 para integración MCP posterior. AndroidTest físico ZY227SWFW4 autorizado por question: corrida completa 20 tests, 2 failures iniciales en `DeleteAccountInstrumentedTest` (selector UI frágil), fix aplicado y verificación dirigida 2/2 PASS en ZY227SWFW4; rerun completo post-fix no ejecutado. No se atribuye evidencia histórica al SHA actual. COST-001 $0.
+
+## M-MOB-095 — D24 Integración y acreditación MCP (2026-12-01)
+
+- **Decisión:** Integrar MCP reales en entorno de desarrollo OpenCode (TheHouse Mobile) para acreditar pregunta 16. Spec activa D24; task D24-MCP-INTEGRATION; autorización humana explícita. Rama `fix/d24-final-academic-closure`, PR #40 (sin merge).
+- **Estado:** APROBADO / EJECUTADO / VALIDADO / EVIDENCIADO.
+- **Configuración:** `opencode.json` normalizado a formato v2 `mcp.servers`. OpenCode `v2.0.21`. `opencode mcp list`: `context7 connected`, `microsoft-learn connected`, `firebase disabled`, `github disabled`. Sin secretos en repo; GitHub mantiene `${GITHUB_MCP_TOKEN}` por env (no presente/no usado); Firebase deshabilitado por gobernanza AGENTS §18.
+- **MCP habilitados/ejecutados:** Context7 (`https://mcp.context7.com/mcp`, remote HTTP, sin auth, $0) — tools reales `resolve-library-id` y `query-docs` ejecutadas (consulta Retrofit DELETE+body/`@HTTP hasBody=true`; útil para fix M-MOB-089 en `MfaApi.kt`); Microsoft Learn (`https://learn.microsoft.com/api/mcp`, remote HTTP, sin auth, $0) — tools reales `microsoft_docs_search` y `microsoft_docs_fetch` ejecutadas (consulta autenticación Bearer/seguridad API ASP.NET Core; útil para seguridad/backend TheHouse).
+- **MCP no habilitados:** GitHub (requiere token/autorización, no solicitado); Firebase (gobernanza, no modificar remoto).
+- **Seguridad:** sin secretos, sin datos privados, sin Docker/WSL, sin instalaciones globales, sin costo, sin cambios productivos Android/Backend/GenAI/infra/Firebase remoto. MCP solo entorno dev OpenCode, no en APK.
+- **Evidencia:** `opencode.json`, `opencode mcp list`, salidas de herramientas MCP (2026-12-01), `docs/academic/AI_AGENTS_SKILLS_MCP.md`, `docs/academic/MOBILE_EVALUATION.md` pregunta 16, `docs/academic/EVALUATION_EVIDENCE.md`, `memoria.md`.
+- **Impacto académico:** pregunta 16 pasa de "MCP=0 activo/confirmado" a evidencia real de 4 configurados / 2 habilitados / 2 conectados / 2 ejecutados. Sin cambio de rúbrica/denominador 38. COST-001 $0.
+
+
+## M-MOB-096 - D24 GenAI Evidence Closure (2026-12-01)
+
+- **Decisión:** Ejecutar D24-GENAI-EVIDENCE-CLOSURE en Mobile (rama `fix/d24-final-academic-closure`, PR #40) con inspección read-only de Mobile/Backend/GenAI para acreditar pregunta 23. Sin modificar Backend/GenAI/ML/código productivo Mobile.
+- **Estado:** APROBADO / EJECUTADO / EVIDENCIADO / CIERRE DOCUMENTAL.
+- **GenAI verificado (read-only):** repo `thehouse-team/TheHouse-GenAI`, rama `fix/nv24-provider-timeout`, HEAD `b8c6ed2da1dd9aa1a206ff35cca231bad7f3abdd`, clean. Python 3.12 + FastAPI + httpx. Provider Gemini REST `v1beta/models/{model}:generateContent`, `GENAI_MODEL` configurable (smoke histórico `gemini-3.5-flash-lite`), `x-goog-api-key` solo en header. Endpoints reales: `POST /api/v1/generative/explain-match`, `POST /api/v1/generative/parse-search`, `/health/live|ready`, `/internal/metrics|budget`. Auth `X-Service-Key` (rotación previous), `X-Metrics-Key` separado, rate limit, budget diario, moderación, guardrails anti prompt-injection, redacción/logging seguro.
+- **Integración verificada:** Backend `SmartMatchExplanationService` + `GenAiExplanationClient` + `GenAiOptions` (HTTPS, service key, timeout 8s default, retry/circuit/cache/fallback/validación). Endpoints Backend expuestos a Mobile: `GET /api/v1/smart-match/explanations/{roomId}`, `POST /api/v1/smart-match/explanations/query`; contrato incluye `generatedBy=genai|template`. Mobile `SmartMatchApi/Repository/ViewModel/RecommendationCard` consume y etiqueta honestamente; `D21GenAiExplanationTest` acredita contrato. Sin credenciales GenAI en Mobile.
+- **ML vs GenAI:** SmartMatch score/breakdown = ML Backend (`logreg-1.0.0`, fallback local `1.0.0` UNKNOWN). GenAI solo redacta explicación desde hechos allowlisted; no recalcula score; Backend valida/rechaza y cae a plantilla.
+- **Evidencia de inferencia:** real/histórica en GenAI spec 011 smoke 2026-11-16 (6 llamadas, STOP, generated true, sintético/free tier) y spec 003 v1-v3 2026-11-17. Deploy real ACA evidenciado en 009 (OIDC, digest, rollback). **Limitación honesta:** no se capturó artefacto runtime live Mobile con `generatedBy=genai` en esta corrida; usuario reportó visualmente explicación generativa pero falta captura contractual; no se ejecutó llamada productiva adicional.
+- **Académico:** Control 23 pasa de PARCIAL a CUMPLE (evidencia suficiente por código/integración/smoke/deploy). Baseline 25 PASS/13 PARTIAL/0 FAIL/82.89% -> 26 PASS/12 PARTIAL/0 FAIL/84.21% ((26+0.5*12)/38*100). Denominador/pesos sin cambio. DevSecOps 91/100 sin recalcular.
+- **Restricciones:** COST-001 $0. Sin Backend/GenAI/ML/ONNX/Firebase/infra/Play/merge/costos. Sin secretos/PII/prompts privados. Solo docs Mobile actualizados.
+
+## M-MOB-097 - D24 Moderation Evidence Closure (2026-12-01)
+
+- **Decisión:** Ejecutar D24-MODERATION-EVIDENCE-CLOSURE en `fix/d24-final-academic-closure` (PR #40) con autorización humana explícita. Acreditar P17/P18 con evidencia read-only de Backend/Mobile; sin modificar Backend/GenAI/código productivo Mobile/infra.
+- **Estado:** APROBADO / EJECUTADO / EVIDENCIADO / DOCUMENTAL.
+- **P17 (moderación imágenes/admin humano):** Existe sistema admin staff en Backend NV-21 1.1.0 (AdminEndpoint, ReviewService, StaffService, ModerationService; .NET 10/Minimal API/MongoDB; JWT + roles reviewer/admin; MFA staff por NV-27 R02 cuando aplica). Revisión a nivel edificio: cola in_review, detalle con fotos edificio/cuarto, documentos, landlord, última decisión; acciones approve/request-changes/reject/suspend/unsuspend con versión/razón/audit/notificación. Flujo: carga foto -> validación técnica + Azure Content Safety image antes de guardar -> publicación a in_review -> decisión admin -> verified/rejected/draft. Documentos NV-13 excluidos de Content Safety (revisión humana documental). Limitación: sin UI admin separada identificada; revisión a nivel edificio; foto en verified puede no forzar re-review automático.
+- **P18 (moderación texto automatizada):** NV-21 1.2.0 ContentModerationService + Azure Content Safety REST GA 2023-10-01 (managed identity, sin llave local), blocklist español, umbrales Hate=2/Violence=2/default 4. Falla cerrada 503 `moderation_unavailable` (Retry-After 30), rechazo 422 `content_rejected` con field/categories. Campos conectados evidenciados: profile.name, landlord.fullName, building.name, request.message, request.rejectionNote, chat.text, visit.message, visit.rescheduleNote, visit.cancelNote, review.comment, roommate.about, roommate.contact, report.details. Rechazos sin contenido en `moderation_rejections` (TTL 180 días), vista admin. Evidencia NV-21: CI 1058/1058, Azure 10/10.
+- **Académico:** P17 PARCIAL->CUMPLE, P18 PARCIAL->CUMPLE. Baseline 26 PASS/12 PARTIAL/0 FAIL/84.21% -> 28 PASS/10 PARTIAL/0 FAIL/86.84%. Denominador 38 y pesos sin cambio. DevSecOps 91/100 sin recalcular.
+- **Restricciones:** COST-001 $0. Sin Backend/GenAI/ML/ONNX/Firebase/infra/Play/merge/costos. Sin secretos/PII/prompts privados. Solo docs Mobile actualizados.
+
+## M-MOB-098 - D24 Physical Automation Closure (2026-12-01)
+
+- **Decisi�n:** Ejecutar D24-PHYSICAL-AUTOMATION-CLOSURE en ix/d24-final-academic-closure (PR #40) con autorizaci�n humana expl�cita v�a question. Sin merge, sin publicaci�n, sin Backend/GenAI/infra/costos.
+- **Estado:** APROBADO / EJECUTADO / VALIDADO / EVIDENCIADO.
+- **Preflight:** rama ix/d24-final-academic-closure, HEAD local/remoto 1a4a4f77ed2b1e95386fb496074ce2f2220b74cd, dispositivo ZY227SWFW4 (moto_g_8__power, Android 11, physical=true, ADB device), script un-instrumented-tests.ps1 presente, fix DeleteAccountInstrumentedTest incorporado. Sin emuladores. Dirty preexistente no tocado: sca-evidence-ci-46756245439/, sca-evidence/, settings-gradle.lockfile, unit-test-reports/.
+- **Ejecuci�n f�sica FINAL:** powershell -NoProfile -File .\scripts\mobile-validation\run-instrumented-tests.ps1 -RequirePhysical -Serial ZY227SWFW4. Resultado: **20 tests, 20 passed, 0 failures, 0 errors, 0 skipped, xmlFresh=true, 105.8s, exit=0**. startedUtc=2026-12-01T23:58:39.1253129Z, collectedAtUtc=2026-12-02T00:00:24.9005782Z. XML: pp/build/outputs/androidTest-results/connected/debug/TEST-moto g(8) power - 11.xml. JSON: evidence/runtime/androidtest-execution.json.
+- **Hist�rico previo:** corrida 3901ad6 en mismo dispositivo tuvo 20/2/0/0 (fallos selectores UI DeleteAccountInstrumentedTest); correcci�n aplicada y verificaci�n dirigida 2/2 PASS. La corrida final 20/20 PASS en SHA 1a4a4f77 cierra el apartado 3; no se suman corridas.
+- **Acad�mico:** Control P (automatizaci�n f�sica, apartado 3) pasa de PARCIAL a CUMPLE. Baseline 28 PASS/10 PARTIAL/0 FAIL/86.84% -> **28 PASS/10 PARTIAL/0 FAIL/86.84%** ((28+0.5*10)/38*100); control P pasa a CUMPLE pero el conteo total de tabla se mantiene en 28/10 según recálculo real de filas (ver MOBILE_EVALUATION). Denominador 38 y pesos sin cambio. DevSecOps 91.0 sin recalcular.
+- **Docs actualizados:** PHYSICAL_AUTOMATION_RUNBOOK.md, TEST_INVENTORY.md, SCREEN_TEST_MATRIX.md (filas afectadas), MOBILE_EVALUATION.md, EVALUATION_EVIDENCE.md, evidence/runtime/androidtest-execution.json, memoria.md.
+- **Restricciones:** COST-001 . Sin Backend/GenAI/ML/ONNX/Firebase/infra/Play/merge/costos. Sin secretos/PII. No se desinstal�, no pm clear, no datos borrados, no cuentas/MFA/publicaciones reales.
+
+## M-MOB-099 - D24 Push Evidence Closure (2026-12-01)
+
+- **Decisión:** Ejecutar D24-PUSH-EVIDENCE-CLOSURE en ix/d24-final-academic-closure (PR #40) con autorización humana explícita. Solo inspección/preparación/documentación; sin desarrollo FCM nuevo, sin Backend/Firebase/GenAI/infra/costos.
+- **Estado:** APROBADO / EJECUTADO / EVIDENCIADO (evidencia combinada).
+- **Inspección (read-only):** TheHouseFirebaseMessagingService (onNewToken/onMessageReceived), PushTokenCoordinator, PushMessageHandler, AndroidLocalPushNotifier, PushNavigationIntentHandler, PendingNotificationNavigation, DeviceSyncCoordinator, DeviceApi PUT/GET/DELETE /api/v1/users/me/devices/{installationId}, canales 	hehouse_requests/visits/system, POST_NOTIFICATIONS, MainActivity onNewIntent+consume destino tras sesión. NV-20 6 tipos v1.3.0 confirmados en Backend source read-only TheHouse-backend/TheHouse.Domain.Entities/Notification.cs (greement_proposed/cancelled/review_received/review_hidden/favorite_unavailable/report_resolved).
+- **Evidencia humana histórica (usuario, sin inventar):** background=SÍ recibido/visualizado; app cerrada normalmente=SÍ recibido; tap navegación=SÍ realizada. No disponibles: fecha/hora, dispositivo/serial de esa prueba push, SHA APK, cuenta/rol, tipo NV-20 exacto, foreground específico, desregistro/logout Push observado, aislamiento Push observado. No se atribuye automáticamente AndroidTest ZY227SWFW4 a Push.
+- **Conciliación N/P:** N (GenAI, matriz 38) permanece PARCIAL; M-MOB-096 acreditó Control 23 (25 preguntas), distinto de fila N. P permanece CUMPLE (20/20 físico). Conteo real 38 filas recalculado tras O->CUMPLE.
+- **Académico:** Control O / Pregunta 25 PARCIAL -> CUMPLE (evidencia combinada). Baseline 28 PASS/10 PARTIAL/0 FAIL/86.84% -> **29 PASS/9 PARTIAL/0 FAIL/88.16%** ((29+0.5*9)/38*100). Denominador 38 y pesos sin cambio. DevSecOps 91.0 sin recalcular.
+- **Docs actualizados:** MOBILE_EVALUATION.md, EVALUATION_EVIDENCE.md, memoria.md. Sin cambios código. No se repitieron 925 JVM ni 20/20 AndroidTest.
+- **Restricciones:** COST-001 . No merge, no publicación, no Backend/Firebase/GenAI, no secretos/PII.

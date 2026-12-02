@@ -130,13 +130,7 @@ fun HomeScreen(
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                 Text(
-                    text = if (state.isGuest) {
-                        "Hola, invitado 👋"
-                    } else if (displayName.isNotBlank()) {
-                        "Hola, $displayName 👋"
-                    } else {
-                        "Hola 👋"
-                    },
+                    text = if (!state.sessionResolved || state.sessionPhase == HomeSessionPhase.RESTORING) { "Hola �Y'<" } else if (state.sessionPhase == HomeSessionPhase.GUEST || state.isGuest) { "Hola, invitado �Y'<" } else if (displayName.isNotBlank()) { "Hola, $displayName �Y'<" } else { "Hola �Y'<" },
                     style = MaterialTheme.typography.headlineMedium,
                     color = MaterialTheme.colorScheme.onBackground,
                     modifier = Modifier.semantics { contentDescription = "Saludo de inicio" },

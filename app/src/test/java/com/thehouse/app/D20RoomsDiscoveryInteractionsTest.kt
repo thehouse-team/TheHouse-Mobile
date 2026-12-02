@@ -66,7 +66,7 @@ class D20RoomsDiscoveryInteractionsTest {
         response: String = """{"items":[$roomJson],"page":1,"pageSize":20,"totalItems":1,"totalPages":1}""",
         failWith: Throwable? = null,
         onCall: (RoomSearchFilters) -> Unit = {},
-    ) = object : RoomApi {
+    ) = object : com.thehouse.app.testutil.SearchStubRoomApi() {
         override suspend fun getRoom(id: String): RoomDetailResponseDto = error("no usado en este test")
         override suspend fun searchRooms(
             universityId: String,
@@ -338,7 +338,7 @@ private class LegacyAuthRepo : com.thehouse.app.domain.repository.AuthRepository
     override suspend fun register(
         name: String, email: String, password: String, acceptedTerms: Boolean, acceptedPrivacy: Boolean,
     ) = Result.success(null)
-    override suspend fun login(email: String, password: String) = Result.success(null)
+    override suspend fun login(email: String, password: String): Result<com.thehouse.app.domain.repository.LoginOutcome> = Result.success(com.thehouse.app.domain.repository.LoginOutcome.Authenticated(null))
     override suspend fun logout() = Result.success(Unit)
     override suspend fun refreshAccessToken() = Result.success(null)
     override suspend fun getCurrentUser() = Result.success(null)

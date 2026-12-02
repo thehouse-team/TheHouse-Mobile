@@ -4,13 +4,26 @@ import com.thehouse.app.data.error.DataError
 import com.thehouse.app.data.error.toDomainError
 import com.thehouse.app.data.remote.api.RoomApi
 import com.thehouse.app.data.remote.dto.room.ApproxLocationDto
+import com.thehouse.app.data.remote.dto.room.PlaceItemDto
+import com.thehouse.app.data.remote.dto.room.PlaceSearchResponseDto
+import com.thehouse.app.data.remote.dto.room.RoomCountResponseDto
+import com.thehouse.app.data.remote.dto.room.RoomMapResponseDto
+import com.thehouse.app.data.remote.dto.room.RoomMarkerDto
 import com.thehouse.app.data.remote.dto.room.RoomSearchItemDto
 import com.thehouse.app.data.remote.dto.room.RoomSearchResponseDto
+import com.thehouse.app.domain.error.DomainError
 import com.thehouse.app.domain.error.DomainException
 import com.thehouse.app.domain.room.ApproxLocation
+import com.thehouse.app.domain.room.Bbox
+import com.thehouse.app.domain.room.PlaceItem
+import com.thehouse.app.domain.room.PlaceSearchResult
+import com.thehouse.app.domain.room.RoomCountResult
+import com.thehouse.app.domain.room.RoomMapMarker
+import com.thehouse.app.domain.room.RoomMapResult
 import com.thehouse.app.domain.room.RoomSearchFilters
 import com.thehouse.app.domain.room.RoomSearchItem
 import com.thehouse.app.domain.room.RoomSearchPage
+import com.thehouse.app.domain.usecase.RoomMapRepository
 import com.thehouse.app.domain.usecase.RoomSearchRepository
 import kotlinx.coroutines.CancellationException
 import retrofit2.HttpException
@@ -18,12 +31,13 @@ import java.io.IOException
 import java.net.SocketTimeoutException
 
 /**
- * Implementación real de [RoomSearchRepository] contra `GET /api/v1/rooms/search`.
+ * Implementación real de [RoomSearchRepository] y [RoomMapRepository] contra
+ * `GET /api/v1/rooms/search|map|count` y `GET /api/v1/places/search`.
  * Sin datos hardcodeados: cada campo del DTO se mapea 1:1 al dominio.
  */
 class RoomSearchRepositoryImpl(
     private val api: RoomApi,
-) : RoomSearchRepository {
+) : RoomSearchRepository, RoomMapRepository {
 
     override suspend fun searchRooms(filters: RoomSearchFilters): Result<RoomSearchPage> = try {
         com.thehouse.app.presentation.catalog.CatalogFlowLogger.search(
@@ -63,6 +77,61 @@ class RoomSearchRepositoryImpl(
         )
         Result.failure(DomainException(error))
     }
+
+    override suspend fun mapRooms(filters: RoomSearchFilters, bbox: Bbox): Result<RoomMapResult> {
+        if (!bbox.isValid()) {
+            return Result.failure(DomainException(DomainError.ValidationError))
+        }
+        return try {
+            val response = api.mapRooms(
+                universityId = filters.universityId,
+                bbox = bbox.toQueryValue(),
+                minPrice = filters.minPrice,
+                maxPrice = filters.maxPrice,
+                roomType = filters.roomType,
+                bathroom = filters.bathroom,
+                buildingType = filters.buildingType,
+                allowedTenants = filters.allowedTenants,
+                services = filters.services.joinToString(",").ifBlank { null },
+                maxDistanceKm = filters.maxDistanceKm,
+                sort = filters.sort,
+            )
+            Result.success(response.toDomain())
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (t: Throwable) {
+            Result.failure(DomainException(t.toSearchDomainError()))
+        }
+    }
+
+    override suspend fun countRooms(filters: RoomSearchFilters): Result<RoomCountResult> = try {
+        val response = api.countRooms(
+            universityId = filters.universityId,
+            minPrice = filters.minPrice,
+            maxPrice = filters.maxPrice,
+            roomType = filters.roomType,
+            bathroom = filters.bathroom,
+            buildingType = filters.buildingType,
+            allowedTenants = filters.allowedTenants,
+            services = filters.services.joinToString(",").ifBlank { null },
+            maxDistanceKm = filters.maxDistanceKm,
+            sort = filters.sort,
+        )
+        Result.success(RoomCountResult(response.count))
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (t: Throwable) {
+        Result.failure(DomainException(t.toSearchDomainError()))
+    }
+
+    override suspend fun searchPlaces(query: String, universityId: String): Result<PlaceSearchResult> = try {
+        val response = api.searchPlaces(query = query, universityId = universityId)
+        Result.success(response.toDomain())
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (t: Throwable) {
+        Result.failure(DomainException(t.toSearchDomainError()))
+    }
 }
 
 private fun Throwable.toSearchDomainError() = when (this) {
@@ -100,3 +169,26 @@ internal fun RoomSearchItemDto.toDomain() = RoomSearchItem(
 )
 
 internal fun ApproxLocationDto.toDomain() = ApproxLocation(lat, lng)
+
+internal fun RoomMapResponseDto.toDomain() = RoomMapResult(
+    items = items.map { it.toDomain() },
+)
+
+internal fun RoomMarkerDto.toDomain() = RoomMapMarker(
+    id = id,
+    price = price,
+    approxLocation = approxLocation.toDomain(),
+    distanceKm = distanceKm,
+)
+
+internal fun PlaceSearchResponseDto.toDomain() = PlaceSearchResult(
+    items = items.map { it.toDomain() },
+)
+
+internal fun PlaceItemDto.toDomain() = PlaceItem(
+    id = id,
+    name = name,
+    type = type,
+    approxLocation = approxLocation.toDomain(),
+    distanceKm = distanceKm,
+)

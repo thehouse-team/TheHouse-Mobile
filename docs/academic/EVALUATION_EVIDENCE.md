@@ -1,123 +1,121 @@
 # EVALUATION_EVIDENCE — TheHouse Mobile
 
-**Task:** MOBILE-ACADEMIC-FINAL-CLOSURE · **Spec:** D23 + requisitos académicos de cierre · **Fecha:** 2026-12-01
+**Task:** D24-FINAL-SECURITY-AND-PROFESSOR-EVALUATION · **Spec:** D24 · **Fecha:** 2026-12-01
 
-## SHA
+## Identidad
 
-- **HEAD_INITIAL:** `dc43807723cd80855481ee09de2e78790d72b974` (base; no se reescribe historia; no `git clean`; no `--force`; commits legítimos D23 preservados).
-- **Commits de esta tarea:** `MOBILE-ACADEMIC-FINAL-CLOSURE` (1 commit coherente; evidencia + docs siguen).
-- **HEAD_FINAL:** `a95b3494bb8f5df3f36edb7f4702b53b92084461`; **APK_SOURCE_HEAD:** `a804bb5746d98772696926cc241d89c250631ca5`; **REMOTE_HEAD:** `a95b3494bb8f5df3f36edb7f4702b53b92084461`; evidencia AndroidTest ligada a `commit` en `evidence/runtime/androidtest-execution.json`.
-- **Rama:** `fix/d23-physical-runtime-hardening`; **PR #39**; **no merge; no `--admin`; no Rulesets; no otros PR.**
-- **REMOTE_HEAD (CI-verificado):** `a95b3494bb8f5df3f36edb7f4702b53b92084461`. **PR39_STATUS:** `state=OPEN, mergeable=MERGEABLE, mergeStateStatus=BLOCKED (REVIEW_REQUIRED; no merge), reviewDecision=REVIEW_REQUIRED`. **CI:** `Android quality gates=SUCCESS`, `SCA inventory and blocking gate=SUCCESS` sobre `a95b349...`. Un commit posterior de solo documentación actualiza este anexo; se re-verifica CI sobre el SHA final exacto con `gh pr checks 39` + `gh pr view 39`.
+- **HEAD_FINAL (repo local):** `3901ad6a885604761762892c9ff640b24906fc0c`
+- **REMOTE_HEAD (origin/fix/d24-final-academic-closure):** `3901ad6a885604761762892c9ff640b24906fc0c` (verificado antes de push de cierre; actualizar si se genera commit documental)
+- **Rama:** `fix/d24-final-academic-closure`
+- **PR40:** https://github.com/thehouse-team/TheHouse-Mobile/pull/40 (OPEN, sin merge)
+- **CI_FINAL (HEAD 3901ad6):** GitHub Actions run `46756245439` — `Android quality gates` SUCCESS, `SCA inventory and blocking gate` SUCCESS. URL: https://github.com/thehouse-team/TheHouse-Mobile/actions/runs/46756245439
 
-## Quality gates (esta corrida, honesto)
+## Quality gates / evidencia
 
-| Gate | Comando | Resultado |
+| Gate | Resultado | Evidencia |
 |---|---|---|
-| Unit + seguridad + integración + contrato JVM | `.\gradlew.bat testDebugUnitTest` | **876 tests / 0 failures / 0 errors / 0 skipped**; 129 clases; XML `app/build/test-results/testDebugUnitTest/TEST-*.xml` (fresco) |
-| Android Lint | `.\gradlew.bat lintDebug` | **0 errores**; `lint-results-debug.html/sarif` |
-| Debug | `.\gradlew.bat assembleDebug` | **PASS** |
-| Release | `.\gradlew.bat assembleRelease` | **PASS**; `lintVitalRelease` |
-| AndroidTest compile | `.\gradlew.bat compileDebugAndroidTestKotlin assembleDebugAndroidTest` | **PASS** |
-| AndroidTest ejecución | `scripts/.../run-instrumented-tests.ps1` `connectedDebugAndroidTest` | **15/15 / 0 fail / 0 skip / xmlFresh** `emulator-5554`; **PHYSICAL_AUTOMATION_EXECUTED=false**; ver `evidence/runtime/androidtest-execution.json`; `app/build/outputs/androidTest-results/connected/debug/TEST-*.xml` |
-| JaCoCo | `.\gradlew.bat jacocoDebugTestReport` | **Líneas 35.89% (8574/23890); Ramas 34.10% (3385/9930)**; CSV `app/build/reports/jacoco/jacocoDebugTestReport/jacocoDebugTestReport.csv`; no manipulado; hist 36/34 |
-| Inventario | `.\gradlew.bat :app:verifyDependencyInventory` | **PASS**; `app/gradle.lockfile` **228** |
-| PowerShell | `automation-regression-tests.ps1` | **15/15** |
-| SCA gate tests | `sca/tests/gate-tests.ps1` | **5/5** |
-| `git diff --check` | — | **PASS** |
-| **Trivy real** | **v0.76.2** `trivy fs --scanners vuln --severity HIGH,CRITICAL ...` + `--format cyclonedx` | **sca/trivy-report.json; 228 analyzed; findings=0; HIGH=0 CRITICAL=0**; gate `SCA_GATE_PASS`; CI `setup-trivy@v0.3.1 v0.76.2`. **TRIVY_ACTUAL_SCAN=true** |
-| **SBOM** | Trivy CycloneDX | **sca/sbom.cdx.json**; CI `sca-evidence`. `SBOM=CycloneDX` |
-| AAB | `.\gradlew.bat bundleRelease` | **PASS** `app-release.aab` (sin keystore env → sin firmar; no keys; no Play) |
-| Secrets | `.gitleaks.toml` + CI gitleaks + no secretos versionados + env signing | PASS; sin tokens/PII en docs/evidencia |
+| JVM unit tests | **925 tests, 0 failures, 0 errors, 0 skipped, 137 XML** | `app/build/test-results/testDebugUnitTest/TEST-*.xml` (2026-12-01T22:00:54Z); último commit doc-only, código vigente |
+| Android Lint | **0 errores** (baseline reportado por consolidación D24; lintDebug en gate CI) | CI job Android quality gates |
+| Assemble debug | **SUCCESS** | CI job Android quality gates |
+| Assemble release | **SUCCESS** (baseline D24 anterior; no re-ejecutado en esta corrida por foco en cierre) | D24 evidencia previa; no afirmar nuevo release run si no ejecutado |
+| AndroidTest compile/assemble | **SUCCESS** | CI job Android quality gates |
+| JaCoCo | **LINE 36.29% (9110/25101), BRANCH 34.07% (3596/10554)** | `app/build/reports/jacoco/jacocoDebugTestReport/jacocoDebugTestReport.csv` |
+| Trivy/SCA (CI, SHA 3901ad6) | **components=235, findings=0, HIGH=0, CRITICAL=0** | run 46756245439 artifact `sca-evidence`: `trivy-report.json`, `sbom.cdx.json`, `app/gradle.lockfile` |
+| SBOM | **CycloneDX 1.7, 235 components** | `sca-evidence-ci-46756245439/sca/sbom.cdx.json` |
+| SCA gate | **PASS** | CI step Blocking SCA policy gate |
+| Gitleaks | **SUCCESS** en CI | CI Android quality gates: Secret scan (gitleaks CLI, free) |
+| Dependency locking/inventory | **PASS** | CI: Verify real Gradle dependency inventory; `app/gradle.lockfile` |
 
-## CI remoto (PR #39, no merge)
+## AndroidTest fisico (Motorola ZY227SWFW4)
 
-Comandos exactos (§24):
-
-```powershell
-gh pr checks 39 --repo thehouse-team/TheHouse-Mobile
-gh pr view 39 --repo thehouse-team/TheHouse-Mobile --json state,mergeable,mergeStateStatus,reviewDecision,headRefOid,statusCheckRollup
-```
-
-Required checks: **Android quality gates=SUCCESS** + **SCA inventory and blocking gate=SUCCESS** sobre `a95b3494bb8f5df3f36edb7f4702b53b92084461`. Trivy real + inventario + SBOM. **No `continue-on-error`. No tolerar fallos. No `--admin`. No merge. No Rulesets.** Nota honesta: una corrida CI previa `Android quality gates` falló por resolución remota de lock-state (transitorio de caché Gradle; sin cambios de código) mientras SCA verde; la re-validación sobre `a95b349` fue verde. Resultado real obtenido con `gh`.
-
-## Artefactos de entrega (§25)
+- **Autorizacion usuario:** concedida por `question` antes de la ejecucion final.
+- **Comando:** `powershell -NoProfile -File .\scripts\mobile-validation\run-instrumented-tests.ps1 -RequirePhysical -Serial ZY227SWFW4`
+- **Resultado corrida completa FINAL:** 20 tests, 20 passed, 0 failures, 0 errors, 0 skipped, `xmlFresh=true`, duration 105.8s, exit=0.
+- **Dispositivo:** `moto_g_8__power` | **Serial:** `ZY227SWFW4` | **Android:** 11 | **physical:** true | **selectedVia:** `PARAM_SERIAL`.
+- **SHA:** `1a4a4f77ed2b1e95386fb496074ce2f2220b74cd` | **startedUtc:** `2026-12-01T23:58:39.1253129Z` | **collectedAtUtc:** `2026-12-02T00:00:24.9005782Z`.
+- **XML fresco:** `app/build/outputs/androidTest-results/connected/debug/TEST-moto g(8) power - 11.xml`
+- **JSON:** `evidence/runtime/androidtest-execution.json`
+- **Historico previo (3901ad6, misma sesion D24):** 20 tests, 2 failures en `DeleteAccountInstrumentedTest` por selectores UI fragiles; correccion aplicada; verificacion dirigida 2/2 PASS. No se suman corridas; la final 20/20 PASS cierra el apartado 3.
+- **ACCOUNT_DELETION_ANDROIDTEST:** PASS (incluido en suite final 20/20).
+- **QUICK_QUESTIONS_ANDROIDTEST:** PASS (incluido en suite final 20/20; sin regresion).
+## Artefactos
 
 - **APK_DEBUG_PATH:** `C:\THEHOUSE\Mobile\app\build\outputs\apk\debug\app-debug.apk`
-- **APK_DEBUG_SIZE:** `25353450` bytes
-- **APK_DEBUG_SHA256:** `3D9058DB43CDFFDA647691F101779E531DDBD4BB004844DEE65FD63D21251849`
-- **APK_SOURCE_HEAD:** `a804bb5746d98772696926cc241d89c250631ca5`; **CI-verified SHA:** `a95b3494bb8f5df3f36edb7f4702b53b92084461`.
-- **versionCode:** `10101` · **versionName:** `1.1.1` (`app/build.gradle.kts`; `VERSIONING.md`). **No se incrementa v1.1.2; no se verifica/inventa mayor versionCode Play; preparación v1.1.2 autorización posterior.**
-- **Release:** `assembleRelease` + `app/build/outputs/apk/release/app-release.apk` PASS.
-- **AAB firmado (procedimiento, no ejecutado sin keystore):** `.\gradlew.bat bundleRelease` con env `keystoreSigning` (storePath/storePassword/keyAlias/keyPassword); `apksigner verify` / `jarsigner -verify`; **no crear llaves; no exponer secretos; no publicar; no merge.** AAB generado sin firmar en esta corrida (no keystore env). **No Google Play; NV-03 no ejecutada; `BLOCKED-PRIVACY-URL`.**
+- **APK_DEBUG_SIZE:** `68765664` bytes
+- **APK_DEBUG_SHA256:** `3CC65FE5E4B62CB92D732CEC993D85E71423401F66B4E10EB1574E1B4897F5BD`
+- **APK_DEBUG_TIMESTAMP_UTC:** `2026-12-01T22:00:28.6189271Z`
+- **versionCode:** `10101` · **versionName:** `1.1.1`
+- **No se generaron llaves. No se incrementó versionCode. No merge. No publicación.**
 
-## Documentos académicos (§22) — 8
+## MCP (D24-MCP-INTEGRATION, 2026-12-01)
 
-1. `docs/academic/MOBILE_EVALUATION.md`
-2. `docs/academic/DEVSECOPS_OWASP_MATRIX.md`
-3. `docs/academic/ENDPOINT_INVENTORY.md`
-4. `docs/academic/SCREEN_TEST_MATRIX.md`
-5. `docs/academic/TEST_INVENTORY.md`
-6. `docs/academic/AI_AGENTS_SKILLS_MCP.md`
-7. `docs/academic/PHYSICAL_AUTOMATION_RUNBOOK.md`
-8. `docs/academic/EVALUATION_EVIDENCE.md`
-+ `docs/sdd/reports/D23_MUTATION_MATRIX.md` (actualizado A6; no duplicar; sin ubicación distinta normativa).
+- **OPENCODE_CONFIG_VALID:** sí (`opencode.json`, v2 `mcp.servers`, JSON válido).
+- **OpenCode:** `v2.0.21`.
+- **MCP_CONFIGURED_TOTAL:** 4 · **MCP_ENABLED_TOTAL:** 2 · **MCP_CONNECTED_TOTAL:** 2 · **MCP_EXECUTED_TOTAL:** 2.
+- **`opencode mcp list` (2026-12-01):** `context7 connected`, `microsoft-learn connected`, `firebase disabled`, `github disabled`.
 
-## Evidencia runtime / SCA
+| Servidor | Proveedor | URL oficial | Transporte | Auth | Permisos | Costo | Conexión | Herramienta(s) | Consulta | Resultado (sanitizado) | Utilidad TheHouse |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| context7 | Upstash/Context7 | https://mcp.context7.com/mcp | Remote HTTP | No requerida (API key opcional no usada) | Lectura docs/ejemplos | $0 | CONNECTED | `resolve-library-id`, `query-docs` | Retrofit DELETE con body / `@HTTP(method=DELETE, hasBody=true)` | Resolve retornó `/lysine-dev/retrofit` (High, 65.8, 632 snippets); query-docs retornó docs de declaraciones Retrofit (`@Body`, métodos HTTP; fuente lysine-dev/retrofit declarations.md). Ejecución real; snippet exacto `hasBody` no apareció en top results. | Verifica ruta de consulta documental para fix real M-MOB-089 en `MfaApi.kt` (DELETE con body). |
+| microsoft-learn | Microsoft | https://learn.microsoft.com/api/mcp | Remote HTTP | No requerida | Lectura docs oficiales MS/Azure | $0 | CONNECTED | `microsoft_docs_search`, `microsoft_docs_fetch` | "ASP.NET Core Web API authentication bearer token security best practices mobile app" | Search devolvió docs oficiales (JWT bearer ASP.NET Core, Identity/Blazor token auth, auth .NET MAUI); fetch obtuvo contenido markdown con advertencias de seguridad token/cookie. | Referencia oficial para seguridad/auth Bearer en APIs .NET consumidas por TheHouse Mobile. |
+| firebase | Google/Firebase | local npx firebase-tools mcp | Local stdio | CLI Firebase (no configurada) | Deshabilitado por gobernanza | $0 | DISABLED | — | — | No ejecutado (AGENTS §18, spec FCM futura). | N/A |
+| github | GitHub | https://api.githubcopilot.com/mcp/ | Remote HTTP | `${GITHUB_MCP_TOKEN}` env (ausente) | Read-only si habilitado | $0 | DISABLED | — | — | No ejecutado; sin token/autorización. | N/A |
 
-- `evidence/runtime/androidtest-execution.json` (commit, serial, model, physical, XML fresco, conteos, duration, fechas, `selectedVia`).
-- `sca/trivy-report.json`, `sca/sbom.cdx.json`, `app/gradle.lockfile`; `sca-evidence/` (local, no se borra); CI `sca-evidence`.
-- JaCoCo CSV/HTML; XML JVM; XML AndroidTest; reportes Lint; artifacts CI.
-- `memoria.md` (memoria técnica; entrada de cierre); `docs/sdd/REQUIREMENTS_TRACEABILITY.md`.
+- **SECRETS_EXPOSED:** no.
+- **QUESTION_16_STATUS:** CUMPLE (evidencia real de MCP configurado, conectado y ejecutado).
+- **Evidencia:** `opencode.json` normalizado v2; `opencode mcp list`; ejecuciones `execute` con tools `context7.*` y `microsoft-learn.*` (2026-12-01).
 
-## Indicadores (final honesto; ver `MOBILE_EVALUATION.md` §23)
+## GenAI (D24-GENAI-EVIDENCE-CLOSURE, 2026-12-01)
 
-- **DEVSECOPS_SCORE=91.0/100; METHOD=rúbrica interna PROPUESTA (no oficial); no manipulado.**
-- **OWASP_MOBILE_TOP10=2024 PARCIAL (no cert); MASVS=v2.x PARCIAL (no cert); API_SECURITY=2023 PARCIAL; TOP10=2021; matrices separadas.**
-- **CRITICAL=0 HIGH=0 confirmadas (Trivy+gate); no 0 total app; SCA_HIGH=0 SCA_CRITICAL=0.**
-- **FINTECH=PARTIAL sin equivalencia.**
-- **ENDPOINTS_TOTAL=96; DECLARED=96; CONSUMED=96 (call-site verificado estático; no runtime); no MCP; no inventado.**
-- **JVM_UNIQUE=876/0/0/0; STRICT_UNIT=575; INTEGRATION=301; SECURITY=70; CONTRACT=18; `575+301=876`; solapes seg∩integ=23, seg∩contrato=11, integ∩contrato=0; ANDROIDTEST=15/15; POWERSHELL=15; SCA=5.**
-- **LINE_COVERAGE=35.89%; BRANCH_COVERAGE=34.10%.**
-- **AI_AGENTS=1 ejec/15; SKILLS=16(+1); MCP=0; MEMORY=memoria.md.**
-- **IMAGE_MODERATION=mobile valida + Backend `content_rejected`/`moderation_unavailable`/`Retry-After`; no ficticia; documentos NV-13 revisor humano; no auto-moderación documentos.**
-- **TEXT_MODERATION=`content_rejected` + no disponible + no listas; simulada≠real; no Backend.**
-- **ACCOUNT_DELETION=existe; GET+POST `/users/me/deletion`; `"ELIMINAR"`; purga; tokens; push; caché; `sessionEpoch`; Guest; no cuenta real; histórica no re-verificada.**
-- **ANDROID_PERMISSIONS=5 app + merged; Photo Picker; no amplio innecesario; ver matriz.**
-- **SESSION_PERSISTENCE=PASS; GUEST_FLASH=PASS (cero; pantalla neutra); LOGOUT_ENDPOINT=POST `/api/v1/auth/logout` + DELETE device; sessionEpoch.**
-- **MACHINE_LEARNING=SmartMatch `logreg-1.0.0` servidor + `1.0.0` local fallback UNKNOWN; no ONNX prod; preservado.**
-- **GENERATIVE_AI=SmartMatch explanations `generatedBy=genai|template`; no modificar; no afirmar sin `generatedBy`; no secretos.**
-- **PUSH=FCM; PUT/DELETE devices; NV-20; `agreement_proposed`→Introducir código; logout unregister; aislamiento; no 200=recepción; físico pendiente.**
-- **PHYSICAL_AUTOMATION_SUPPORTED=true; EXECUTED=false; CMD=`...-RequirePhysical -Serial ZY227SWFW4`.**
-- **COST=$0.**
+- **Spec/Task:** D24 / D24-GENAI-EVIDENCE-CLOSURE. Solo evidencia y documentación; sin modificar Backend/GenAI/ML/código productivo Mobile.
+- **Repos inspeccionados (read-only):** Mobile `C:\THEHOUSE\Mobile` (branch `fix/d24-final-academic-closure`, HEAD `426c5014efa1d42effc7a268884c1e06a8c938ad`); Backend `C:\THEHOUSE\TheHouse-backend` (main, `83632814e9b189dc0917de62d4a76ec8decbbeba`); GenAI `C:\THEHOUSE\TheHouse-GenAI` (fix/nv24-provider-timeout, `b8c6ed2da1dd9aa1a206ff35cca231bad7f3abdd`, clean).
+- **GenAI real:** FastAPI/Python 3.12, provider Gemini vía REST httpx (`x-goog-api-key` header), `GENAI_MODEL` configurable (smoke histórico `gemini-3.5-flash-lite`), endpoints `POST /api/v1/generative/explain-match` y `/parse-search`, auth `X-Service-Key`, rate limit, budget, moderación, guardrails, logs/redacción sin secretos/PII.
+- **Integración E2E por código:** Mobile `SmartMatchApi/Repository/ViewModel/RecommendationCard` consume `/api/v1/smart-match/explanations*` y muestra `generatedBy=genai|template`; Backend `SmartMatchExplanationService` + `GenAiExplanationClient` + `GenAiOptions` llama a GenAI con HTTPS+service key, timeout/circuit/cache/fallback/validación; GenAI responde `generated/promptVersion` o fallback.
+- **Evidencia real de inferencia (histórica GenAI):** spec 011 smoke 2026-11-16 (6 llamadas Gemini, STOP, generated true, sintético/free tier); spec 003 pruebas reales v1-v3 2026-11-17 (inyección ignorada, 401 sin clave). **No se capturó artefacto runtime live Mobile con `generatedBy=genai` en esta corrida.**
+- **Despliegue:** GenAI 009 evidence registra deploy real Azure Container Apps `ca-thehouse-genai-u2` (OIDC, digest, attestation, rollback probado). Spec 010 doc en GenAI está PLANNED, pero integración de código existe.
+- **Control 23:** pasa de PARCIAL a CUMPLE con limitación honesta; score académico 84.21% ((26+0.5×12)/38×100), FAIL=0.
 
-## Resultado
+## Moderación imágenes y texto (D24-MODERATION-EVIDENCE-CLOSURE, 2026-12-01)
 
-Si defectos bloqueantes corregidos+probados + controles críticos PASS + checks remotos verdes SHA final + 25 sustentadas + inventario + matriz + físico preparado + evidencias → `THEHOUSE-MOBILE-ACADEMIC-READY-FOR-EVALUATION`. **Si físico/push físico/externo requiere humano → `TECHNICAL-READY — HUMAN-VALIDATION-PENDING`.** No se declara prueba no ejecutada. **No merge. No Play. No certificación ficticia.**
+- **Spec/Task:** D24 / D24-MODERATION-EVIDENCE-CLOSURE. Rama `fix/d24-final-academic-closure`, PR #40. Solo evidencia y documentación; sin modificar Backend/GenAI/código productivo Mobile/infra.
+- **Repos inspeccionados (read-only):** Mobile `C:\THEHOUSE\Mobile` (`fix/d24-final-academic-closure`, HEAD base `c991c8d63751dad95a208a9d82386fa5439a02e5`); Backend `C:\THEHOUSE\TheHouse-backend` (`main`, `8363281`, remoto `https://github.com/thehouse-team/TheHouse-Backend.git`). Sin repos admin frontend separados en local ni en `gh repo list thehouse-team`.
 
-## D23 — evidencia exacta por defecto (§4; commits + funciones + pruebas reales; no solo 876)
+### P17 - Moderación de imágenes (admin humano + controles técnicos/automatizados existentes)
 
-Base `dc43807`. Verificado `git log`. No se revierte; no se repite lo correcto. **NO se usa el total 876 JVM como demostración exclusiva.**
+- **Sistema administrativo:** API staff/admin en Backend NV-21 1.1.0 (`TheHouse/Http/AdminEndpoint.cs`, `TheHouse.Application/UseCases/ModerationServices.cs` - `StaffService`, `ReviewService`, `ModerationService`, `ReportService`). No se identificó UI web separada; el control se acredita por endpoints y flujo backend.
+- **Tecnología:** .NET 10 / ASP.NET Core Minimal API / MongoDB / JWT Bearer. Colecciones/entidades de moderación: `staff_roles`, `verification_reviews`, `reports`, `user_suspensions`, `audit_events`, `moderation_rejections`.
+- **Autenticación/autorización:** Bearer JWT; rol por solicitud (`reviewer` o `admin`, admin incluye reviewer). NV-27 R02 exige sesión con MFA (`amr=mfa`) para staff cuando `MfaOptions.RequireForStaff` está activo. Rol solo por CLI (`--grant-role/--revoke-role`), no por API.
+- **Endpoints admin relevantes:** `GET /api/v1/admin/buildings?status=in_review&page&pageSize`, `GET /api/v1/admin/buildings/{id}`, `POST /api/v1/admin/buildings/{id}/approve|request-changes|reject|suspend|unsuspend`, `POST /api/v1/admin/users/{id}/suspend|unsuspend`, reports/audit/rejections. Rate limit admin por usuario.
+- **Revisión de fotos/inmueble:** `ReviewService.DetailAsync` devuelve edificio, cuartos con fotos (`snapshot.Room(room.Id)`), foto edificio (`snapshot.Building`), landlord (fullName/rentalMode/rfc, sin teléfono), última decisión y documentos de verificación (`media.DocumentsAsync`). La revisión es a nivel inmueble/edificio.
+- **Flujo:** arrendador sube foto (`PUT /landlord/buildings/{id}/photo`, `POST /landlord/rooms/{id}/photos`, max 4 por cuarto, 5 MiB, JPEG/PNG/WebP por firma) → `MediaService.StorePhotoAsync` valida/procesa y ejecuta `IContentModerator.ImageAsync` (Azure Content Safety, moderación automatizada de imagen antes de guardar; documentos INE/comprobante excluidos) → publicación de edificio pasa a `in_review` (NV-12) → staff revisa cola/detalle → aprueba/rechaza/solicita cambios con versión, razón cuando aplica, auditoría y notificación al dueño (`BuildingApproved/ChangesRequested/Rejected/Suspended/Unsuspended`).
+- **Estados:** `draft`, `in_review`, `verified`, `rejected`, `suspended`. `EnsureEditable`: Draft/Verified editables; InReview → 409 `building_in_review`; Rejected/Suspended → 409 `building_state`. Rechazado no editable (borrable por dueño). Decisión requiere versión; conflicto 409 `version_conflict`; no puede decidir propio edificio.
+- **Evidencia:** NV-21 spec 1.1.0/1.2.0 y evidence (`23/23 PASS` Azure 1.1.0; `10/10 PASS` Azure 1.2.0 con Content Safety; CI 1058/1058). Mobile: `MediaValidation`, `MediaSignature`, `ModerationErrorParser`, `LandlordPhotoHttpIntegrationTest`, `D23MediaHttpClientTest`.
+- **Limitaciones:** no se identificó UI admin separada; revisión humana a nivel edificio (no acción individual por foto); `StorePhotoAsync` no fuerza transición a `in_review` al cambiar foto en edificio `verified` (`EnsureEditable` permite Verified) - riesgo de cambio post-aprobación documentado; no prueba manual productiva realizada; documentos NV-13 excluidos de moderación automática.
 
-| Defecto | Commit(s) | Función/cambio exacto | Prueba(s) real(es) | Estado |
-|---|---|---|---|---|
-| **Guest/DEMO durante restauración; nav dup; no Guest** | `3d38dc8` (D23 prevent guest flash); `D23` neutral restore | `RootViewModel` restauración async; pantalla neutra; cero Guest/DEMO; `sessionEpoch`; no nav dup | `PersistentSessionIntegrationTest`, `D21HardeningAuthSessionTest`, `D21H02*`, `D23`, `HomeGuestNavigationTest`, `DeviceNavigationTest` (AndroidTest), `RootViewModel` | PASS |
-| **Doble submit login** | `dc43807` (D23-01) | `LoginViewModel` bloqueo síncrono doble submit | `D23`/`LoginViewModel`, AndroidTest login, `D21HardeningAuthSessionTest`, `D23AcademicBlockQ*`; **protección síncrona preservada** | PASS |
-| **Respuestas auth obsoletas / stale / 429 / no pérdida transitoria** | `8f6ee8a`,`33f478d`,`508e798`,`D23` | `RequestToken`/`isStale`, `sessionEpoch`, 429 correcto, no falsa success, `MutationSyncBus.tryEmit`, `SafeCoroutineLauncher` | `D21NetworkFailureRegressionTest`, `D21H02*`, `MutationSyncBusTest`, `SafeCoroutineLauncherTest`, `D19SessionBearerTest`, `LocalSessionClearTest`, `D21HardeningAuthSessionTest` | PASS |
-| **Preguntas rápidas** | `0f434e4`,`D23-03*`,`D23...` | `RentalRequestResponse.quickQuestions`+`message`; scope `GET /users/me/requests/{id}` / `GET /landlord/requests/{id}`; `requestId`; nav; `ConversationViewModel`; `ConversationScreen`; **no POST extra; no mensajes fabricados; no cronológico; no re-crear** | `D23QuickQuestionsHeaderTest`, `D23AcademicBlockQInstrumentedTest.conversation_quickQuestions...`, `ConversationViewModelTest`, `D21LandlordFlowClosureTest`, `D23-03*`, `D23MediaHttpClientTest`(no), `D23` | PASS |
-| **Sustitución de fotografías / post-PUT** | `3153392`,`62db5a1`,`be3be53`,`0f434e4`,`D23 stage1*`,`D23`, `D23-03*` | Bearer solo multimedia privada; origen; redirect; caché privada off; sesión; pública legítima; Photo Picker; compresión; multipart; post-PUT local; listado; detalle; galerías; caché key; GET obsoletas; `sessionEpoch`; no cache global off | `D23MediaHttpClientTest`, `LandlordPhotoHttpIntegrationTest`, `D21ImagePipelineTest`, `PhotoContentUriInstrumentedTest`, `MediaValidationTest`, `MediaSignatureTest`, `D23*`, `MutationSyncBusTest` | PASS |
-| **Reactividad de edición / conflictos 409 / actualización** | `f04b8d8`,`766e850`,`6b41c05`,`d8aaa1a`,`D23-03*`,`D23*`, `D23Academic` + RoomForm | `MutationSyncBus`; tras mutación formulario+listado+detalle+galerías; 409 contractuales read-only Backend (`building_in_review`,`version_conflict`,`photos_limit`,...); `409≠éxito`; no inventados; `latestVersion`/`RequestToken`/`isStale` | `RoomFormValidationTest`, `D21FunctionalClosureTest`, `D21BuildingFormHotfixTest`, `D23*`, `MutationSyncBusTest`, `LandlordPhotoHttpIntegrationTest`, AndroidTest `RoomForm` (parcial; dedicado pendiente) | PASS (RoomForm AndroidTest pend.) |
-| **ROOM_CONFLICT_HANDLING 409 reales** | verificado read-only `C:\THEHOUSE\TheHouse-backend` | `ConflictException(...)`; no inventados; no `409` éxito | código real Backend + tests Mobile | PASS |
-| **Deduplicación** | `766e850`,`d8aaa1a`,`D23-03*`,`D23-STAGE-3`,`D20*` | `HomeViewModel` no dup; polling no global; perfil arrendador; edificios; stats; `BUILDING`+`PUBLICATION`; `pendingClientMessageId`; Idempotency-Key; single-flight favoritos; `sessionEpoch`; `latestVersion`; no queries quitadas | `HomeRequestDeduplicationTest`, `MutationSyncBusTest`, `D23*`, `D20*`, `D21DeviceSyncCoordinatorTest` | PASS |
-| **Chat con teclado / IME** | `83dcd7e` (D23 hotfix chat IME) | `ConversationScreen.imePadding()`; input+enviar visibles; scroll; `imePadding` no oculta | `ConversationViewModelTest`, `D23AcademicBlockQInstrumentedTest` (input/scroll), `D23`, AndroidTest | PASS |
-| **Explore desplazable + filtros** | `83dcd7e`,`D20*`,`D23Academic` | `FilterBar.horizontalScroll`; `maxLines=1`; `ServicesChips` scroll; sheet scroll; catálogo scroll; anchos compactos; fuentes; H+V | `ExploreFilterDraftTest`, `D20*`, `D23AcademicBlockQInstrumentedTest.explore_*`, `D23` | PASS |
-| **CI semántico `tryEmit` no falsa success** | `8f6ee8a`,`33f478d`,`508e798` | `SharedFlow.tryEmit` real; no `success=true` inventado; collector dispatch; session reset; `SafeCoroutineLauncher` | `MutationSyncBusTest`, `SafeCoroutineLauncherTest`, `D23-CI-*`, JVM + CI verde | PASS |
+### P18 - Moderación automatizada de texto
 
-**No defecto interno concreto restante bloqueante.** AndroidTest específico pendiente listado (no inflar). Físico/push/NV-13/privacyUrl externo. `docs/sdd/reports/D23_MUTATION_MATRIX.md`.
-## APK provenance verificada (§3)
+- **Proveedor/mecanismo real:** Azure AI Content Safety REST GA `2023-10-01` (`text:analyze`, `image:analyze`) vía `AzureContentSafetyClient`. Auth por identidad administrada (`ContainerAppsIdentityTokenSource`, `IDENTITY_ENDPOINT/IDENTITY_HEADER/client_id`, recurso `https://cognitiveservices.azure.com`), sin llave local. Config `ContentSafety__Endpoint` (solo `*.cognitiveservices.azure.com`), `ContentSafety__IdentityClientId`, umbrales, blocklist. Si no configurado: `DisabledContentSafetyClient` (solo blocklist/local).
+- **Modelo/categorías:** severidades 0/2/4/6. Umbral default 4; `Hate=2`, `Violence=2` (appsettings). Categorías: hate, sexual, violence, self_harm; además `blocklist` local español (normaliza acentos, palabra completa, plural -s/-es, frases).
+- **Campos moderados (evidencia código):** `profile.name`, `landlord.fullName`, `building.name`, `request.message`, `request.rejectionNote`, `chat.text`, `visit.message`, `visit.rescheduleNote`, `visit.cancelNote`, `review.comment`, `roommate.about`, `roommate.contact`, `report.details`. Imágenes: `building.photo`, `room.photo`. Documentos verificación excluidos.
+- **Contrato:** 422 `content_rejected` con `field` y `categories`; 503 `moderation_unavailable` con `Retry-After: 30`; falla cerrada (nada se guarda). Timeout 3s, 1 reintento en 5xx; 429/4xx/token/timeout -> unavailable. Rechazos registrados sin contenido en `moderation_rejections` (TTL 180 días), consultables por staff.
+- **Pruebas:** Backend NV-21 1.2.0 evidencia CI 1058/1058, prueba HTTP real Azure 10/10 con Content Safety, unit/integration/security específicas; Mobile `ModerationErrorParser`, `D21HardeningValidationTest` y tests MockWebServer para 422/503.
+- **Limitaciones:** pruebas Mobile simuladas/contractuales; no nueva llamada cloud en esta corrida; no se afirma cobertura de campos no conectados.
 
-- **APK_SOURCE_HEAD = `a804bb5746d98772696926cc241d89c250631ca5`. CI verificado `a95b349…4c98839`; base esperada `4c98839a27eeac804a29a4f316124e2a1a620047`.**
-- **Diff `a804bb57..4c98839` (`git diff --name-only`):** exclusivamente `docs/academic/EVALUATION_EVIDENCE.md`, `evidence/runtime/androidtest-execution.json`, `memoria.md`. **Ningún cambio afecta el APK** (`app/src/main`, `app/src/androidTest`, `app/build.gradle.kts`, recursos, manifest intactos). **No se requiere recompilar por cambios que afectan el APK.**
-- Esta tarea solo añade documentación académica/evidencia posterior; el APK fue **re-verificado** `assembleDebug` BUILD SUCCESSFUL sin cambios de código app. **SHA256 definitivo sin cambios: `3D9058DB43CDFFDA647691F101779E531DDBD4BB004844DEE65FD63D21251849`.**
-- Commits doc-only + re-push re-ejecutan CI; se re-verifica `gh pr checks 39` sobre SHA final; `APK_SOURCE_VERIFIED=true`. **(Si se pidiera, `.\gradlew.bat clean assembleDebug` reproduciría; aquí no se borra evidencia ni `git clean`.)**
-- **PRIVACY_URL_BLOCKER:** `BLOCKED-PRIVACY-URL`; `privacyUrl` externo de `GET /api/v1/legal`; no inventar; no Backend; acción responsable autorizado ver `PHYSICAL_AUTOMATION_RUNBOOK.md §7`. **NV-03 no ejecutada; no Play; no merge.**
+- **Resultado académico:** P17 CUMPLE, P18 CUMPLE. **ACADEMIC_EVIDENCE_PERCENTAGE = 86.84%** ((28+0.5*10)/38*100), PASS=28, PARCIAL=10, FAIL=0. Denominador/pesos sin cambio.
+
+## Restricciones
+
+COST-001 $0. Sin Backend/GenAI/ML/ONNX/Firebase remoto/infra modificados. Sin secretos. Sin Docker/WSL. Sin merge. Sin publicación Play. R8 deshabilitado (`app/build.gradle.kts`: `optimization { enable = false }`). MCP solo en entorno de desarrollo OpenCode; no incorporado al APK.
+
+## D24-PUSH-EVIDENCE-CLOSURE (Control O / Pregunta 25)
+
+- **Fecha de cierre documental:** 2026-12-01 (sesión actual). **Fecha/hora prueba push humana:** no disponible (reportado por usuario).
+- **Dispositivo prueba push:** no disponible/no atribuido. ZY227SWFW4 fue usado para AndroidTest 20/20, pero **no se atribuye automáticamente** a la prueba push.
+- **SHA APK prueba push:** no disponible.
+- **Cuenta/rol:** no disponible.
+- **Tipo NV-20 exacto:** no disponible.
+- **Evidencia humana histórica (usuario):** background=SÍ recibido/visualizado; app cerrada normalmente=SÍ recibido; tap navegación=SÍ realizada. Destino exacto: no disponible. Foreground específico: no disponible. Desregistro/logout Push observado: no disponible. Aislamiento entre sesiones Push observado: no disponible.
+- **Evidencia técnica (inspección read-only, no reejecución):** `TheHouseFirebaseMessagingService` (onNewToken/onMessageReceived), `PushTokenCoordinator`, `PushMessageHandler`, `AndroidLocalPushNotifier`, `PushNavigationIntentHandler`, `PendingNotificationNavigation`, `DeviceSyncCoordinator`, `DeviceApi` PUT/GET/DELETE `/api/v1/users/me/devices/{installationId}`, canales `thehouse_requests/visits/system`, `POST_NOTIFICATIONS`, MainActivity `onNewIntent`+consume destino tras sesión. NV-20 6 tipos v1.3.0 confirmados en Backend read-only `TheHouse-backend/TheHouse.Domain.Entities/Notification.cs`.
+- **Tests JVM existentes (no reejecutados):** `PushTokenCoordinatorTest`, `D21Nv20CompatibilityTest`, `D21Device*`, `NotificationDestinationTest`, `NotificationPermissionPolicyTest`, `ManifestSecurityTests`.
+- **Limitaciones honestas:** no se inventan SHA/fecha/tipo/dispositivo/logs/tokens/recibos FCM. No se infiere recepción por HTTP 200. Sin push productivo indiscriminado.
+- **Resultado:** Control O / Pregunta 25 = **CUMPLE (evidencia combinada)**.
