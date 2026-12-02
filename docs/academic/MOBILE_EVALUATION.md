@@ -221,13 +221,13 @@ FÃ­sico no ejecutado; push fÃ­sico no verificado; CI confirmar SHA final; co
 
 ### Conteo acadÃ©mico EXACTO (calculado sobre esta tabla; N/A excluido; no manipulado)
 
-- **ACADEMIC_PASS = 29**
-- **ACADEMIC_PARTIAL = 9**
+- **ACADEMIC_PASS = 28**
+- **ACADEMIC_PARTIAL = 10**
 - **ACADEMIC_FAIL = 0**
 - **ACADEMIC_NA = 0**
 - **Total requisitos evaluados = 38**
 - **Metodo:** (`PASS + 0.5*PARTIAL`) / (`PASS+PARTIAL+FAIL+NA`) * 100; **N/A excluido**; `FAIL=0`.
-- **ACADEMIC_EVIDENCE_PERCENTAGE = 88.16%** ((29 + 0.5*9)/38*100 = 33.5/38*100).
+- **ACADEMIC_EVIDENCE_PERCENTAGE = 86.84%** ((28 + 0.5*10)/38*100 = 33/38*100).
 - **Separado de DEVSECOPS_SCORE = 91.0/100.** No se confunden; no se manipula rubrica; no se afirma 100%. Control 23 (GenAI) paso de PARCIAL a CUMPLE por evidencia verificable en 3 repos. Controles 17 y 18 pasan de PARCIAL a CUMPLE en D24-MODERATION-EVIDENCE-CLOSURE por evidencia read-only de Backend. Control P (automatizacion fisica, apartado 3) pasa de PARCIAL a CUMPLE en D24-PHYSICAL-AUTOMATION-CLOSURE por ejecucion fisica completa 20/20 PASS en ZY227SWFW4 (moto_g_8__power, Android 11), SHA 1a4a4f77ed2b1e95386fb496074ce2f2220b74cd, XML fresco y evidencia trazable. Parciales residuales honestos (OWASP no cert, fintech no equivalencia, AndroidTest no total en todos los flujos, push fisico pendiente, CD no publicacion/firma, `privacyUrl`, revision NV-13 documental, limite de re-review automatica al cambiar foto en verified, `REVIEW_REQUIRED`, no merge/Play).
 - No `TECHNICAL...APPROVED` definitivo; **`TECHNICAL-READY - HUMAN-VALIDATION-PENDING`** (pendientes externos/humanos: push fisico coordinado, publicacion/Play, privacyUrl, etc.).
 ### Criterio final (Â§28)
